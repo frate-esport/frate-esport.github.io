@@ -398,12 +398,13 @@ html,body{background:transparent;font-family:"Fira Sans",sans-serif;color:#fff;o
 .rp-rec{position:absolute;right:40px;top:48px;display:flex;align-items:center;gap:12px;font-size:30px;padding:10px 24px;background:rgba(6,16,42,.85);border:2px solid var(--b);border-radius:10px;animation:fu .6s .2s both}
 .rp-rec b{width:14px;height:14px;border-radius:50%;background:var(--r);box-shadow:0 0 12px var(--r);animation:dt 1s infinite}
 .rp-lg{position:absolute;right:40px;bottom:36px;height:110px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));animation:fl 3s ease-in-out infinite}
+.tf .rp-tag{background:linear-gradient(90deg,#7a2bd8,#1f6fe5)}.tf .rp-fr{border-image:linear-gradient(135deg,#a970ff,#fff 50%,var(--b)) 1}
 /* ===== PAGE D'ACCUEIL ===== */
 .home{background:var(--n2);min-height:100%;overflow:auto;padding:40px;font-size:18px}
 .home h1{font-family:Anton;font-size:48px}.home code{background:#1a2a55;padding:3px 8px;border-radius:6px;font-size:16px}
 .home li{margin:14px 0}.home a{color:var(--bl)}
 </style></head><body><script>// mise à jour automatique : recharge la page quand une nouvelle version est en ligne
-(()=>{const V0='1795882127';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
+(()=>{const V0='1795882724';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
 const Q=new URLSearchParams(location.search),V=Q.get('v');
 const L='../logo.png';
 const pills=`<div class="foot"><div class="pill"><b style="background:#5865f2"></b>discord.gg/U6AJGPHXWe</div><div class="pill"><b style="background:var(--r)"></b>@frate_esport</div><div class="pill"><b style="background:var(--b)"></b>frate-esport.github.io</div></div>`;
@@ -491,6 +492,7 @@ ${kitsRow()}
 <div class="slide" data-s="3"><div class="khead"><img src="${L}"><div class="big ant"><span class="w1">Soutiens</span><span class="w2">la Fraté</span></div></div>
  <div class="sup"><div class="sc2 ant"><i>💜</i><b>Abonne-toi</b><small>Gratuit avec Prime Gaming · !abo</small></div><div class="sc2 ant"><i>💎</i><b>Bits</b><small>Chaque Bit aide l'équipe · !bits</small></div><div class="sc2 ant"><i>📱</i><b>L'appli Fraté</b><small>Gratuite · frate-esport.github.io/appli</small></div><div class="sc2 ant"><i>📸</i><b>Réseaux</b><small>@frate_esport · TikTok @frateesport</small></div></div></div>
 </div>`,
+ tempsforts:`<div class="rp tf"><div class="rp-fr"></div><div class="rp-tag ant"><i>⚡</i>Temps forts<span>Fraté Esport</span></div><div class="rp-rec ant"><b></b>Les actions de la session</div><img class="rp-lg" src="${L}"></div>`,
  replay:`<div class="rp"><div class="rp-fr"></div><div class="rp-tag ant"><i>⏪</i>Replay<span>Fraté Esport</span></div><div class="rp-rec ant"><b></b>Action de la game</div><img class="rp-lg" src="${L}"></div>`,
  alerte:`<div class="al"><div class="box"></div><div class="burst"></div><img src="${L}"><div class="tx"><div class="k ant">${Q.get('t')||'Merci !'}</div><div class="s">${Q.get('s')||'Bienvenue dans la Fraté'}</div></div></div>`
 };
