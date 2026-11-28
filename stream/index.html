@@ -492,13 +492,13 @@ html,body{background:transparent;font-family:"Fira Sans",sans-serif;color:#fff;o
 .rx-sub{display:flex;align-items:center;gap:16px;font-weight:700;font-size:20px;letter-spacing:.5em;text-transform:uppercase;color:#c8d2f0}
 .rx-sub span{width:60px;height:2px;background:linear-gradient(90deg,var(--r),var(--b))}
 .rx-fl{position:absolute;inset:0;background:radial-gradient(circle,#fff,rgba(255,255,255,0) 70%);opacity:0;animation:rbf .35s 1.3s ease-out}
-.rx-fr{position:absolute;inset:14px;border-radius:18px;padding:4px;background:conic-gradient(from var(--a),var(--r),#ff7a88,var(--b),#7fb1ff,var(--r));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rpin .4s 1.5s both,spin 4s linear infinite;filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
-.rx-tag{position:absolute;left:54px;top:50px;display:flex;align-items:center;gap:14px;padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#c4142a,#1f6fe5);background-size:200% 100%;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 30px rgba(120,80,255,.35);animation:rmg .5s 1.55s cubic-bezier(.2,.9,.3,1) both,mv 3s linear infinite}
+.rx-fr{position:absolute;inset:14px;border-radius:18px;padding:4px;background:conic-gradient(from var(--a),var(--r),#ff7a88,var(--b),#7fb1ff,var(--r));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rpin .4s 1.75s both,spin 4s linear infinite;filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
+.rx-tag{position:absolute;left:54px;top:50px;display:flex;align-items:center;gap:14px;padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#c4142a,#1f6fe5);background-size:200% 100%;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 30px rgba(120,80,255,.35);animation:rmg .5s 1.8s cubic-bezier(.2,.9,.3,1) both,mv 3s linear infinite}
 .rx-tag b{width:12px;height:12px;border-radius:50%;background:#fff;animation:rmd2 1.3s infinite}
 @keyframes rmd2{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
 .rx-tag span{font-weight:800;font-style:italic;font-size:30px;letter-spacing:.2em}
 .rx-tag em{font-style:normal;font-weight:700;font-size:15px;letter-spacing:.24em;text-transform:uppercase;opacity:.85;padding-left:14px;border-left:1px solid rgba(255,255,255,.35)}
-.rx-bot{position:absolute;left:54px;right:54px;bottom:44px;display:flex;align-items:center;gap:18px;animation:rmh .5s 1.65s cubic-bezier(.2,.9,.3,1) both}
+.rx-bot{position:absolute;left:54px;right:54px;bottom:44px;display:flex;align-items:center;gap:18px;animation:rmh .5s 1.9s cubic-bezier(.2,.9,.3,1) both}
 .rx-bot img{height:52px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
 .rx-bar{flex:1;height:6px;border-radius:6px;background:rgba(0,0,0,.4);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 .rx-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--r),#fff,var(--b));box-shadow:0 0 12px rgba(255,255,255,.6);animation:rmbar 20s 1.65s linear forwards}
@@ -524,12 +524,30 @@ html,body{background:transparent;font-family:"Fira Sans",sans-serif;color:#fff;o
 @keyframes rxtw{0%,60%,100%{transform:none;text-shadow:none}30%{transform:translateY(-4px);text-shadow:0 0 14px #fff,0 0 4px #fff}}
 .rx-bar i{background:linear-gradient(90deg,#8e0f1f,#c2182f 45%,#1f55c0 55%,#0d3a8a)!important;box-shadow:0 0 10px rgba(194,24,47,.5)!important}
 .rx-st{box-shadow:none!important;opacity:.7}
+/* ===== REPLAY intro : volets plein écran ===== */
+.rz{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;animation:rbo 0s 2.1s forwards}
+.rz-b{position:absolute;top:0;width:calc(100%/12 + 1px);height:100%;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:inset -1px 0 0 rgba(255,255,255,.06)}
+.rz-b.dn{transform:translateY(-101%);animation:rzi .42s var(--d) cubic-bezier(.75,0,.25,1) forwards,rzod .42s calc(1.35s + var(--e)) cubic-bezier(.75,0,.25,1) forwards}
+.rz-b.up{transform:translateY(101%);animation:rzi .42s var(--d) cubic-bezier(.75,0,.25,1) forwards,rzou .42s calc(1.35s + var(--e)) cubic-bezier(.75,0,.25,1) forwards}
+@keyframes rzi{to{transform:none}}@keyframes rzod{from{transform:none}to{transform:translateY(101%)}}@keyframes rzou{from{transform:none}to{transform:translateY(-101%)}}
+.rz-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;animation:rzmx .3s 1.3s ease-in forwards}
+@keyframes rzmx{to{opacity:0;transform:translate(-50%,-50%) scale(.9)}}
+.rz-lg{width:200px;height:200px;display:flex;align-items:center;justify-content:center;transform:scale(0) rotate(-180deg);animation:rzlg .55s .35s cubic-bezier(.2,1.3,.4,1) forwards}
+.rz-lg img{height:190px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.7))}
+@keyframes rzlg{to{transform:none}}
+.rz-w{position:relative;margin-top:8px;clip-path:inset(0 100% 0 0);animation:rzw .45s .6s cubic-bezier(.7,0,.2,1) forwards}
+@keyframes rzw{to{clip-path:inset(0 0 0 0)}}
+.rz-w span{display:block;font-family:Anton;font-size:180px;line-height:1;letter-spacing:.14em;padding-left:.14em;color:#fff;text-shadow:0 0 30px rgba(255,255,255,.25)}
+.rz-w::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:rzsh .6s 1s ease-in-out forwards}
+@keyframes rzsh{to{left:120%}}
+.rz-l{margin-top:14px;height:6px;width:0;background:linear-gradient(90deg,#8e0f1f,#c2182f 45%,#1f55c0 55%,#0d3a8a);border-radius:6px;animation:rzln .5s .7s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes rzln{to{width:560px}}
 /* ===== PAGE D'ACCUEIL ===== */
 .home{background:var(--n2);min-height:100%;overflow:auto;padding:40px;font-size:18px}
 .home h1{font-family:Anton;font-size:48px}.home code{background:#1a2a55;padding:3px 8px;border-radius:6px;font-size:16px}
 .home li{margin:14px 0}.home a{color:var(--bl)}
 </style></head><body><script>// mise à jour automatique : recharge la page quand une nouvelle version est en ligne
-(()=>{const V0='1795883308';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
+(()=>{const V0='1795883391';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
 const Q=new URLSearchParams(location.search),V=Q.get('v');
 const L='../logo.png';
 const pills=`<div class="foot"><div class="pill"><b style="background:#5865f2"></b>discord.gg/U6AJGPHXWe</div><div class="pill"><b style="background:var(--r)"></b>@frate_esport</div><div class="pill"><b style="background:var(--b)"></b>frate-esport.github.io</div></div>`;
@@ -618,10 +636,8 @@ ${kitsRow()}
  <div class="sup"><div class="sc2 ant"><i>💜</i><b>Abonne-toi</b><small>Gratuit avec Prime Gaming · !abo</small></div><div class="sc2 ant"><i>💎</i><b>Bits</b><small>Chaque Bit aide l'équipe · !bits</small></div><div class="sc2 ant"><i>📱</i><b>L'appli Fraté</b><small>Gratuite · frate-esport.github.io/appli</small></div><div class="sc2 ant"><i>📸</i><b>Réseaux</b><small>@frate_esport · TikTok @frateesport</small></div></div></div>
 </div>`,
  tempsforts:`<div class="rp tf"><div class="rp-fr"></div><div class="rp-tag ant"><i>⚡</i>Temps forts<span>Fraté Esport</span></div><div class="rp-rec ant"><b></b>Les actions de la session</div><img class="rp-lg" src="${L}"></div>`,
- replay:`<div class="rx"><div class="rx-in">
-<div class="rx-bl rx-r"><i></i></div><div class="rx-bl rx-b"><i></i></div>
-${Array.from({length:10},(_,i)=>`<div class="rx-st" style="--y:${8+i*9}%;--d:${(i%5)*.05}s;--c:${i%2?'#1f55c0':'#c2182f'};--w:${300+((i*137)%500)}px"></div>`).join('')}
-<div class="rx-card"><img src="${L}"><div class="rx-word">${[...'REPLAY'].map((c,i)=>`<span style="--i:${i}" data-c="${c}">${c}</span>`).join('')}</div><div class="rx-sub"><span></span>Fraté Esport<span></span></div></div><div class="rx-fl"></div></div>
+ replay:`<div class="rx"><div class="rz">${Array.from({length:12},(_,i)=>{const d=Math.abs(i-5.5);return `<i class="rz-b ${i%2?'up':'dn'}" style="left:${i*100/12}%;--d:${(d*.035).toFixed(3)}s;--e:${((6-d)*.035).toFixed(3)}s;--c1:${i%2?'#0a2c6b':'#5e0812'};--c2:${i%2?'#071c46':'#3d050c'}"></i>`}).join('')}
+<div class="rz-mid"><div class="rz-lg"><img src="${L}"></div><div class="rz-w"><span>REPLAY</span></div><div class="rz-l"></div></div></div>
 <div class="rx-fr"></div>
 <div class="rx-tag"><b></b><span class="rx-tw">${[...'REPLAY'].map((c,i)=>`<u style="--i:${i}">${c}</u>`).join('')}</span><em>Fraté Esport</em></div>
 <div class="rx-bot"><img src="${L}"><div class="rx-bar"><i></i></div><span>Action de la game</span></div></div>`,
