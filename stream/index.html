@@ -566,12 +566,35 @@ html,body{background:transparent;font-family:"Fira Sans",sans-serif;color:#fff;o
 .nz-mid small{font-family:"Fira Sans";font-weight:800;font-size:24px;letter-spacing:.6em;padding-left:.6em;text-transform:uppercase;color:#cfd6ff;opacity:0;animation:nzbg .4s 1s forwards;text-shadow:0 0 12px rgba(120,150,255,.8)}
 /* habillage néon pendant le replay */
 .rx-fr{inset:16px!important;padding:5px!important;background:linear-gradient(90deg,#ff2a44,#ff2a44 40%,#3d7dff 60%,#3d7dff)!important;filter:drop-shadow(0 0 6px #ff2a44) drop-shadow(0 0 18px rgba(61,125,255,.8))!important;animation:rpin .3s 1.95s both,nzf 3s 2.4s steps(1) infinite!important}
+/* Replay : rythme (≈ 120 BPM, un temps = 0,5 s) */
+.nz{animation:nzk .5s steps(8) 4,nzo .45s 2s ease-in forwards!important}
+@keyframes nzk{0%{transform:scale(1.035) translate(4px,-3px)}12%{transform:scale(1.02) translate(-3px,2px)}25%{transform:scale(1.008)}50%,100%{transform:none}}
+.nz-svg{animation:nzbt .5s .2s infinite}
+@keyframes nzbt{0%{filter:brightness(1.9)}35%,100%{filter:brightness(1)}}
+.nz-sm{animation:nzsm 2.4s var(--d) ease-out forwards,nzsp .5s infinite!important}
+@keyframes nzsp{0%{filter:blur(40px) brightness(1.7)}40%,100%{filter:blur(40px) brightness(1)}}
+.nz-st{position:absolute;inset:0;background:#fff;opacity:0;mix-blend-mode:overlay;animation:nzs 1.5s .45s steps(1) forwards}
+@keyframes nzs{0%{opacity:.55}6%{opacity:0}33%{opacity:.45}39%{opacity:0}66%{opacity:.6}72%{opacity:0}100%{opacity:0}}
+.nz-w span{animation:nzslam .25s calc(.45s + var(--b)*.25s) cubic-bezier(.2,1.6,.4,1) forwards!important;transform:scale(2.2);opacity:0}
+.nz-w span:nth-child(1),.nz-w span:nth-child(2){--b:0}.nz-w span:nth-child(3),.nz-w span:nth-child(4){--b:1}.nz-w span:nth-child(5),.nz-w span:nth-child(6){--b:2}
+@keyframes nzslam{to{opacity:1;transform:none}}
+.nz-w{animation:nzpunch .5s 1.2s cubic-bezier(.2,1.6,.4,1),nzpb .5s 1.7s infinite}
+@keyframes nzpunch{0%{transform:scale(1.18)}100%{transform:none}}
+@keyframes nzpb{0%{transform:scale(1.05)}40%,100%{transform:none}}
+.nz-mid img{animation:nzon .5s .25s steps(1) forwards,nzlb .5s .75s infinite!important}
+@keyframes nzlb{0%{transform:scale(1.12)}40%,100%{transform:none}}
+/* pendant le replay : la bordure et la pastille battent au rythme */
+.rx-fr{animation:rpin .3s 2.2s both,nzrb .5s 2.2s infinite!important}
+@keyframes nzrb{0%{filter:drop-shadow(0 0 10px #ff2a44) drop-shadow(0 0 30px rgba(61,125,255,1)) brightness(1.5)}45%,100%{filter:drop-shadow(0 0 5px #ff2a44) drop-shadow(0 0 14px rgba(61,125,255,.7)) brightness(1)}}
+.rx-tag{animation:rmg .5s 2.2s cubic-bezier(.2,.9,.3,1) both,nztb .5s 2.7s infinite!important}
+@keyframes nztb{0%{transform:scale(1.07)}40%,100%{transform:none}}
+.rx-bot{animation:rmh .5s 2.3s cubic-bezier(.2,.9,.3,1) both!important}
 /* ===== PAGE D'ACCUEIL ===== */
 .home{background:var(--n2);min-height:100%;overflow:auto;padding:40px;font-size:18px}
 .home h1{font-family:Anton;font-size:48px}.home code{background:#1a2a55;padding:3px 8px;border-radius:6px;font-size:16px}
 .home li{margin:14px 0}.home a{color:var(--bl)}
 </style></head><body><script>// mise à jour automatique : recharge la page quand une nouvelle version est en ligne
-(()=>{const V0='1795883568';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
+(()=>{const V0='1795883779';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
 const Q=new URLSearchParams(location.search),V=Q.get('v');
 const L='../logo.png';
 const pills=`<div class="foot"><div class="pill"><b style="background:#5865f2"></b>discord.gg/U6AJGPHXWe</div><div class="pill"><b style="background:var(--r)"></b>@frate_esport</div><div class="pill"><b style="background:var(--b)"></b>frate-esport.github.io</div></div>`;
@@ -668,7 +691,7 @@ ${Array.from({length:9},(_,i)=>`<i class="nz-sm" style="left:${(i*137)%100}%;top
 <path class="nz-p b" d="M960 250 L1360 250 L1440 330 L1440 750 L1360 830 L960 830"/>
 <path class="nz-p r t" d="M0 1080 L420 660"/><path class="nz-p b t" d="M1920 0 L1500 420"/>
 </svg>
-<div class="nz-mid"><img src="${L}"><div class="nz-w">${[...'REPLAY'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div><small>Fraté Esport</small></div>
+<div class="nz-st"></div><div class="nz-mid"><img src="${L}"><div class="nz-w">${[...'REPLAY'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div><small>Fraté Esport</small></div>
 </div>
 <div class="rx-fr"></div>
 <div class="rx-tag"><b></b><span class="rx-tw">${[...'REPLAY'].map((c,i)=>`<u style="--i:${i}">${c}</u>`).join('')}</span><em>Fraté Esport</em></div>
