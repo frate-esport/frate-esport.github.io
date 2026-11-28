@@ -492,13 +492,13 @@ html,body{background:transparent;font-family:"Fira Sans",sans-serif;color:#fff;o
 .rx-sub{display:flex;align-items:center;gap:16px;font-weight:700;font-size:20px;letter-spacing:.5em;text-transform:uppercase;color:#c8d2f0}
 .rx-sub span{width:60px;height:2px;background:linear-gradient(90deg,var(--r),var(--b))}
 .rx-fl{position:absolute;inset:0;background:radial-gradient(circle,#fff,rgba(255,255,255,0) 70%);opacity:0;animation:rbf .35s 1.3s ease-out}
-.rx-fr{position:absolute;inset:14px;border-radius:18px;padding:4px;background:conic-gradient(from var(--a),var(--r),#ff7a88,var(--b),#7fb1ff,var(--r));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rpin .4s 1.75s both,spin 4s linear infinite;filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
-.rx-tag{position:absolute;left:54px;top:50px;display:flex;align-items:center;gap:14px;padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#c4142a,#1f6fe5);background-size:200% 100%;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 30px rgba(120,80,255,.35);animation:rmg .5s 1.8s cubic-bezier(.2,.9,.3,1) both,mv 3s linear infinite}
+.rx-fr{position:absolute;inset:14px;border-radius:18px;padding:4px;background:conic-gradient(from var(--a),var(--r),#ff7a88,var(--b),#7fb1ff,var(--r));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rpin .4s 1.95s both,spin 4s linear infinite;filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
+.rx-tag{position:absolute;left:54px;top:50px;display:flex;align-items:center;gap:14px;padding:12px 24px;border-radius:999px;background:linear-gradient(90deg,#c4142a,#1f6fe5);background-size:200% 100%;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 30px rgba(120,80,255,.35);animation:rmg .5s 2s cubic-bezier(.2,.9,.3,1) both,mv 3s linear infinite}
 .rx-tag b{width:12px;height:12px;border-radius:50%;background:#fff;animation:rmd2 1.3s infinite}
 @keyframes rmd2{0%{box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
 .rx-tag span{font-weight:800;font-style:italic;font-size:30px;letter-spacing:.2em}
 .rx-tag em{font-style:normal;font-weight:700;font-size:15px;letter-spacing:.24em;text-transform:uppercase;opacity:.85;padding-left:14px;border-left:1px solid rgba(255,255,255,.35)}
-.rx-bot{position:absolute;left:54px;right:54px;bottom:44px;display:flex;align-items:center;gap:18px;animation:rmh .5s 1.9s cubic-bezier(.2,.9,.3,1) both}
+.rx-bot{position:absolute;left:54px;right:54px;bottom:44px;display:flex;align-items:center;gap:18px;animation:rmh .5s 2.1s cubic-bezier(.2,.9,.3,1) both}
 .rx-bot img{height:52px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
 .rx-bar{flex:1;height:6px;border-radius:6px;background:rgba(0,0,0,.4);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 .rx-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--r),#fff,var(--b));box-shadow:0 0 12px rgba(255,255,255,.6);animation:rmbar 20s 1.65s linear forwards}
@@ -542,12 +542,36 @@ html,body{background:transparent;font-family:"Fira Sans",sans-serif;color:#fff;o
 @keyframes rzsh{to{left:120%}}
 .rz-l{margin-top:14px;height:6px;width:0;background:linear-gradient(90deg,#8e0f1f,#c2182f 45%,#1f55c0 55%,#0d3a8a);border-radius:6px;animation:rzln .5s .7s cubic-bezier(.2,.9,.3,1) forwards}
 @keyframes rzln{to{width:560px}}
+/* ===== REPLAY intro : néon + fumée ===== */
+.nz{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;animation:nzo .5s 1.75s ease-in forwards}
+@keyframes nzo{to{opacity:0;transform:scale(1.06);filter:blur(6px)}}
+.nz-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#0b0a18,#030208 75%);opacity:0;animation:nzbg .25s forwards}
+@keyframes nzbg{to{opacity:1}}
+.nz-sm{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;background:radial-gradient(circle,var(--c),transparent 65%);filter:blur(40px);opacity:0;animation:nzsm 2.3s var(--d) ease-out forwards}
+@keyframes nzsm{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:.9;transform:translateX(var(--dx)) scale(1.25)}}
+.nz-svg{position:absolute;inset:0;width:100%;height:100%}
+.nz-p{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1400;stroke-dashoffset:1400;animation:nzd .7s .2s cubic-bezier(.6,0,.3,1) forwards,nzf 2s .9s steps(1) infinite}
+.nz-p.r{stroke:#ff2a44;filter:drop-shadow(0 0 6px #ff2a44) drop-shadow(0 0 22px #b3102a) drop-shadow(0 0 50px #8e0f1f)}
+.nz-p.b{stroke:#3d7dff;filter:drop-shadow(0 0 6px #3d7dff) drop-shadow(0 0 22px #1a4fc0) drop-shadow(0 0 50px #0d3a8a)}
+.nz-p.t{stroke-width:5;stroke-dasharray:620;stroke-dashoffset:620;animation-delay:.1s,.8s}
+@keyframes nzd{to{stroke-dashoffset:0}}
+@keyframes nzf{0%,40%,44%,100%{opacity:1}42%{opacity:.35}}
+.nz-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.nz-mid img{height:150px;opacity:0;animation:nzon .6s .45s steps(1) forwards;filter:drop-shadow(0 0 20px rgba(255,255,255,.25))}
+.nz-w{display:flex;gap:6px;margin-top:6px}
+.nz-w span{font-family:Anton;font-size:190px;line-height:1;letter-spacing:.06em;color:#fff;opacity:.08;-webkit-text-stroke:3px #ffd9de;text-shadow:0 0 8px #fff,0 0 22px #ff2a44,0 0 50px #c2182f,0 0 90px #8e0f1f;animation:nzon .5s calc(.55s + var(--i)*.07s) steps(1) forwards}
+.nz-w span:nth-child(n+4){-webkit-text-stroke-color:#d6e4ff;text-shadow:0 0 8px #fff,0 0 22px #3d7dff,0 0 50px #1a4fc0,0 0 90px #0d3a8a}
+.nz-w span:nth-child(2){animation:nzon .5s .62s steps(1) forwards,nzf 1.6s 1.2s steps(1) infinite}
+@keyframes nzon{0%{opacity:.08}20%{opacity:1}30%{opacity:.2}45%{opacity:1}55%{opacity:.4}70%,100%{opacity:1}}
+.nz-mid small{font-family:"Fira Sans";font-weight:800;font-size:24px;letter-spacing:.6em;padding-left:.6em;text-transform:uppercase;color:#cfd6ff;opacity:0;animation:nzbg .4s 1s forwards;text-shadow:0 0 12px rgba(120,150,255,.8)}
+/* habillage néon pendant le replay */
+.rx-fr{inset:16px!important;padding:5px!important;background:linear-gradient(90deg,#ff2a44,#ff2a44 40%,#3d7dff 60%,#3d7dff)!important;filter:drop-shadow(0 0 6px #ff2a44) drop-shadow(0 0 18px rgba(61,125,255,.8))!important;animation:rpin .3s 1.95s both,nzf 3s 2.4s steps(1) infinite!important}
 /* ===== PAGE D'ACCUEIL ===== */
 .home{background:var(--n2);min-height:100%;overflow:auto;padding:40px;font-size:18px}
 .home h1{font-family:Anton;font-size:48px}.home code{background:#1a2a55;padding:3px 8px;border-radius:6px;font-size:16px}
 .home li{margin:14px 0}.home a{color:var(--bl)}
 </style></head><body><script>// mise à jour automatique : recharge la page quand une nouvelle version est en ligne
-(()=>{const V0='1795883391';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
+(()=>{const V0='1795883568';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
 const Q=new URLSearchParams(location.search),V=Q.get('v');
 const L='../logo.png';
 const pills=`<div class="foot"><div class="pill"><b style="background:#5865f2"></b>discord.gg/U6AJGPHXWe</div><div class="pill"><b style="background:var(--r)"></b>@frate_esport</div><div class="pill"><b style="background:var(--b)"></b>frate-esport.github.io</div></div>`;
@@ -636,8 +660,16 @@ ${kitsRow()}
  <div class="sup"><div class="sc2 ant"><i>💜</i><b>Abonne-toi</b><small>Gratuit avec Prime Gaming · !abo</small></div><div class="sc2 ant"><i>💎</i><b>Bits</b><small>Chaque Bit aide l'équipe · !bits</small></div><div class="sc2 ant"><i>📱</i><b>L'appli Fraté</b><small>Gratuite · frate-esport.github.io/appli</small></div><div class="sc2 ant"><i>📸</i><b>Réseaux</b><small>@frate_esport · TikTok @frateesport</small></div></div></div>
 </div>`,
  tempsforts:`<div class="rp tf"><div class="rp-fr"></div><div class="rp-tag ant"><i>⚡</i>Temps forts<span>Fraté Esport</span></div><div class="rp-rec ant"><b></b>Les actions de la session</div><img class="rp-lg" src="${L}"></div>`,
- replay:`<div class="rx"><div class="rz">${Array.from({length:12},(_,i)=>{const d=Math.abs(i-5.5);return `<i class="rz-b ${i%2?'up':'dn'}" style="left:${i*100/12}%;--d:${(d*.035).toFixed(3)}s;--e:${((6-d)*.035).toFixed(3)}s;--c1:${i%2?'#0a2c6b':'#5e0812'};--c2:${i%2?'#071c46':'#3d050c'}"></i>`}).join('')}
-<div class="rz-mid"><div class="rz-lg"><img src="${L}"></div><div class="rz-w"><span>REPLAY</span></div><div class="rz-l"></div></div></div>
+ replay:`<div class="rx"><div class="nz">
+<div class="nz-bg"></div>
+${Array.from({length:9},(_,i)=>`<i class="nz-sm" style="left:${(i*137)%100}%;top:${(i*61)%100}%;--s:${700+(i*173)%600}px;--c:${i%2?'rgba(20,60,160,.55)':'rgba(150,15,35,.5)'};--dx:${(i%2?1:-1)*(80+(i*47)%120)}px;--d:${(i%4)*.05}s"></i>`).join('')}
+<svg class="nz-svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+<path class="nz-p r" d="M960 250 L560 250 L480 330 L480 750 L560 830 L960 830"/>
+<path class="nz-p b" d="M960 250 L1360 250 L1440 330 L1440 750 L1360 830 L960 830"/>
+<path class="nz-p r t" d="M0 1080 L420 660"/><path class="nz-p b t" d="M1920 0 L1500 420"/>
+</svg>
+<div class="nz-mid"><img src="${L}"><div class="nz-w">${[...'REPLAY'].map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div><small>Fraté Esport</small></div>
+</div>
 <div class="rx-fr"></div>
 <div class="rx-tag"><b></b><span class="rx-tw">${[...'REPLAY'].map((c,i)=>`<u style="--i:${i}">${c}</u>`).join('')}</span><em>Fraté Esport</em></div>
 <div class="rx-bot"><img src="${L}"><div class="rx-bar"><i></i></div><span>Action de la game</span></div></div>`,
