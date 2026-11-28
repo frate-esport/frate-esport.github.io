@@ -428,12 +428,48 @@ html,body{background:transparent;font-family:"Fira Sans",sans-serif;color:#fff;o
 .rp-cn i:nth-child(2){right:28px;top:120px;border-left:0;border-bottom:0;border-color:var(--b)}
 .rp-cn i:nth-child(3){left:28px;bottom:28px;border-right:0;border-top:0;border-color:var(--r)}
 .rp-cn i:nth-child(4){right:28px;bottom:170px;border-left:0;border-top:0;border-color:var(--b)}
+/* ===== REPLAY MODERNE ===== */
+.rm{position:fixed;inset:0;font-family:"Fira Sans",sans-serif;color:#fff}
+.rm-in{position:absolute;inset:0;z-index:5;pointer-events:none;animation:rbo 0s 1.8s forwards}
+.rm-p{position:absolute;left:0;right:0;height:50%;background:linear-gradient(180deg,#0b0d14,#121626);transform:scaleY(0);animation:rmp .45s .15s cubic-bezier(.7,0,.2,1) forwards,rmq .5s 1.25s cubic-bezier(.7,0,.2,1) forwards}
+.rm-t{top:0;transform-origin:50% 100%}.rm-b{bottom:0;transform-origin:50% 0}
+.rm-t{--o:-100%}.rm-b{--o:100%}
+@keyframes rmp{to{transform:scaleY(1)}}
+@keyframes rmq{from{transform:scaleY(1)}to{transform:translateY(var(--o)) scaleY(1)}}
+.rm-ln{position:absolute;left:50%;top:50%;width:100%;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,var(--r) 20%,#fff 50%,var(--b) 80%,transparent);transform:translateX(-50%) scaleX(0);animation:rml .35s cubic-bezier(.2,.9,.3,1) forwards,rmlx .3s 1.2s forwards;box-shadow:0 0 18px rgba(255,255,255,.6)}
+@keyframes rml{to{transform:translateX(-50%) scaleX(1)}}@keyframes rmlx{to{opacity:0}}
+.rm-w{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:14px;animation:rmw .3s 1.1s ease-in forwards}
+@keyframes rmw{to{opacity:0;transform:translate(-50%,-50%) scale(.96)}}
+.rm-w img{height:110px;animation:fu .4s .45s both;filter:drop-shadow(0 0 30px rgba(120,140,255,.35))}
+.rm-tx{overflow:hidden;line-height:1}
+.rm-tx span{display:block;font-weight:800;font-size:150px;letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;transform:translateY(105%);animation:rmt .5s .4s cubic-bezier(.2,.9,.2,1) forwards;background:linear-gradient(90deg,#fff,#cfd8ff);-webkit-background-clip:text;color:transparent}
+@keyframes rmt{to{transform:none}}
+.rm-w small{font-weight:700;font-size:22px;letter-spacing:.6em;padding-left:.6em;text-transform:uppercase;animation:fu .4s .6s both;color:#9aa6c8}
+.rm-c i{position:absolute;width:56px;height:56px;border:3px solid rgba(255,255,255,.9);animation:rmc .5s 1.45s cubic-bezier(.2,.9,.3,1) both}
+.rm-c i:nth-child(1){left:36px;top:36px;border-right:0;border-bottom:0;--dx:-20px;--dy:-20px}
+.rm-c i:nth-child(2){right:36px;top:36px;border-left:0;border-bottom:0;--dx:20px;--dy:-20px}
+.rm-c i:nth-child(3){left:36px;bottom:36px;border-right:0;border-top:0;--dx:-20px;--dy:20px}
+.rm-c i:nth-child(4){right:36px;bottom:36px;border-left:0;border-top:0;--dx:20px;--dy:20px}
+@keyframes rmc{from{opacity:0;transform:translate(calc(var(--dx)*-1),calc(var(--dy)*-1))}to{opacity:1;transform:none}}
+.rm-tag{position:absolute;left:110px;top:56px;display:flex;align-items:center;gap:14px;padding:12px 22px;background:rgba(10,12,20,.62);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:999px;animation:rmg .5s 1.5s cubic-bezier(.2,.9,.3,1) both}
+.rm-tag b{width:12px;height:12px;border-radius:50%;background:var(--r);box-shadow:0 0 0 0 rgba(227,32,47,.7);animation:rmd 1.4s infinite}
+@keyframes rmd{0%{box-shadow:0 0 0 0 rgba(227,32,47,.7)}100%{box-shadow:0 0 0 14px rgba(227,32,47,0)}}
+.rm-tag span{font-weight:800;font-size:26px;letter-spacing:.28em}
+.rm-tag em{font-style:normal;font-weight:600;font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:#9aa6c8;padding-left:14px;border-left:1px solid rgba(255,255,255,.18)}
+@keyframes rmg{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.rm-bot{position:absolute;left:110px;right:110px;bottom:52px;display:flex;align-items:center;gap:20px;animation:rmh .5s 1.6s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rmh{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rm-bot img{height:44px}
+.rm-bar{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+.rm-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--r),var(--b));animation:rmbar 20s 1.6s linear forwards}
+@keyframes rmbar{to{width:100%}}
+.rm-bot span{font-weight:700;font-size:18px;letter-spacing:.24em;text-transform:uppercase;color:#cfd6ee;padding:8px 16px;background:rgba(10,12,20,.62);border:1px solid rgba(255,255,255,.14);border-radius:999px}
 /* ===== PAGE D'ACCUEIL ===== */
 .home{background:var(--n2);min-height:100%;overflow:auto;padding:40px;font-size:18px}
 .home h1{font-family:Anton;font-size:48px}.home code{background:#1a2a55;padding:3px 8px;border-radius:6px;font-size:16px}
 .home li{margin:14px 0}.home a{color:var(--bl)}
 </style></head><body><script>// mise à jour automatique : recharge la page quand une nouvelle version est en ligne
-(()=>{const V0='1795882990';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
+(()=>{const V0='1795883132';setInterval(()=>{fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(t&&t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{})},30000)})();</script><div id="root"></div><script>
 const Q=new URLSearchParams(location.search),V=Q.get('v');
 const L='../logo.png';
 const pills=`<div class="foot"><div class="pill"><b style="background:#5865f2"></b>discord.gg/U6AJGPHXWe</div><div class="pill"><b style="background:var(--r)"></b>@frate_esport</div><div class="pill"><b style="background:var(--b)"></b>frate-esport.github.io</div></div>`;
@@ -522,7 +558,10 @@ ${kitsRow()}
  <div class="sup"><div class="sc2 ant"><i>💜</i><b>Abonne-toi</b><small>Gratuit avec Prime Gaming · !abo</small></div><div class="sc2 ant"><i>💎</i><b>Bits</b><small>Chaque Bit aide l'équipe · !bits</small></div><div class="sc2 ant"><i>📱</i><b>L'appli Fraté</b><small>Gratuite · frate-esport.github.io/appli</small></div><div class="sc2 ant"><i>📸</i><b>Réseaux</b><small>@frate_esport · TikTok @frateesport</small></div></div></div>
 </div>`,
  tempsforts:`<div class="rp tf"><div class="rp-fr"></div><div class="rp-tag ant"><i>⚡</i>Temps forts<span>Fraté Esport</span></div><div class="rp-rec ant"><b></b>Les actions de la session</div><img class="rp-lg" src="${L}"></div>`,
- replay:`<div class="rp rpv"><div class="rp-burst"><div class="rb-h rb-l"><div class="rb-d"></div></div><div class="rb-h rb-r"><div class="rb-d"></div></div>${Array.from({length:14},(_,i)=>`<i class="rb-ray" style="--a:${i*360/14}deg;--dl:${(i%3)*.04}s"></i>`).join('')}<div class="rb-c"><img src="${L}"><b class="ant">Replay</b></div><div class="rb-fl"></div></div><div class="rp-fr"></div><div class="rp-tag ant"><i>⏪</i>Replay<span>Fraté Esport</span></div><div class="rp-rec ant"><b></b>Action de la game</div><img class="rp-lg" src="${L}"><div class="rp-cn"><i></i><i></i><i></i><i></i></div></div>`,
+ replay:`<div class="rm"><div class="rm-in"><div class="rm-p rm-t"></div><div class="rm-p rm-b"></div><div class="rm-ln"></div><div class="rm-w"><img src="${L}"><div class="rm-tx"><span>Replay</span></div><small>Fraté Esport</small></div></div>
+<div class="rm-c"><i></i><i></i><i></i><i></i></div>
+<div class="rm-tag"><b></b><span>REPLAY</span><em>Fraté Esport</em></div>
+<div class="rm-bot"><img src="${L}"><div class="rm-bar"><i></i></div><span>Action de la game</span></div></div>`,
  alerte:`<div class="al"><div class="box"></div><div class="burst"></div><img src="${L}"><div class="tx"><div class="k ant">${Q.get('t')||'Merci !'}</div><div class="s">${Q.get('s')||'Bienvenue dans la Fraté'}</div></div></div>`
 };
 let STY=(Q.get('style')||'').toLowerCase();try{if(!STY)STY=localStorage.getItem('frate-style')||''}catch(e){}if(V==='hud'&&STY&&T['hud'+STY])T.hud=T['hud'+STY];if(V==='hud'&&(!STY||!T['hud'+STY])){STY='neon';T.hud=T.hudneon}
