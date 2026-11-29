@@ -125,6 +125,12 @@ h3{font-family:var(--display);font-weight:700;font-size:1.05rem;letter-spacing:-
 .lead{color:var(--muted);margin-top:-12px;margin-bottom:24px;max-width:65ch}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .grid>*{min-width:0}
+.livebar{display:none;position:sticky;top:0;z-index:60;background:linear-gradient(90deg,#9146ff,#e3203a);color:#fff;text-align:center;padding:9px 14px;font-weight:700;text-decoration:none;letter-spacing:.3px}
+.livebar.on{display:block}.livebar i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;margin-right:8px;animation:lvp 1.2s infinite}.livebar span{margin-left:10px;background:rgba(0,0,0,.25);padding:3px 10px;border-radius:20px;font-size:.85em}
+@keyframes lvp{50%{opacity:.25}}
+.st-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px}.st-grid .card{text-align:center}.st-grid b{display:block;font-size:2.2em;line-height:1.1}.st-grid small{opacity:.7}
+.st-bar{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}.st-bar i{display:block;height:100%;background:linear-gradient(90deg,#e3203a,#1f6bff)}
+.st-v{color:#3ddc84;font-weight:700}.st-d{color:#ff4d5e;font-weight:700}
 .card{display:block;background:var(--surface);padding:24px;border-radius:var(--r);border:1px solid var(--line);text-decoration:none;transition:border-color .25s,transform .25s,background .25s}
 a.card:hover{border-color:var(--line-2);background:rgba(255,255,255,.06);transform:translateY(-3px)}
 .card h3{margin:0 0 6px}.card p{margin:0;color:var(--muted)}
@@ -799,6 +805,7 @@ html.in-app .app-card .btn{display:none}
 <div class="in-slats s-out"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <button type="button" class="in-skip">Passer ›</button>
 </div>
+<a class="livebar" id="livebar" href="https://www.twitch.tv/frateesport" target="_blank" rel="noopener"><i></i>EN LIVE sur Twitch<span id="livetitre">Regarder</span></a>
 <header class="top">
 <div class="bar">
 <a class="logo" href="#/"><span data-logo></span><span class="ln"><b data-sigle>FRATE</b><small>Esport · Valorant</small></span></a>
@@ -810,7 +817,7 @@ html.in-app .app-card .btn{display:none}
 <div class="dd"><button>Équipes ▾</button>
 <div class="sub" id="teamMenu"></div></div>
 <div class="dd"><button>Matchs ▾</button>
-<div class="sub"><a href="#/prochain-match">⏱ Prochain match</a><a href="#/calendrier">📅 Calendrier &amp; résultats</a><a href="#/premier">📈 Suivi Premier</a><a href="#/stream">🔴 Stream</a><a href="#/clips">🎬 Clips</a><a href="#/classement">🏅 Classement joueurs</a></div></div>
+<div class="sub"><a href="#/prochain-match">⏱ Prochain match</a><a href="#/calendrier">📅 Calendrier &amp; résultats</a><a href="#/premier">📈 Suivi Premier</a><a href="#/stream">🔴 Stream</a><a href="#/clips">🎬 Clips</a><a href="#/classement">🏅 Classement joueurs</a><a href="#/stats">📊 Stats</a></div></div>
 <a href="#/actualites">Actus</a>
 <div class="dd"><button>Nous rejoindre ▾</button>
 <div class="sub right"><a href="#/recrutement">🎮 Recrutement</a><a href="#/contact">✉️ Contact</a><a href="#/appli">📱 L’appli Fraté</a></div></div>
@@ -878,7 +885,7 @@ html.in-app .app-card .btn{display:none}
 <h2>Suivez-nous</h2>
 <p class="lead">Matchs en direct, clips et coulisses sur nos réseaux.</p>
 <div class="soc" data-social></div>
-<a class="band" href="#/recrutement" style="margin-top:28px"><div><h3>🎮 On recrute</h3><p>Joueurs, casters, modérateurs, staff, community manager : envoie ta candidature en 2 minutes.</p></div><span class="btn">Postuler →</span></a>
+<a class="band" href="#/recrutement" style="margin-top:28px"><div><h3>🎮 On recrute</h3><p>Joueurs, modérateurs, staff, community manager : envoie ta candidature en 2 minutes.</p></div><span class="btn">Postuler →</span></a>
 </section></div>
 
 </div>
@@ -921,11 +928,16 @@ html.in-app .app-card .btn{display:none}
 <section><div class="tabs" id="calTabs"></div><div id="calList"></div></section>
 </div>
 
+<!-- STATS -->
+<div class="page" data-page="/stats">
+<div class="hero"><div><div class="crumb"><a href="#/">Accueil</a> › Stats</div><h1>Les <span>stats</span> du club</h1><p>Praccs et matchs Premier de la saison 2026-2027.</p></div></div>
+<section><div class="tabs" id="stTabs"></div><div id="stBody"></div></section>
+</div>
+
 <!-- STREAM -->
 <div class="page" data-page="/stream">
 <div class="hero"><div><div class="crumb"><a href="#/">Accueil</a> › Stream</div><span class="badge">Twitch</span><h1>Nos <span>streams</span></h1><p>Tous nos matchs officiels sont diffusés et commentés sur la chaîne du club.</p></div></div>
 <section><h2>Nos chaînes</h2><div class="stream" id="streamLinks"></div></section>
-<div class="alt"><section><h2>Planning de la semaine</h2><div class="tbl"><table><thead><tr><th>Jour</th><th>Heure</th><th>Programme</th></tr></thead><tbody id="planning"></tbody></table></div></section></div>
 </div>
 
 <!-- MERCATO -->
@@ -958,7 +970,7 @@ html.in-app .app-card .btn{display:none}
 
 <!-- RECRUTEMENT -->
 <div class="page" data-page="/recrutement">
-<div class="hero"><div><div class="crumb"><a href="#/">Accueil</a> › Recrutement</div><h1>Rejoins <span>l’équipe</span></h1><p>Joueurs, casters, modérateurs, staff, community manager : le club cherche des profils motivés.</p></div></div>
+<div class="hero"><div><div class="crumb"><a href="#/">Accueil</a> › Recrutement</div><h1>Rejoins <span>l’équipe</span></h1><p>Joueurs, modérateurs, staff, community manager : le club cherche des profils motivés.</p></div></div>
 <section>
 <h2>Postes ouverts</h2>
 <div class="grid" id="postes" style="margin-bottom:40px"></div>
@@ -1041,7 +1053,7 @@ html.in-app .app-card .btn{display:none}
 <div><span data-logo style="display:block;width:70px;margin-bottom:10px"></span><h4 data-nom>Mon Club Esport</h4><span>Équipe esport Valorant</span></div>
 <div><h4>Le club</h4><a href="#/club">Histoire du club</a><a href="#/organigramme">Organigramme</a><a href="#/palmares">Palmarès</a><a href="#/mercato">Mercato</a><a href="#/anciens">Anciens</a><a href="#/actualites">Actualités</a></div>
 <div><h4>Équipes</h4><div id="footTeams"></div></div>
-<div><h4>Matchs</h4><a href="#/prochain-match">Prochain match</a><a href="#/calendrier">Calendrier &amp; résultats</a><a href="#/premier">Suivi Premier</a><a href="#/stream">Stream</a><a href="#/classement">Classement joueurs</a><a href="#/clips">Clips</a></div>
+<div><h4>Matchs</h4><a href="#/prochain-match">Prochain match</a><a href="#/calendrier">Calendrier &amp; résultats</a><a href="#/premier">Suivi Premier</a><a href="#/stream">Stream</a><a href="#/classement">Classement joueurs</a><a href="#/stats">Stats</a><a href="#/clips">Clips</a></div>
 <div><h4>Nous rejoindre</h4><a href="#/recrutement">Recrutement</a><a href="#/contact">Contact</a><a href="#/boutique">Boutique</a><a href="#/partenaires">Partenaires</a><a href="#/appli">L’appli Fraté</a><a href="#/fonds-ecran">Fonds d’écran</a></div>
 <div><h4>Réseaux</h4><div data-social data-plain></div></div>
 </div>
@@ -1216,6 +1228,16 @@ const DOS_VIDE = {bleu:IMG_DOS_BLEU, rose:IMG_DOS_ROSE, third:IMG_THIRD_DOS_VIDE
 const KIT_VIDE = {bleu:IMG_POLO_BLEU_VIDE, rose:IMG_POLO_ROSE_VIDE, third:IMG_THIRD_VIDE};
 const kitImg = (t, nom, cls = "") => NUMEROS[nom] && t && KIT_VIDE[t.kit] ? `<span class="kf${cls ? " " + cls : ""}"><img src="${KIT_VIDE[t.kit]}" alt="" loading="lazy"><span class="kn kn-${t.kit}">${NUMEROS[nom]}</span></span>` : `<img${cls ? ` class="${cls}"` : ""} src="${t && !NUMEROS[nom] && KIT_VIDE[t.kit] ? KIT_VIDE[t.kit] : kitOf(t)}" alt="" loading="lazy">`;
 const kitOf = t => t && t.kit === "third" ? IMG_THIRD : t && t.kit === "rose" ? IMG_POLO_ROSE : t && t.kit === "bleu" ? IMG_POLO_BLEU : IMG_MAILLOT_FRATE;
+// ===== Stats (page « Stats ») : un pracc = une ligne ; v = victoire. Les matchs Premier de RESULTATS sont ajoutés tout seuls.
+const PRACCS = [
+ {d:"2026-11-12", team:"prime", adv:"", map:"Haven", score:"18-6"},
+ {d:"2026-11-13", team:"prime", adv:"", map:"Haven", score:"17-7"},
+ {d:"2026-11-16", team:"", adv:"", map:"Summit", score:"8-13"},
+ {d:"2026-11-16", team:"", adv:"", map:"Summit", score:"13-9"},
+ {d:"2026-11-17", team:"inferno", adv:"NXRS", map:"Summit", score:"13-12"},
+ {d:"2026-11-19", team:"inferno", adv:"SH", map:"Summit", score:"20-4"},
+ {d:"2026-11-27", team:"eclipse", adv:"SH Kage", map:"Abyss", score:"17-7"}
+];
 const MATCHS = [...RESULTATS.map(r => ({compet:"Premier", ...r})), ...(() => {
  const out = [], now = Date.now(), pad = n => String(n).padStart(2,"0");
  PREMIER.creneaux.forEach(c => {
@@ -1397,7 +1419,7 @@ Bienvenue dans ce nouveau chapitre de l’aventure. On compte sur vous pour écr
 
 ## ON JOUE POUR LA VICTOIRE. 🏆`},
  {id:"premier-v26a4", d:"2026-08-16", ico:"🥈", titre:"Premier V26A4 : Fraté Prime 2e, l’Académie 7e", resume:"Très belle saison Premier pour les deux rosters du club.", texte:"Fin de l’acte 4 de Premier : Fraté Prime termine à la 2e place et décroche la médaille d’argent, et Fraté Académie se classe 7e. Bravo aux deux équipes !"},
- {id:"recrutement", d:"2026-10-08", ico:"🎮", titre:"Le club recrute", resume:"Joueurs, casters, modérateurs, staff, community manager : envoie ta candidature.", texte:"Fraté cherche des joueurs, des casters, des modérateurs, du staff et un community manager. Bonne communication et disponibilité en soirée demandées. Candidatures via la page Recrutement."}
+ {id:"recrutement", d:"2026-10-08", ico:"🎮", titre:"Le club recrute", resume:"Joueurs, modérateurs, staff, community manager : envoie ta candidature.", texte:"Fraté cherche des joueurs, des modérateurs, du staff et un community manager. Bonne communication et disponibilité en soirée demandées. Candidatures via la page Recrutement."}
 ];
 // Palmarès (an = année ; à corriger si besoin)
 const PALMARES = [
@@ -1415,8 +1437,7 @@ const ORGA = [
 // Manager de chaque équipe (affiché dans l'organigramme et sur la page de l'équipe)
 const MANAGERS = {prime:"Ina"};
 const HISTOIRE = ["Fraté est né d’une bande de potes qui jouaient à Valorant ensemble le soir et voulaient aller plus loin en compétition.","Le club compte cette saison trois rosters, Fraté Prime, Fraté Inferno et Fraté Eclipse, un staff bénévole et une communauté active sur Discord et Twitch.","Notre objectif : faire progresser nos joueurs, dans un cadre sain et entre frérots, jusqu’au plus haut niveau de Premier."];
-const POSTES = [["🎮 Joueurs","Tous les niveaux, pour renforcer nos rosters Prime, Inferno et Eclipse"],["🎙️ Casters","Commenter nos matchs et tournois en live"],["🛡️ Modérateurs","Garder le Discord et le tchat Twitch propres et accueillants"],["🧑‍💼 Staff","Organisation des praccs, des matchs et de la vie du club"],["📣 Community manager","Animer nos réseaux : TikTok, Instagram, Discord"]];
-const PLANNING = [["Lundi","20h","Scrims Prime"],["Mercredi","20h","Review VOD"],["Jeudi","19h","Match Premier"],["Samedi","20h","Match Premier"],["Dimanche","19h","Match Premier"]];
+const POSTES = [["🎮 Joueurs","Tous les niveaux, pour renforcer nos rosters Prime, Inferno et Eclipse"],["🛡️ Modérateurs","Garder le Discord et le tchat Twitch propres et accueillants"],["🧑‍💼 Staff","Organisation des praccs, des matchs et de la vie du club"],["📣 Community manager","Animer nos réseaux : TikTok, Instagram, Discord"]];
 // ================== fin des infos à modifier ==================
 
 const $ = s => document.querySelector(s);
@@ -1835,7 +1856,6 @@ ${ORGA.map(n => `<div class="org-line"></div>
 </div>`;
 $("#staff").innerHTML = $("#orgFull").innerHTML = orgHTML();
 $("#postes").innerHTML = POSTES.map(p => `<div class="card"><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join("");
-$("#planning").innerHTML = PLANNING.map(p => `<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join("");
 $("#streamLinks").innerHTML = SOCIAL.filter(s => /Twitch|YouTube/.test(s.nom)).map(s => `<div class="card"><h3>${s.ico} ${s.nom}</h3><p>${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${s.url}</a>` : "Lien à ajouter dans la liste SOCIAL."}</p></div>`).join("");
 // ----- Suivi Premier -----
 const resOf = m => { const [a,b] = m.score.split("-").map(Number); return a>b?"V":a<b?"D":"N"; };
@@ -1941,6 +1961,31 @@ const menu = $("#menu"), burger = $("#burger");
 burger.onclick = () => { const o = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", o); };
 document.querySelectorAll(".dd>button").forEach(b => b.onclick = () => b.parentElement.classList.toggle("open"));
 
+
+// ----- Stats -----
+function renderStats(f){
+ const all=[...PRACCS.map(x=>({...x,type:"Pracc"})),...RESULTATS.filter(r=>r.score).map(r=>({d:r.date.slice(0,10),team:r.team,adv:r.adv,map:r.lieu,score:r.score,type:"Premier"}))].sort((a,b)=>b.d.localeCompare(a.d));
+ const ok=TEAMS.some(t=>t.id===f)?f:"";
+ $("#stTabs").innerHTML=[["","Tout le club"],...TEAMS.map(t=>[t.id,t.name])].map(([id,n])=>`<a class="${id===ok?"on":""}" href="#/stats${id?"/"+id:""}">${n}</a>`).join("");
+ const L=all.filter(x=>!ok||x.team===ok);
+ if(!L.length){$("#stBody").innerHTML=`<div class="card"><p>Pas encore de résultat enregistré pour cette équipe.</p></div>`;return}
+ const sc=x=>x.score.split("-").map(Number),win=x=>{const[a,b]=sc(x);return a>b};
+ const v=L.filter(win).length,d=L.length-v,rp=L.reduce((s,x)=>s+sc(x)[0],0),rc=L.reduce((s,x)=>s+sc(x)[1],0);
+ let serie=0;for(const x of L){if(win(x))serie++;else break}
+ const maps={};L.forEach(x=>{const m=maps[x.map]||(maps[x.map]={n:0,v:0});m.n++;if(win(x))m.v++});
+ const pct=(a,b)=>b?Math.round(a/b*100):0,tn=id=>(TEAMS.find(t=>t.id===id)||{}).name||"Fraté";
+ const fd=s=>{const[y,m,j]=s.split("-");return `${+j} ${MOIS[+m-1]}`};
+ $("#stBody").innerHTML=`<div class="st-grid">
+ <div class="card"><b>${L.length}</b><small>Matchs joués</small></div>
+ <div class="card"><b><span class="st-v">${v}</span> - <span class="st-d">${d}</span></b><small>Victoires - Défaites</small></div>
+ <div class="card"><b>${pct(v,L.length)}%</b><small>Taux de victoire</small><div class="st-bar"><i style="width:${pct(v,L.length)}%"></i></div></div>
+ <div class="card"><b>${rp-rc>0?"+":""}${rp-rc}</b><small>Diff. de rounds (${rp}-${rc})</small></div>
+ <div class="card"><b>${serie}</b><small>Victoires d’affilée</small></div></div>
+ <h2>Par map</h2><div class="tbl"><table><thead><tr><th>Map</th><th>Joués</th><th>V-D</th><th>Victoires</th></tr></thead><tbody>${Object.entries(maps).sort((a,b)=>b[1].n-a[1].n).map(([m,o])=>`<tr><td><b>${m}</b></td><td>${o.n}</td><td>${o.v}-${o.n-o.v}</td><td>${pct(o.v,o.n)}%</td></tr>`).join("")}</tbody></table></div>
+ <h2 style="margin-top:28px">Derniers résultats</h2><div class="tbl"><table><thead><tr><th>Date</th><th>Équipe</th><th>Type</th><th>Adversaire</th><th>Map</th><th>Score</th></tr></thead><tbody>${L.map(x=>`<tr><td>${fd(x.d)}</td><td>${x.team?tn(x.team):"Fraté"}</td><td>${x.type}</td><td>${x.adv||"—"}</td><td>${x.map}</td><td class="${win(x)?"st-v":"st-d"}">${x.score}</td></tr>`).join("")}</tbody></table></div>`;
+}
+// ----- Bandeau EN LIVE -----
+(function(){const b=$("#livebar");if(!b)return;const chk=()=>fetch("https://decapi.me/twitch/uptime/frateesport?_="+Date.now()).then(r=>r.text()).then(t=>{const on=!/offline|not found|error/i.test(t)&&/\d/.test(t);b.classList.toggle("on",on);if(on)fetch("https://decapi.me/twitch/title/frateesport").then(r=>r.text()).then(x=>{if(x&&x.length<120)$("#livetitre").textContent=x}).catch(()=>{})}).catch(()=>{});chk();setInterval(chk,90000)})();
 function route(){
  const path = location.hash.replace(/^#/, "") || "/", seg = path.split("/");
  let key = path;
@@ -1950,6 +1995,7 @@ function route(){
  if (path.startsWith("/calendrier")) { renderCal(seg[2]); key = "/calendrier"; }
  if (path.startsWith("/clips")) { renderClips(seg[2]); key = "/clips"; }
  if (path.startsWith("/mercato")) { renderMercato(seg[2]); key = "/mercato"; }
+ if (path.startsWith("/stats")) { renderStats(seg[2]); key = "/stats"; }
  if (path.startsWith("/classement")) { renderClassement(seg[2]); key = "/classement"; }
  if (path.startsWith("/actu/")) { const n = NEWS.find(x => x.id === seg[2]); if (n) { $("#actuPage").innerHTML = newsPage(n); key = "/actu"; } else key = "/actualites"; }
  let found = false;
