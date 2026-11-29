@@ -1,9 +1,11 @@
 {
  "fraté eclipse|123 mix": {
-  "a": "123 Mix",
-  "b": "Fraté Eclipse",
-  "ta": "123",
-  "tb": "ECL",
-  "maps": "Haven,Abyss"
+  "a": "Fraté Eclipse",
+  "b": "WSX",
+  "ta": "ECL",
+  "tb": "WSX",
+  "bo": "1",
+  "maps": "Abyss",
+  "mode": "pracc"
  }
 }
