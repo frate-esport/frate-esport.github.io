@@ -1203,6 +1203,10 @@ addPracc("Vavaelior", 36, 17, 6, true); addPracc("azyialex", 23, 10, 7, true); a
 // 27/11/2026, Abyss : victoire 17-7 contre SH Kage (Fraté Eclipse, azyialex en renfort ; Rudy Greyrat = tim, MDR Jema = Jéma_tw)
 praccDu("2026-11-27");
 addPracc("Cherco25", 26, 15, 6, true); addPracc("tim", 22, 13, 5, true); addPracc("azyialex", 20, 16, 8, true); addPracc("Jéma_tw", 19, 16, 5, true); addPracc("K1nda", 10, 14, 15, true);
+// 04/12/2026 : 2 praccs Fraté Eclipse (Axqua en renfort ; JL Ahyeon = GoNe, FRA|capuche v2 = Axqua) : game 1 gagnée, game 2 perdue
+praccDu("2026-12-04");
+addPracc("Axqua", 24, 16, 6, true); addPracc("Cherco25", 24, 22, 5, true); addPracc("K1nda", 18, 16, 7, true); addPracc("Jéma_tw", 14, 21, 13, true); addPracc("GoNe", 13, 18, 8, true);
+addPracc("GoNe", 22, 18, 8, false); addPracc("K1nda", 18, 21, 8, false); addPracc("Axqua", 15, 18, 9, false); addPracc("Cherco25", 13, 20, 9, false); addPracc("Jéma_tw", 11, 20, 5, false);
 // Exemple pour remplir un profil :
 // Object.assign(JOUEURS["Tibz"], {poste:"Contrôleur", agents:["Omen","Clove"], rang:"Ascendant 1", riot:"Tibz#FRA", premier:{matchs:6, v:4, d:2, kd:1.05, acs:210, hs:22}});
 Object.assign(JOUEURS["azyialex"], {poste:"Initiateur · IGL", agents:["Fade","Tejo","Skye"], rang:"Platine 1", riot:"azyialex#3062", twitch:"https://www.twitch.tv/azyialex"});
@@ -1236,7 +1240,9 @@ const PRACCS = [
  {d:"2026-11-16", team:"", adv:"", map:"Summit", score:"13-9"},
  {d:"2026-11-17", team:"inferno", adv:"NXRS", map:"Summit", score:"13-12"},
  {d:"2026-11-19", team:"inferno", adv:"SH", map:"Summit", score:"20-4"},
- {d:"2026-11-27", team:"eclipse", adv:"SH Kage", map:"Abyss", score:"17-7"}
+ {d:"2026-11-27", team:"eclipse", adv:"SH Kage", map:"Abyss", score:"17-7"},
+ {d:"2026-12-04", team:"eclipse", adv:"", map:"", res:"D"}, // game 2 (la plus récente en premier)
+ {d:"2026-12-04", team:"eclipse", adv:"", map:"", res:"V"}
 ];
 const MATCHS = [...RESULTATS.map(r => ({compet:"Premier", ...r})), ...(() => {
  const out = [], now = Date.now(), pad = n => String(n).padStart(2,"0");
@@ -1279,6 +1285,33 @@ Pendant le pracc Fraté vs Fraté, K1nda a sorti un ACE : cinq kills dans le mê
 <a class="btn" href="https://www.tiktok.com/@frateesport/video/7712995800250420519" target="_blank" rel="noopener">🎵 Voir le clip sur TikTok</a>
 
 Like, commente et partage pour faire grandir la Fraté 💪`},
+ {id:"eclipse-axqua-1-1", d:"2026-12-04", ico:"⚔️", team:"eclipse", titre:"Fraté Eclipse : une victoire, une défaite avec Axqua", resume:"Double pracc pour la Eclipse avec Axqua en renfort : 1 victoire, 1 défaite.", texte:`⚔️ DOUBLE PRACC FRATÉ ECLIPSE ⚔️
+
+La Eclipse enchaîne deux praccs, avec Axqua venu de la Prime en renfort 🤝
+
+## Game 1 : victoire 🏆
+
+🔥 Axqua : 24/16/6
+
+🎯 Cherco25 : 24/22/5 et 5 first bloods
+
+💣 K1nda : 18/16/7 et 4 plants
+
+💥 Jéma_tw : 14/21/13, 13 assists
+
+🛡️ GoNe : 13/18/8 et 8 plants
+
+## Game 2 : défaite
+
+🔥 GoNe : 22/18/8 et 7 plants
+
+🎯 K1nda : 18/21/8
+
+⚔️ Axqua : 15/18/9 et 4 first bloods
+
+Cherco25 (13/20/9) et Jéma_tw (11/20/5) complètent le tableau.
+
+Merci à Axqua pour le renfort. Les stats sont à jour sur le site 💪`},
  {id:"eclipse-17-7-abyss", d:"2026-11-27", ico:"🏆", team:"eclipse", titre:"Victoire Fraté Eclipse : 17-7 sur Abyss !", resume:"Pracc remporté 17-7 contre SH Kage. Cherco25 en tête avec 26 kills.", texte:`🏆 VICTOIRE FRATÉ ECLIPSE ! 🏆
 
 Pracc ce soir sur Abyss : la Fraté Eclipse s’impose 17-7 contre SH Kage 💥
@@ -1969,20 +2002,20 @@ function renderStats(f){
  $("#stTabs").innerHTML=[["","Tout le club"],...TEAMS.map(t=>[t.id,t.name])].map(([id,n])=>`<a class="${id===ok?"on":""}" href="#/stats${id?"/"+id:""}">${n}</a>`).join("");
  const L=all.filter(x=>!ok||x.team===ok);
  if(!L.length){$("#stBody").innerHTML=`<div class="card"><p>Pas encore de résultat enregistré pour cette équipe.</p></div>`;return}
- const sc=x=>x.score.split("-").map(Number),win=x=>{const[a,b]=sc(x);return a>b};
+ const sc=x=>x.score?x.score.split("-").map(Number):[0,0],win=x=>x.res?x.res==="V":(sc(x)[0]>sc(x)[1]);
  const v=L.filter(win).length,d=L.length-v,rp=L.reduce((s,x)=>s+sc(x)[0],0),rc=L.reduce((s,x)=>s+sc(x)[1],0);
  let serie=0;for(const x of L){if(win(x))serie++;else break}
- const maps={};L.forEach(x=>{const m=maps[x.map]||(maps[x.map]={n:0,v:0});m.n++;if(win(x))m.v++});
+ const maps={};L.filter(x=>x.map).forEach(x=>{const m=maps[x.map]||(maps[x.map]={n:0,v:0});m.n++;if(win(x))m.v++});
  const pct=(a,b)=>b?Math.round(a/b*100):0,tn=id=>(TEAMS.find(t=>t.id===id)||{}).name||"Fraté";
  const fd=s=>{const[y,m,j]=s.split("-");return `${+j} ${MOIS[+m-1]}`};
  $("#stBody").innerHTML=`<div class="st-grid">
  <div class="card"><b>${L.length}</b><small>Matchs joués</small></div>
  <div class="card"><b><span class="st-v">${v}</span> - <span class="st-d">${d}</span></b><small>Victoires - Défaites</small></div>
  <div class="card"><b>${pct(v,L.length)}%</b><small>Taux de victoire</small><div class="st-bar"><i style="width:${pct(v,L.length)}%"></i></div></div>
- <div class="card"><b>${rp-rc>0?"+":""}${rp-rc}</b><small>Diff. de rounds (${rp}-${rc})</small></div>
+ <div class="card"><b>${rp-rc>0?"+":""}${rp-rc}</b><small>Diff. de rounds (${rp}-${rc})${L.some(x=>!x.score)?"<br>sur les matchs avec score":""}</small></div>
  <div class="card"><b>${serie}</b><small>Victoires d’affilée</small></div></div>
  <h2>Par map</h2><div class="tbl"><table><thead><tr><th>Map</th><th>Joués</th><th>V-D</th><th>Victoires</th></tr></thead><tbody>${Object.entries(maps).sort((a,b)=>b[1].n-a[1].n).map(([m,o])=>`<tr><td><b>${m}</b></td><td>${o.n}</td><td>${o.v}-${o.n-o.v}</td><td>${pct(o.v,o.n)}%</td></tr>`).join("")}</tbody></table></div>
- <h2 style="margin-top:28px">Derniers résultats</h2><div class="tbl"><table><thead><tr><th>Date</th><th>Équipe</th><th>Type</th><th>Adversaire</th><th>Map</th><th>Score</th></tr></thead><tbody>${L.map(x=>`<tr><td>${fd(x.d)}</td><td>${x.team?tn(x.team):"Fraté"}</td><td>${x.type}</td><td>${x.adv||"—"}</td><td>${x.map}</td><td class="${win(x)?"st-v":"st-d"}">${x.score}</td></tr>`).join("")}</tbody></table></div>`;
+ <h2 style="margin-top:28px">Derniers résultats</h2><div class="tbl"><table><thead><tr><th>Date</th><th>Équipe</th><th>Type</th><th>Adversaire</th><th>Map</th><th>Score</th></tr></thead><tbody>${L.map(x=>`<tr><td>${fd(x.d)}</td><td>${x.team?tn(x.team):"Fraté"}</td><td>${x.type}</td><td>${x.adv||"—"}</td><td>${x.map||"—"}</td><td class="${win(x)?"st-v":"st-d"}">${x.score||(win(x)?"Victoire":"Défaite")}</td></tr>`).join("")}</tbody></table></div>`;
 }
 // ----- Bandeau EN LIVE -----
 (function(){const b=$("#livebar");if(!b)return;const chk=()=>fetch("https://decapi.me/twitch/uptime/frateesport?_="+Date.now()).then(r=>r.text()).then(t=>{const on=!/offline|not found|error/i.test(t)&&/\d/.test(t);b.classList.toggle("on",on);if(on)fetch("https://decapi.me/twitch/title/frateesport").then(r=>r.text()).then(x=>{if(x&&x.length<120)$("#livetitre").textContent=x}).catch(()=>{})}).catch(()=>{});chk();setInterval(chk,90000)})();
