@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fraté Aim — l'aim trainer de Fraté Esport</title>
+<meta name="description" content="Fraté Aim : entraîne ton aim comme sur Valorant. Gridshot, Flick, Tracking et test de réflexes, aux couleurs de Fraté Esport.">
+<link rel="icon" type="image/png" href="../logo.png">
+<style>
+:root{--red:#e3203a;--blue:#1f6bff;--navy:#0b1230;--bg:#07070c;--txt:#f3f4f8;--mut:#9aa0b4;--gold:#ffc94d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
+.ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(1200px 700px at 20% 10%,rgba(227,32,58,.22),transparent 60%),radial-gradient(1200px 700px at 85% 90%,rgba(31,107,255,.22),transparent 60%),rgba(5,5,10,.82);backdrop-filter:blur(6px);z-index:5;overflow:auto}
+.ui.hide{display:none}
+.card{width:min(980px,100%);text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:6px}
+.brand img{width:64px;height:64px;filter:drop-shadow(0 0 18px rgba(227,32,58,.5))}
+h1{font-size:clamp(38px,7vw,72px);font-weight:900;letter-spacing:-.02em;line-height:1}
+h1 span{background:linear-gradient(90deg,var(--red),#b04bff,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:10px 0 26px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:22px}
+.mode{position:relative;text-align:left;padding:18px;border-radius:18px;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);color:var(--txt);cursor:pointer;font:inherit;transition:.18s}
+.mode:hover{transform:translateY(-3px);border-color:var(--c);box-shadow:0 10px 40px -14px var(--c)}
+.mode .ico{font-size:28px}.mode b{display:block;font-size:20px;margin:8px 0 4px}.mode p{color:var(--mut);font-size:14px;line-height:1.4}
+.mode .best{margin-top:10px;font-size:13px;color:var(--gold);font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;color:var(--mut);font-size:14px;margin-bottom:10px}
+.opts label{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.05);padding:8px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08)}
+.opts select,.opts input{background:#11131c;color:var(--txt);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:4px 6px;font:inherit}
+.back{display:inline-block;margin-top:14px;color:var(--mut);text-decoration:none;font-size:14px}.back:hover{color:var(--txt)}
+.hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:center;gap:10px;padding:14px;z-index:3;pointer-events:none}
+.hud[hidden]{display:none}
+.hud div{background:rgba(10,12,22,.7);border:1px solid rgba(255,255,255,.1);padding:8px 16px;border-radius:12px;text-align:center;min-width:92px}
+.hud small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.hud b{font-size:22px;font-variant-numeric:tabular-nums}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:20px 0}
+.res div{padding:16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.res b{display:block;font-size:30px;font-variant-numeric:tabular-nums}.res small{color:var(--mut)}
+.rank{display:inline-block;padding:8px 18px;border-radius:999px;font-weight:800;letter-spacing:.06em;margin-top:6px;background:linear-gradient(90deg,var(--red),var(--blue))}
+.newbest{color:var(--gold);font-weight:800;margin-top:10px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.btn{font:inherit;font-weight:700;padding:12px 22px;border-radius:999px;border:0;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 10px 30px -10px var(--red)}
+.btn.alt{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.15)}
+.cd{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:140px;font-weight:900;z-index:4;pointer-events:none;text-shadow:0 0 40px var(--red)}
+.cd.hide{display:none}
+.rx{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:2;font-weight:800;font-size:clamp(28px,5vw,54px);cursor:pointer;text-align:center;padding:20px}
+.rx.hide{display:none}.rx small{font-size:16px;font-weight:500;opacity:.85}
+.tip{color:var(--mut);font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud hide" id="hud" hidden><div><small>Temps</small><b id="hT">30</b></div><div><small>Score</small><b id="hS">0</b></div><div><small>Précision</small><b id="hA">100%</b></div></div>
+<div class="cd hide" id="cd">3</div>
+<div class="rx hide" id="rx"></div>
+
+<div class="ui" id="menu"><div class="card">
+ <div class="brand"><img src="../logo.png" alt="Fraté"></div>
+ <h1>Fraté <span>Aim</span></h1>
+ <p class="sub">L’aim trainer de Fraté Esport. Choisis un mode, échauffe-toi avant tes games, bats ton record.</p>
+ <div class="modes" id="modes"></div>
+ <div class="opts">
+  <label>Taille des cibles <select id="oSize"><option value="1.25">Grande</option><option value="1" selected>Normale</option><option value="0.75">Petite</option></select></label>
+  <label>Durée <select id="oDur"><option value="30" selected>30 s</option><option value="60">60 s</option></select></label>
+  <label>Son <input type="checkbox" id="oSnd" checked></label>
+ </div>
+ <p class="tip">Astuce : mets le jeu en plein écran (F11) pour plus de place. Échap pour quitter une partie.</p>
+ <a class="back" href="../#/">← Retour au site Fraté Esport</a>
+</div></div>
+
+<div class="ui hide" id="end"><div class="card">
+ <h1 id="eTitle">Partie <span>terminée</span></h1>
+ <div class="res" id="eRes"></div>
+ <div id="eRank"></div>
+ <div class="btns"><button class="btn" id="eAgain">Rejouer</button><button class="btn alt" id="eMenu">Changer de mode</button><button class="btn alt" id="eCopy">Copier mon score</button></div>
+ <p class="tip" id="eCopied"></p>
+</div></div>
+
+<script>
+const $ = s => document.querySelector(s), cv = $("#cv"), ctx = cv.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+const resize = () => { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); };
+addEventListener("resize", resize); resize();
+
+const MODES = {
+ grid:{nom:"Gridshot", ico:"🎯", c:"#e3203a", desc:"3 cibles à l’écran, détruis-les le plus vite possible. Le classique pour chauffer l’aim."},
+ flick:{nom:"Flick", ico:"⚡", c:"#b04bff", desc:"Une seule cible qui apparaît n’importe où et rétrécit. Vise vite et juste, comme un first shot."},
+ track:{nom:"Tracking", ico:"🌀", c:"#1f6bff", desc:"Garde ton curseur sur la cible qui bouge. Parfait pour le spray et suivre un strafe."},
+ reflex:{nom:"Réflexes", ico:"⏱️", c:"#ffc94d", desc:"Attends que l’écran passe au rouge et clique. 5 essais, ton temps de réaction moyen."}
+};
+const store = { get(k){ try { return JSON.parse(localStorage.getItem("frateAim:" + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem("frateAim:" + k, JSON.stringify(v)); } catch(e){} } };
+const fmtBest = (m, b) => b == null ? "Pas encore de record" : m === "reflex" ? `Record : ${b} ms` : m === "track" ? `Record : ${b} %` : `Record : ${b} pts`;
+const renderModes = () => { $("#modes").innerHTML = Object.entries(MODES).map(([k, m]) => `<button class="mode" data-m="${k}" style="--c:${m.c}"><span class="ico">${m.ico}</span><b>${m.nom}</b><p>${m.desc}</p><div class="best">${fmtBest(k, store.get("best-" + k))}</div></button>`).join(""); document.querySelectorAll(".mode").forEach(b => b.onclick = () => start(b.dataset.m)); };
+renderModes();
+
+// ---- son ----
+let AC = null;
+const beep = (f, d = .06, type = "square", vol = .05) => { if (!$("#oSnd").checked) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch(e){} };
+
+// ---- état ----
+let G = null, mx = -999, my = -999, parts = [], raf = 0;
+const R = () => Math.max(18, Math.min(W, H) * 0.035) * +$("#oSize").value;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const spot = (r) => { const m = r + 30, top = 90; for (let i = 0; i < 40; i++) { const x = rnd(m, W - m), y = rnd(top + r, H - m); if (!G.targets.some(t => Math.hypot(t.x - x, t.y - y) < t.r + r + 20)) return {x, y}; } return {x: rnd(m, W - m), y: rnd(top + r, H - m)}; };
+
+function start(mode){
+ $("#menu").classList.add("hide"); $("#end").classList.add("hide");
+ G = {mode, dur: +$("#oDur").value, t0: 0, hits: 0, shots: 0, score: 0, targets: [], react: [], on: false, combo: 0, trackIn: 0, trackTot: 0};
+ if (mode === "reflex") return startReflex();
+ let n = 3; $("#cd").textContent = n; $("#cd").classList.remove("hide"); beep(440, .08);
+ const iv = setInterval(() => { n--; if (n > 0) { $("#cd").textContent = n; beep(440, .08); } else { clearInterval(iv); $("#cd").classList.add("hide"); beep(880, .12); go(); } }, 700);
+ loop();
+}
+function go(){
+ G.on = true; G.t0 = performance.now(); $("#hud").hidden = false;
+ const r = R();
+ if (G.mode === "grid") for (let i = 0; i < 3; i++) G.targets.push({...spot(r), r, born: performance.now()});
+ if (G.mode === "flick") spawnFlick();
+ if (G.mode === "track") { const p = spot(r * 1.4); G.targets.push({...p, r: r * 1.4, vx: rnd(-1, 1), vy: rnd(-1, 1), born: performance.now()}); }
+}
+const spawnFlick = () => { const r = R() * 1.2; G.targets = [{...spot(r), r, r0: r, born: performance.now()}]; };
+
+function shoot(x, y){
+ if (!G || !G.on || G.mode === "track" || G.mode === "reflex") return;
+ G.shots++;
+ const i = G.targets.findIndex(t => Math.hypot(t.x - x, t.y - y) <= t.r);
+ if (i < 0) { G.combo = 0; beep(140, .05, "sawtooth", .03); return; }
+ const t = G.targets[i], now = performance.now(), rt = now - t.born;
+ G.hits++; G.combo++; G.react.push(rt);
+ const center = 1 - Math.hypot(t.x - x, t.y - y) / t.r;
+ G.score += Math.round(100 + 50 * center + Math.max(0, 600 - rt) / 6 + Math.min(G.combo, 20) * 5);
+ burst(t.x, t.y, G.combo % 2 ? "#e3203a" : "#1f6bff");
+ beep(660 + Math.min(G.combo, 12) * 40, .05);
+ if (G.mode === "grid") { const r = R(); G.targets.splice(i, 1); G.targets.push({...spot(r), r, born: now}); }
+ else spawnFlick();
+}
+const burst = (x, y, c) => { for (let i = 0; i < 16; i++) { const a = rnd(0, Math.PI * 2), s = rnd(2, 7); parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1, c}); } };
+
+cv.addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
+cv.addEventListener("pointerdown", e => { mx = e.clientX; my = e.clientY; shoot(e.clientX, e.clientY); });
+addEventListener("keydown", e => { if (e.key === "Escape" && G) { stop(true); } });
+
+function drawTarget(t, hot){
+ const g = ctx.createRadialGradient(t.x, t.y, 0, t.x, t.y, t.r);
+ g.addColorStop(0, "#ffffff"); g.addColorStop(.18, "#ffffff"); g.addColorStop(.2, hot ? "#ffc94d" : "#e3203a"); g.addColorStop(.62, hot ? "#ff9f1a" : "#b0122a"); g.addColorStop(.64, "#1f6bff"); g.addColorStop(1, "#0d3aa8");
+ ctx.save(); ctx.shadowColor = hot ? "#ffc94d" : "#e3203a"; ctx.shadowBlur = 22;
+ ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+ ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.stroke();
+}
+function bg(){
+ ctx.fillStyle = "#07070c"; ctx.fillRect(0, 0, W, H);
+ const g1 = ctx.createRadialGradient(W * .15, H * .1, 0, W * .15, H * .1, Math.max(W, H) * .7); g1.addColorStop(0, "rgba(227,32,58,.16)"); g1.addColorStop(1, "rgba(227,32,58,0)"); ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+ const g2 = ctx.createRadialGradient(W * .85, H * .9, 0, W * .85, H * .9, Math.max(W, H) * .7); g2.addColorStop(0, "rgba(31,107,255,.16)"); g2.addColorStop(1, "rgba(31,107,255,0)"); ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+ ctx.strokeStyle = "rgba(255,255,255,.035)"; ctx.lineWidth = 1;
+ for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+ for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+}
+function cross(){
+ if (mx < 0) return; ctx.strokeStyle = "#7dffb2"; ctx.lineWidth = 2; const g = 5, l = 9;
+ ctx.beginPath(); ctx.moveTo(mx - g - l, my); ctx.lineTo(mx - g, my); ctx.moveTo(mx + g, my); ctx.lineTo(mx + g + l, my); ctx.moveTo(mx, my - g - l); ctx.lineTo(mx, my - g); ctx.moveTo(mx, my + g); ctx.lineTo(mx, my + g + l); ctx.stroke();
+ ctx.fillStyle = "#7dffb2"; ctx.fillRect(mx - 1, my - 1, 2, 2);
+}
+let last = 0;
+function loop(ts = performance.now()){
+ cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+ const dt = Math.min(50, ts - (last || ts)); last = ts;
+ bg();
+ if (G && G.on) {
+  const el = (performance.now() - G.t0) / 1000, left = Math.max(0, G.dur - el);
+  if (G.mode === "flick") { const t = G.targets[0]; if (t) { t.r = t.r0 * Math.max(.25, 1 - (performance.now() - t.born) / 1400); if (performance.now() - t.born > 1400) { G.shots++; G.combo = 0; beep(140, .05, "sawtooth", .03); spawnFlick(); } } }
+  if (G.mode === "track") { const t = G.targets[0], sp = Math.min(W, H) * .00045 * dt * (1 + el / G.dur);
+   if (Math.random() < .02) { t.vx += rnd(-.8, .8); t.vy += rnd(-.8, .8); }
+   const n = Math.hypot(t.vx, t.vy) || 1; t.vx /= n; t.vy /= n; t.x += t.vx * sp * 2.2; t.y += t.vy * sp * 2.2;
+   if (t.x < t.r + 10 || t.x > W - t.r - 10) t.vx *= -1; if (t.y < t.r + 90 || t.y > H - t.r - 10) t.vy *= -1;
+   t.x = Math.max(t.r + 10, Math.min(W - t.r - 10, t.x)); t.y = Math.max(t.r + 90, Math.min(H - t.r - 10, t.y));
+   const inn = Math.hypot(t.x - mx, t.y - my) <= t.r; G.trackTot += dt; if (inn) { G.trackIn += dt; G.score += Math.round(dt / 10); if (Math.random() < .08) burst(t.x, t.y, "#1f6bff"); }
+   t.hot = inn; }
+  G.targets.forEach(t => drawTarget(t, t.hot));
+  $("#hT").textContent = Math.ceil(left); $("#hS").textContent = G.score;
+  $("#hA").textContent = G.mode === "track" ? Math.round(100 * G.trackIn / Math.max(1, G.trackTot)) + "%" : (G.shots ? Math.round(100 * G.hits / G.shots) : 100) + "%";
+  if (left <= 0) stop(false);
+ }
+ parts = parts.filter(p => (p.l -= .035) > 0); parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vx *= .93; p.vy *= .93; ctx.globalAlpha = p.l; ctx.fillStyle = p.c; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }); ctx.globalAlpha = 1;
+ cross();
+}
+
+const RANKS = [["Fer", 0], ["Bronze", .15], ["Argent", .3], ["Or", .45], ["Platine", .6], ["Diamant", .72], ["Ascendant", .82], ["Immortel", .91], ["Radiant", .97]];
+const rankOf = p => RANKS.filter(r => p >= r[1]).pop()[0];
+function stop(quit){
+ if (!G) return; G.on = false; $("#hud").hidden = true; $("#rx").classList.add("hide");
+ if (quit) { G = null; $("#menu").classList.remove("hide"); renderModes(); return; }
+ const m = G.mode, acc = m === "track" ? Math.round(100 * G.trackIn / Math.max(1, G.trackTot)) : G.shots ? Math.round(100 * G.hits / G.shots) : 0;
+ const avg = G.react.length ? Math.round(G.react.reduce((a, b) => a + b, 0) / G.react.length) : 0;
+ let main, perf, cards;
+ if (m === "reflex") { main = avg; perf = Math.max(0, Math.min(1, (420 - avg) / 260)); cards = [[avg + " ms", "Réaction moyenne"], [Math.min(...G.react) + " ms", "Meilleur essai"], [G.react.length + "/5", "Essais"]]; }
+ else if (m === "track") { main = acc; perf = Math.max(0, Math.min(1, (acc - 20) / 70)); cards = [[acc + " %", "Temps sur la cible"], [G.score, "Score"], [G.dur + " s", "Durée"]]; }
+ else { main = G.score; const per = G.score / G.dur; perf = Math.max(0, Math.min(1, (per - (m === "grid" ? 120 : 60)) / (m === "grid" ? 520 : 300))) * (.4 + .6 * acc / 100); cards = [[G.score, "Score"], [G.hits, "Cibles touchées"], [acc + " %", "Précision"], [(avg || "—") + (avg ? " ms" : ""), "Temps moyen par cible"]]; }
+ const key = "best-" + m + (m === "grid" || m === "flick" ? "" : ""), old = store.get(key);
+ const better = old == null || (m === "reflex" ? main < old : main > old);
+ if (better && main) store.set(key, main);
+ $("#eTitle").innerHTML = `${MODES[m].nom} <span>terminé</span>`;
+ $("#eRes").innerHTML = cards.map(([b, s]) => `<div><b>${b}</b><small>${s}</small></div>`).join("");
+ const rk = rankOf(perf);
+ $("#eRank").innerHTML = `<div class="rank">Rang Fraté : ${rk}</div>${better && main ? `<div class="newbest">🏆 Nouveau record !</div>` : old != null ? `<p class="tip">${fmtBest(m, old)}</p>` : ""}`;
+ G.share = `🎯 Fraté Aim · ${MODES[m].nom} : ${cards[0][0]} (${cards[0][1]})${m !== "reflex" && m !== "track" ? ` · ${acc} % de précision` : ""} · Rang ${rk}\nhttps://frate-esport.github.io/jeu/`;
+ G.lastMode = m; $("#eCopied").textContent = "";
+ $("#end").classList.remove("hide"); beep(better ? 990 : 520, .2, "triangle", .06);
+}
+$("#eAgain").onclick = () => start(G ? G.lastMode : "grid");
+$("#eMenu").onclick = () => { G = null; $("#end").classList.add("hide"); $("#menu").classList.remove("hide"); renderModes(); };
+$("#eCopy").onclick = () => { const t = G && G.share; if (!t) return; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => $("#eCopied").textContent = "Copié ! Colle-le sur le Discord de la Fraté 💬").catch(() => $("#eCopied").textContent = t); };
+
+// ---- réflexes ----
+function startReflex(){
+ const rx = $("#rx"); let state = "wait", t0 = 0, to = 0, n = 0;
+ const setWait = () => { state = "wait"; rx.style.background = "#0b1230"; rx.innerHTML = `Attends le rouge…<small>Essai ${n + 1}/5 · ne clique pas trop tôt</small>`; to = setTimeout(() => { state = "go"; t0 = performance.now(); rx.style.background = "#e3203a"; rx.innerHTML = "CLIQUE !"; beep(880, .08); }, rnd(1200, 3200)); };
+ rx.classList.remove("hide"); rx.onpointerdown = () => {
+  if (state === "wait") { clearTimeout(to); state = "early"; rx.style.background = "#3a0b14"; rx.innerHTML = `Trop tôt 😅<small>Clique pour recommencer cet essai</small>`; beep(140, .1, "sawtooth", .04); return; }
+  if (state === "early") return setWait();
+  if (state === "go") { const rt = Math.round(performance.now() - t0); G.react.push(rt); n++; beep(660, .05);
+   if (n >= 5) { state = "done"; return stop(false); }
+   state = "res"; rx.style.background = "#0f1f4b"; rx.innerHTML = `${rt} ms<small>Clique pour l’essai suivant</small>`; return; }
+  if (state === "res") setWait();
+ };
+ setWait(); loop();
+}
+loop();
+</script>
+</body>
+</html>
