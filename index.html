@@ -769,6 +769,10 @@ html.no-intro #intro{display:none}
 .kn-third{left:34.4%;top:28.1%;-webkit-text-stroke:.8cqw #d9a93e;filter:drop-shadow(0 0 .3cqw #2a0610)}
 
 /* Black Friday */
+.fy-band{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;max-width:1100px;margin:0 auto 26px;padding:14px 20px;border-radius:16px;background:linear-gradient(100deg,rgba(227,32,58,.22),rgba(15,31,75,.5) 50%,rgba(26,111,214,.25));border:1px solid rgba(255,215,120,.45);box-shadow:0 0 30px -10px rgba(255,200,90,.6)}
+.fy-band .fy-ico{font-size:1.6em}.fy-band b{font-size:1.05em}.fy-band span:last-child{opacity:.85;flex:1 1 320px}
+.tw-player{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid rgba(145,70,255,.45);box-shadow:0 0 30px -12px #9146ff;background:#0e0e10}.tw-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}.tw-sub{opacity:.75;margin:-6px 0 14px}
+.mvp-sec #mvpHome{display:grid;gap:16px}
 .bf-band{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 18px;padding:12px 16px;border-radius:14px;background:linear-gradient(90deg,#0b0b0d,#1c1c22);border:1px solid #e0b55a;box-shadow:0 0 22px -8px #e0b55a}
 .bf-band b{font-family:var(--display);color:#e0b55a;letter-spacing:.04em;white-space:nowrap}
 .bf-band span{color:var(--text);font-size:.92rem}.bf-band s{color:var(--muted)}.bf-band strong{color:#fff}
@@ -952,6 +956,7 @@ html.in-app .app-card .btn{display:none}
 <div class="page" data-page="/stream">
 <div class="hero"><div><div class="crumb"><a href="#/">Accueil</a> › Stream</div><span class="badge">Twitch</span><h1>Nos <span>streams</span></h1><p>Tous nos matchs officiels sont diffusés et commentés sur la chaîne du club.</p></div></div>
 <section><h2>Nos chaînes</h2><div class="stream" id="streamLinks"></div></section>
+<section><h2>Le live Fraté</h2><p class="tw-sub">En direct quand la chaîne est en live ; sinon Twitch affiche la chaîne hors ligne.</p><div class="tw-player" id="twPlayer"></div></section>
 </div>
 
 <!-- MERCATO -->
@@ -1104,7 +1109,7 @@ const TEAMS = [
 ];
 // Premier : les créneaux de match de chaque semaine, adversaire attribué par le matchmaking.
 // Les prochains matchs sont calculés tout seuls (jour : 0 = dimanche, 4 = jeudi, 6 = samedi).
-const PREMIER = {creneaux:[{jour:4, heure:"19:00"}, {jour:6, heure:"20:00"}, {jour:0, heure:"19:00"}], semaines:4};
+const PREMIER = {pause:"La saison Premier est terminée : retour la saison prochaine, bientôt 🔜", creneaux:[{jour:4, heure:"19:00"}, {jour:6, heure:"20:00"}, {jour:0, heure:"19:00"}], semaines:4};
 // Résultats : ajouter une ligne après chaque match, ex. {team:"prime", adv:"Nom de l'adversaire", date:"2026-10-29T21:00", score:"13-9"}
 const RESULTATS = [
  {team:"prime", adv:"EL TISMO #TISM", date:"2026-11-15T19:00", score:"13-8", lieu:"Haven"}
@@ -1288,6 +1293,7 @@ const PRACCS = [
 ];
 const MATCHS = [...RESULTATS.map(r => ({compet:"Premier", ...r})), ...(() => {
  const out = [], now = Date.now(), pad = n => String(n).padStart(2,"0");
+ if (PREMIER.pause) return out;
  PREMIER.creneaux.forEach(c => {
   const [h, mn] = c.heure.split(":").map(Number), d = new Date();
   d.setHours(h, mn, 0, 0);
@@ -1301,6 +1307,31 @@ const MATCHS = [...RESULTATS.map(r => ({compet:"Premier", ...r})), ...(() => {
 })()];
 // texte : paragraphes séparés par une ligne vide ; une ligne qui commence par "## " devient un intertitre
 const NEWS = [
+ {id:"mercato-hiver-partie-1", d:"2026-12-23", ico:"🔁", team:"", titre:"Mercato d’hiver : première partie", resume:"Départs, arrivées et changement d’équipe : les rosters de la Fraté bougent. Et ce n’est que le début 👀", texte:`🔁 MERCATO D’HIVER : PREMIÈRE PARTIE 🔁
+
+La saison Premier est terminée, c’est le moment de préparer la suite. Premier gros mouvement dans les rosters de la Fraté.
+
+## Les départs 👋
+
+Ina, Cherco25, Jéma_tw et GoNe quittent la Fraté Eclipse. Merci pour tout ce que vous avez apporté au club, vous restez sur le mur des anciens ❤️💙
+
+## Les arrivées 🆕
+
+🔴 Fraté Prime : Ilyes rejoint le roster.
+
+🟠 Fraté Inferno : Skydrow et Zolax arrivent.
+
+🟣 Fraté Eclipse : ckyro et Golden Showers rejoignent tim et K1nda.
+
+## Changement d’équipe 🔄
+
+CAPUCHE quitte la Fraté Inferno et passe en Fraté Prime.
+
+## Et la suite ?
+
+Ce n’est que la première partie : d’autres mouvements arrivent dans les prochaines semaines 👀
+
+Tu veux jouer à la Fraté ? Les candidatures sont ouvertes sur le Discord. On cherche aussi un manager d’équipe : si ça te parle, viens en parler !`},
  {id:"nouveau-tiktok", d:"2026-11-26", ico:"🎵", team:"", titre:"Nouveau : la Fraté est sur TikTok !", resume:"Clips, actions de folie et coulisses du club : abonne-toi à @frateesport 🎵", texte:`🎵 LA FRATÉ DÉBARQUE SUR TIKTOK ! 🎵
 
 On a ouvert notre compte TikTok officiel : <a href="https://www.tiktok.com/@frateesport" target="_blank" rel="noopener"><b>@frateesport</b></a>
@@ -1700,7 +1731,7 @@ $("#teamMenu").innerHTML = `<a href="#/equipes">Toutes les équipes</a>` + TEAMS
 $("#footTeams").innerHTML = TEAMS.map(t => `<a href="#/equipe/${t.id}">${t.name}</a>`).join("");
 $("#homeTeams").innerHTML = $("#allTeams").innerHTML = TEAMS.map(teamTile).join("");
 const nx = upcoming();
-$("#homeNext").innerHTML = nx.length ? nx.slice(0,TEAMS.length).map(ev).join("") : `<div class="note">Pas de match programmé pour le moment.</div>`;
+$("#homeNext").innerHTML = nx.length ? nx.slice(0,TEAMS.length).map(ev).join("") : `<div class="note">${PREMIER.pause || "Pas de match programmé pour le moment."}</div>`;
 // Drapeau Fraté en fond de toutes les pages : rouge / bande marine / bleu en diagonale + logo au centre,
 // découpé en tranches verticales qui ondulent (deux vagues, haut et bas décalés) avec lumière et ombre selon les plis ; ~30 images/s
 (() => {
@@ -1802,6 +1833,24 @@ const mvpSemaine = () => {
  const liste = Object.values(parJ).map(o => ({...o, score: o.k + o.a / 2 - o.d / 2 + 5 * o.v})).sort((x, y) => y.score - x.score || y.k - x.k);
  return liste.length ? {...liste[0], sem, encours: sem === cette} : null;
 };
+// Joueur du mois : même calcul que le MVP, sur les praccs du mois en cours (ou du dernier mois joué)
+const joueurMois = () => {
+ if (!PRACC_LOG.length) return null;
+ const ce = new Date().toISOString().slice(0, 7), mo = PRACC_LOG.some(l => l.date.slice(0, 7) === ce) ? ce : PRACC_LOG.map(l => l.date).sort().pop().slice(0, 7);
+ const parJ = {};
+ PRACC_LOG.filter(l => l.date.slice(0, 7) === mo).forEach(l => { const o = parJ[l.nom] = parJ[l.nom] || {nom: l.nom, k: 0, d: 0, a: 0, m: 0, v: 0}; o.k += l.k; o.d += l.d; o.a += l.a; o.m++; if (l.win) o.v++; });
+ const liste = Object.values(parJ).map(o => ({...o, score: o.k + o.a / 2 - o.d / 2 + 5 * o.v})).sort((x, y) => y.score - x.score || y.k - x.k);
+ return liste.length ? {...liste[0], mo} : null;
+};
+const moisCard = () => {
+ const m = joueurMois(); if (!m) return "";
+ const t = teamDe(m.nom), [y, mm] = m.mo.split("-").map(Number);
+ return `<button type="button" class="mvp mvp-mois" data-joueur="${m.nom}" data-team="${t ? t.id : ""}" style="--tc:${t ? t.col : "var(--red)"}">
+ <span class="mvp-kit">${t ? kitImg(t, m.nom) : ""}</span>
+ <span class="mvp-txt"><span class="mvp-tag">🏆 Joueur du mois</span><b>${m.nom}</b><small>${t ? t.name : ""} · ${MOIS[mm - 1]} ${y}</small>
+ <span class="mvp-st"><span><b>${m.k}</b>kills</span><span><b>${m.d}</b>morts</span><span><b>${m.a}</b>assists</span><span><b>${fmtKd(ratio(m.k, m.d))}</b>K/D</span><span><b>${m.v}/${m.m}</b>victoires</span></span>
+ <span class="mvp-note">${Math.round(m.score)} points · même calcul que le MVP, sur tous les praccs du mois · clique pour voir son profil</span></span></button>`;
+};
 const mvpCard = () => {
  const m = mvpSemaine(); if (!m) return "";
  const t = teamDe(m.nom), fin = new Date(m.sem + "T12:00:00"); fin.setDate(fin.getDate() + 6);
@@ -1816,7 +1865,7 @@ const bindMvp = el => el.querySelectorAll(".mvp").forEach(b => b.onclick = () =>
 { const fm = d => new Date(d + "T12:00").toLocaleDateString("fr-FR", {month:"short", year:"numeric"});
  $("#anciensList").innerHTML = ANCIENS.map(a => { const t = teamOf(a.team) || {name:"Fraté", col:"var(--red)"};
   return `<div class="anc" style="--tc:${t.col}"><div class="anc-kit">${t.kit && KIT_VIDE[t.kit] ? `<span class="kf"><img src="${KIT_VIDE[t.kit]}" alt="" loading="lazy">${a.num ? `<span class="kn kn-${t.kit}">${a.num}</span>` : ""}</span>` : `<img src="${LOGO_IMG}" alt="">`}</div><div class="anc-txt"><span class="anc-team">${t.name}${a.poste ? " · " + a.poste : ""}</span><b>${a.pseudo}</b><span class="anc-dates">${fm(a.debut)} → ${fm(a.fin)}</span>${a.souvenir ? `<p>⭐ ${a.souvenir}</p>` : ""}</div></div>`; }).join(""); }
-$("#mvpHome").innerHTML = mvpCard(); bindMvp($("#mvpHome"));
+$("#mvpHome").innerHTML = mvpCard() + moisCard(); bindMvp($("#mvpHome"));
 function renderClassement(mode) {
  mode = mode === "premier" ? "premier" : "pracc";
  $("#mvpLb").innerHTML = mvpCard(); bindMvp($("#mvpLb"));
@@ -1936,7 +1985,7 @@ const orgHTML = () => `<div class="org">
 ${ORGA.map(n => `<div class="org-line"></div>
  <div class="org-lvl"><span class="org-lbl">${n.niveau}</span><div class="org-row">${n.membres.map(s => orgCard(s[0], s[1])).join("")}</div></div>`).join("")}
  <div class="org-line"></div>
- <div class="org-lvl"><span class="org-lbl">Managers d’équipe</span><div class="org-row">${TEAMS.map(t => orgCard("Manager " + t.name.replace(/^Fraté /,""), MANAGERS[t.id] || "À définir", t.name, "#/equipe/" + t.id)).join("")}</div></div>
+ ${Object.keys(MANAGERS).length ? `<div class="org-lvl"><span class="org-lbl">Managers d’équipe</span><div class="org-row">${TEAMS.filter(t => MANAGERS[t.id]).map(t => orgCard("Manager " + t.name.replace(/^Fraté /,""), MANAGERS[t.id], t.name, "#/equipe/" + t.id)).join("")}</div></div>` : ""}
 </div>`;
 $("#staff").innerHTML = $("#orgFull").innerHTML = orgHTML();
 $("#postes").innerHTML = POSTES.map(p => `<div class="card"><h3>${p[0]}</h3><p>${p[1]}</p></div>`).join("");
@@ -1946,7 +1995,9 @@ const resOf = m => { const [a,b] = m.score.split("-").map(Number); return a>b?"V
 function renderPremier(){
  const pr = RESULTATS.filter(r => r.score), nx = upcoming().find(m => m.compet === "Premier");
  const sp = Object.values(SUIVI_PREMIER), v = pr.filter(r => resOf(r) === "V").length + sp.reduce((n,s) => n + (s.v||0), 0), d = pr.filter(r => resOf(r) === "D").length + sp.reduce((n,s) => n + (s.d||0), 0), nb = v + d;
- $("#pmWeek").innerHTML = `<div class="pm-map"><small>Map de la semaine</small>${MAP_SEMAINE ? `<b>${MAP_SEMAINE}</b>` : `<b class="tbc">À confirmer</b>`}<p>Tous les matchs Premier de la semaine se jouent sur cette map.</p></div>
+ $("#pmWeek").innerHTML = PREMIER.pause ? `<div class="pm-map"><small>Valorant Premier</small><b>Saison terminée</b><p>${PREMIER.pause}</p></div>
+ <div class="pm-k"><small>Prochaine saison</small><b>Bientôt</b><span>Les dates seront annoncées sur le Discord</span></div>
+ <div class="pm-k"><small>Bilan du club</small><b>${nb ? `${v} V · ${d} D` : "0 match joué"}</b><span>${nb ? `${nb} match${nb>1?"s":""} sur la saison` : "Saison terminée"}</span></div>` : `<div class="pm-map"><small>Map de la semaine</small>${MAP_SEMAINE ? `<b>${MAP_SEMAINE}</b>` : `<b class="tbc">À confirmer</b>`}<p>Tous les matchs Premier de la semaine se jouent sur cette map.</p></div>
  <div class="pm-k"><small>Prochain match</small>${nx ? `<b>${JOURS[dt(nx).getDay()].replace(/^./, c => c.toUpperCase())} ${dt(nx).getDate()} ${MOIS[dt(nx).getMonth()]}</b><span>${hhmm(dt(nx))} · ${TEAMS.length} roster${TEAMS.length>1?"s":""} engagé${TEAMS.length>1?"s":""}</span>` : `<b>À venir</b><span>Date annoncée bientôt</span>`}</div>
  <div class="pm-k"><small>Bilan du club</small><b>${nb ? `${v} V · ${d} D` : "0 match joué"}</b><span>${nb ? `${nb} match${nb>1?"s":""} cette étape` : "Le compteur démarre au premier match"}</span></div>`;
  $("#pmTeams").innerHTML = TEAMS.map(t => {
@@ -2013,7 +2064,7 @@ function teamPage(t){
 let timer;
 function nmPage(sel){
  const list = upcoming(), head = `<div class="hero"><div><div class="crumb"><a href="#/">Accueil</a> › Prochain match</div><h1>Prochain <span>match</span></h1><p>Mis à jour automatiquement d’après le calendrier.</p></div></div>`;
- if (!list.length) return head + `<section><div class="note">Pas de match programmé pour le moment.</div></section>`;
+ if (!list.length) return head + `<section><div class="note">${PREMIER.pause || "Pas de match programmé pour le moment."}</div></section>`;
  const m = list.find(x => x.team === sel) || list[0], t = teamOf(m.team), d = dt(m);
  const tabs = `<div class="tabs" style="margin-inline:auto">${TEAMS.filter(x => list.some(y => y.team === x.id)).map(x => `<a href="#/prochain-match/${x.id}" class="${x.id===m.team?"on":""}">${x.name}</a>`).join("")}</div>`;
  return head + `<section>${tabs}<div class="nm"><div class="nm-top"><small>${m.compet}</small>
@@ -2070,6 +2121,14 @@ function renderStats(f){
 }
 // ----- Bandeau EN LIVE -----
 (function(){const b=$("#livebar");if(!b)return;const chk=()=>fetch("https://decapi.me/twitch/uptime/frateesport?_="+Date.now()).then(r=>r.text()).then(t=>{const on=!/offline|not found|error/i.test(t)&&/\d/.test(t);b.classList.toggle("on",on);if(on)fetch("https://decapi.me/twitch/title/frateesport").then(r=>r.text()).then(x=>{if(x&&x.length<120)$("#livetitre").textContent=x}).catch(()=>{})}).catch(()=>{});chk();setInterval(chk,90000)})();
+// ----- Lecteur Twitch (page Stream) -----
+(() => { const el = $("#twPlayer"); if (!el) return; const h = location.hostname || "localhost";
+ el.innerHTML = `<iframe src="https://player.twitch.tv/?channel=frateesport&parent=${h}&muted=true&autoplay=false" allowfullscreen loading="lazy" title="Live Twitch Fraté Esport"></iframe>`; })();
+// ----- Bandeau de fin d'année (jusqu'au 1er janvier : fêtes ; du 1er au 7 janvier : bonne année) -----
+(() => { const n = new Date(), y = n.getFullYear(), m = n.getMonth(), d = n.getDate();
+ const fetes = m === 11 && d >= 15, an = m === 0 && d <= 7; if (!fetes && !an) return;
+ const html = `<div class="fy-band"><span class="fy-ico">${fetes ? "🎄" : "🎆"}</span><b>${fetes ? "Joyeuses fêtes de la part de toute la Fraté !" : `Bonne année ${y} !`}</b><span>${fetes ? "Merci à tous nos joueurs, viewers et soutiens pour cette année 2026. Rendez-vous en 2027 pour la suite ❤️💙" : "Nouvelle année, nouveaux objectifs : on remet ça ensemble en rouge et bleu ❤️💙"}</span></div>`;
+ const h = $(".hero.home"); if (h) h.insertAdjacentHTML("afterend", html); })();
 function route(){
  const path = location.hash.replace(/^#/, "") || "/", seg = path.split("/");
  let key = path;
