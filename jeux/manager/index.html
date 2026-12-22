@@ -75,7 +75,7 @@ tr.me td{color:var(--gold);font-weight:800}
 <section id="sIntro">
  <div class="panel">
   <h2>Deviens le manager de la Fraté 🧠</h2>
-  <p class="sub">Tu as <b>100 crédits</b> pour recruter <b>5 joueurs</b> parmi les vrais joueurs du club. Leur note vient de leurs stats en pracc. Ensuite tu enchaînes une ligue de 5 matchs : choisis ta map et ta tactique avant chaque match, et vise la première place.</p>
+  <p class="sub">Tu as <b>130 crédits</b> pour recruter <b>5 joueurs</b> parmi les vrais joueurs du club. Leur note vient de leurs stats en pracc. Ensuite tu enchaînes une ligue de 5 matchs : choisis ta map et ta tactique avant chaque match, et vise la première place.</p>
   <div class="row"><input type="text" id="tName" maxlength="24" value="Fraté All-Stars" aria-label="Nom de ton équipe"><button class="btn" id="goDraft">Commencer le recrutement →</button></div>
   <p class="small" id="bestLine" style="margin-top:12px"></p>
  </div>
@@ -83,7 +83,7 @@ tr.me td{color:var(--gold);font-weight:800}
 
 <!-- DRAFT -->
 <section id="sDraft" class="hide">
- <div class="bar"><div class="row"><span class="stat"><small>Budget restant</small><b id="dBud">100</b></span><span class="stat"><small>Note d'équipe</small><b id="dOvr">–</b></span><span class="stat"><small>Cohésion</small><b id="dChem">+0</b></span></div><button class="btn" id="goSeason" disabled>Lancer la ligue →</button></div>
+ <div class="bar"><div class="row"><span class="stat"><small>Budget restant</small><b id="dBud">130</b></span><span class="stat"><small>Note d'équipe</small><b id="dOvr">–</b></span><span class="stat"><small>Cohésion</small><b id="dChem">+0</b></span></div><button class="btn" id="goSeason" disabled>Lancer la ligue →</button></div>
  <h2>Recrute ton 5</h2>
  <p class="sub">Clique sur un joueur pour l'ajouter ou le retirer. Bonus de <b>cohésion</b> : +1 par paire de joueurs du même roster Fraté, +2 si tu as un capitaine ou un IGL.</p>
  <div class="roster" id="dRoster"></div>
@@ -130,7 +130,7 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem("frateManag
 const show = id => ["sIntro","sDraft","sSeason","sMatch","sEnd"].forEach(s => $("#" + s).classList.toggle("hide", s !== id));
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)];
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-const BUDGET = 100, MAPS = ["Abyss", "Ascent", "Bind", "Haven", "Lotus", "Pearl", "Split", "Sunset", "Summit"];
+const BUDGET = 130, MAPS = ["Abyss", "Ascent", "Bind", "Haven", "Lotus", "Pearl", "Split", "Sunset", "Summit"];
 const TACT = {agressif: {nom: "Agressif", a: 2.2, v: 1.5, d: "Plus de first bloods, plus de risques"}, equilibre: {nom: "Équilibré", a: 0, v: 1, d: "Jeu propre et régulier"}, defensif: {nom: "Défensif", a: -0.8, v: .6, d: "Solide, peu de surprises"}};
 const RIVAUX = [["Nova Ignite", 73], ["Kage Squad", 75], ["Luna Wolves", 77], ["Ember Rush", 79], ["Zenith Gaming", 82]];
 const RANG = {fer: -4, bronze: -3, argent: -2, or: 0, platine: 2, diamant: 4, ascendant: 6, immortel: 8, radiant: 10};
