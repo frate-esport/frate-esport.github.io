@@ -8,19 +8,7 @@
    "kit": "rose",
    "joueurs": [
     [
-     "Evan",
-     "Joueur"
-    ],
-    [
      "Tibz",
-     "Joueur"
-    ],
-    [
-     "Sky",
-     "Joueur"
-    ],
-    [
-     "Filarmen_SF",
      "Joueur"
     ],
     [
@@ -28,7 +16,27 @@
      "Joueur"
     ],
     [
+     "CAPUCHE",
+     "Joueur"
+    ],
+    [
+     "Evan",
+     "Joueur"
+    ],
+    [
+     "Filarmen_SF",
+     "Joueur"
+    ],
+    [
+     "Ilyes",
+     "Joueur"
+    ],
+    [
      "SOLAX",
+     "Joueur"
+    ],
+    [
+     "Sky",
      "Joueur"
     ]
    ]
@@ -45,7 +53,7 @@
      "Capitaine"
     ],
     [
-     "Vavaelior",
+     "Alex",
      "Joueur"
     ],
     [
@@ -53,11 +61,15 @@
      "Joueur"
     ],
     [
-     "CAPUCHE",
+     "Skydrow",
      "Joueur"
     ],
     [
-     "Alex",
+     "Vavaelior",
+     "Joueur"
+    ],
+    [
+     "Zolax",
      "Joueur"
     ]
    ]
@@ -74,23 +86,19 @@
      "Duelliste"
     ],
     [
-     "Ina",
-     "Contrôleur / Duelliste"
+     "ckyro",
+     "Joueur"
     ],
     [
-     "Cherco25",
-     "Sentinelle"
-    ],
-    [
-     "Jéma_tw",
-     "Duelliste"
-    ],
-    [
-     "GoNe",
-     "Contrôleur"
+     "Golden Showers",
+     "Joueur"
     ],
     [
      "K1nda",
+     "Joueur"
+    ],
+    [
+     "Tryzen",
      "Joueur"
     ]
    ]
