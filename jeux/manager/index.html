@@ -10,6 +10,14 @@
 :root{--red:#e3203a;--blue:#1f6bff;--gold:#ffc94d;--green:#3ddc84;--bad:#ff6b7d;--txt:#f3f4f8;--mut:#9aa0b4;--card:rgba(255,255,255,.05);--bd:rgba(255,255,255,.1)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:radial-gradient(1000px 600px at 10% 0%,rgba(227,32,58,.18),transparent 60%),radial-gradient(1000px 600px at 90% 100%,rgba(31,107,255,.18),transparent 60%),#07070c;color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:url(../../logo.png) center/42vmin no-repeat;opacity:.05;animation:drift 26s ease-in-out infinite alternate;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(120deg,rgba(227,32,58,.12),rgba(11,18,48,.0) 40%,rgba(31,107,255,.12) 70%,rgba(227,32,58,.08));background-size:300% 300%;animation:flow 18s ease infinite;pointer-events:none}
+@keyframes drift{from{transform:translate(-4%,-3%) rotate(-4deg) scale(1)}to{transform:translate(4%,3%) rotate(4deg) scale(1.08)}}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.mapwrap{position:relative;margin:4px auto 10px;max-width:760px}
+#mMap{width:100%;aspect-ratio:16/9;display:block;border-radius:16px;border:1px solid var(--bd);background:#0b0e1a}
+.maplg{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mut);margin-top:6px}.maplg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:16px}
 .wrap{max-width:1150px;margin:0 auto;padding:18px 16px 70px}
 header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 header img{width:42px}header h1{font-size:24px;font-weight:900}
@@ -112,6 +120,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div class="small" id="mInfo"></div>
  <div class="score"><div class="t" id="mA"></div><div class="s" id="mS">0 - 0</div><div class="t" id="mB"></div></div>
  <div class="rbar" id="mBar"></div>
+ <div class="mapwrap"><canvas id="mMap" width="1280" height="720"></canvas><div class="maplg"><span><i style="background:#3ddc84"></i>Ton équipe</span><span><i style="background:#ff4d63"></i>Adversaires</span><span id="mSide"></span></div></div>
  <div class="moment" id="mMom"></div>
  <div class="lineup" id="mLine"></div>
  <div class="hist" id="mHist"></div>
@@ -129,6 +138,12 @@ const show = id => { ["vStart", "vDraft", "vGame", "vMatch"].forEach(v => $("#" 
 const BUDGET = 130, SQUAD_MAX = 7, GAIN_V = 14, GAIN_D = 5, MAPS = ["Abyss", "Ascent", "Bind", "Haven", "Lotus", "Pearl", "Split", "Sunset", "Summit"];
 const TACT = {agressif: {nom: "Agressif", a: 2.2, v: 1.5, d: "Plus de first bloods, plus de risques."}, equilibre: {nom: "Équilibré", a: 0, v: 1, d: "Jeu propre et régulier."}, defensif: {nom: "Défensif", a: -0.8, v: .6, d: "Solide, peu de surprises."}};
 const RIVAUX = [["Nova Ignite", 82], ["Kage Squad", 84], ["Luna Wolves", 86], ["Ember Rush", 87], ["Vortex Five", 89], ["Zenith Gaming", 91], ["Apex Legion", 93]];
+// Équipes pros inventées (joueurs fictifs) : roster de 5 par équipe
+const ROSTERS = {"Nova Ignite": ["Kairo", "Blitzr", "Ondine", "Vexa", "Moku"], "Kage Squad": ["Shinra", "Kuro", "Yuzu", "Renzo", "Takeo"], "Luna Wolves": ["Selen", "Fenrik", "Astra", "Howl", "Nyxa"], "Ember Rush": ["Pyro", "Cendre", "Ashton", "Flare", "Soot"], "Vortex Five": ["Cyclo", "Zephyr", "Tornad", "Swirl", "Gale"], "Zenith Gaming": ["Apogee", "Solaris", "Helio", "Crest", "Peakk"], "Apex Legion": ["Titan", "Valk", "Rook", "Prism", "Halo"]};
+const ROLES5 = ["Duelliste", "Initiateur", "Contrôleur", "Sentinelle", "IGL"], OFF5 = [3, 1, 0, -1, -3];
+const mkRoster = (nom, base) => (ROSTERS[nom] || ["A", "B", "C", "D", "E"]).map((n, k) => ({nom: n, role: ROLES5[k], ovr: Math.round(base + OFF5[k])}));
+// Agents libres : pros inventés que tu peux recruter au mercato (chers !)
+const LIBRES = [["Vipex", 91, "Duelliste"], ["Lumo", 89, "Initiateur"], ["Ghostr", 88, "Sentinelle"], ["Kenji", 87, "Duelliste"], ["Ardent", 86, "Contrôleur"], ["Sable", 85, "Flex"]];
 // Prix selon le roster : Eclipse plus chère, Prime et Inferno moins chères, Académie encore moins
 const PRIX = {eclipse: 1.35, prime: 0.85, inferno: 0.85, academy: 0.65, academie: 0.65};
 const RANG = {fer: -4, bronze: -3, argent: -2, or: 0, platine: 2, diamant: 4, ascendant: 6, immortel: 8, radiant: 10};
@@ -143,7 +158,9 @@ const build = teams => { POOL = []; teams.forEach(t => t.joueurs.forEach(j => {
  else { const h = hash(j.nom); ovr = 71 + rb * .6 + (h % 5); aim = 70 + (h % 9) + rb * .5; util = 68 + (h >> 3) % 9; clutch = 68 + (h >> 5) % 9; }
  const c = v => Math.round(clamp(v, 55, 95)), role = /igl|capitaine/i.test(j.poste + " " + j.role) ? "IGL" : (j.poste || "").split(/[ ·/(]/)[0] || "Flex";
  POOL.push({id: j.nom, nom: j.nom, team: t.id, tname: t.name, col: t.col, num: j.num, base: c(ovr), aim: c(aim), util: c(util), clutch: c(clutch), role, nouveau: !j.matchs, mult: PRIX[t.id] || 1});
-})); POOL.sort((a, b) => b.base - a.base); };
+}));
+ LIBRES.forEach(([n, o, r]) => { const h = hash(n); POOL.push({id: n, nom: n, team: "libre", tname: "Agent libre (pro)", col: "#ffc94d", num: null, base: o, aim: clamp(o + (h % 7) - 3, 55, 97), util: clamp(o - 4 + (h >> 3) % 7, 55, 97), clutch: clamp(o - 2 + (h >> 5) % 6, 55, 97), role: r, nouveau: false, mult: 1.5, pro: true}); });
+ POOL.sort((a, b) => b.base - a.base); };
 const FALLBACK = [{id:"prime",name:"Fraté Prime",col:"#ff2a44",joueurs:[{nom:"Tibz",role:"Joueur",k:36,m:24,a:0,matchs:2,v:1},{nom:"Axqua",role:"Joueur",k:82,m:66,a:30,matchs:4,v:2},{nom:"Sky",role:"Joueur",poste:"Duelliste",rang:"Or",k:54,m:46,a:0,matchs:3,v:2},{nom:"SOLAX",role:"Joueur",k:42,m:30,a:0,matchs:2,v:1},{nom:"Evan",role:"Joueur",k:43,m:32,a:0,matchs:2,v:1}]},{id:"inferno",name:"Fraté Inferno",col:"#ff6a2a",joueurs:[{nom:"azyialex",role:"Capitaine",poste:"Initiateur · IGL",rang:"Platine 1",k:95,m:77,a:0,matchs:5,v:4},{nom:"K1muraAa",role:"Joueur",k:102,m:73,a:0,matchs:6,v:5},{nom:"Vavaelior",role:"Joueur",k:54,m:37,a:0,matchs:2,v:1}]},{id:"eclipse",name:"Fraté Eclipse",col:"#a970ff",joueurs:[{nom:"tim",role:"Duelliste",poste:"Duelliste",rang:"Ascendant 1",k:22,m:13,a:0,matchs:1,v:1},{nom:"K1nda",role:"Joueur",k:46,m:51,a:22,matchs:3,v:2}]}];
 
 // ---------- carrière ----------
@@ -153,13 +170,13 @@ const P = id => POOL.find(p => p.id === id);
 const ovrOf = s => { const p = P(s.id); return p ? clamp(Math.round(p.base + s.form), 50, 99) : 60; };
 const valueOf = (p, form = 0) => Math.max(6, Math.round((p.base + form - 58) * .95 * p.mult));
 const starters = () => C.squad.filter(s => s.starter);
-function chem(list){ let c = 0; for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (P(list[i].id).team === P(list[j].id).team) c += .75; if (list.some(s => P(s.id).role === "IGL")) c += 1; return Math.min(Math.round(c), 4); }
+function chem(list){ let c = 0; for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) if (P(list[i].id).team === P(list[j].id).team && P(list[i].id).team !== "libre") c += .75; if (list.some(s => P(s.id).role === "IGL")) c += 1; return Math.min(Math.round(c), 4); }
 const teamOvr = () => { const st = starters(); if (!st.length) return 0; return st.reduce((s, x) => s + ovrOf(x), 0) / st.length + chem(st); };
 
 // ---------- ligue ----------
 function newLeague(){
  const shift = (C.season - 1) * 1.2;
- const teams = [{nom: C.name, me: true}, ...RIVAUX.map(([n, o]) => ({nom: n, base: o + shift + rnd(-1.5, 1.5)}))].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
+ const teams = [{nom: C.name, me: true}, ...RIVAUX.map(([n, o]) => { const base = o + shift + rnd(-1.5, 1.5); return {nom: n, base, roster: mkRoster(n, base)}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
  const n = teams.length, rounds = []; let arr = teams.map(t => t.i);
  for (let r = 0; r < n - 1; r++) { const day = []; for (let k = 0; k < n / 2; k++) { const a = arr[k], b = arr[n - 1 - k]; day.push(r % 2 ? [b, a] : [a, b]); } rounds.push(day); arr = [arr[0], arr[n - 1], ...arr.slice(1, n - 1)]; }
  const days = [...rounds, ...rounds.map(d => d.map(([a, b]) => [b, a]))].map(d => d.map(([a, b]) => ({a, b, res: null, map: pick(MAPS)})));
@@ -168,10 +185,10 @@ function newLeague(){
 const T = i => C.league.teams[i];
 const tOvr = t => t.me ? teamOvr() : t.base;
 const sorted = () => C.league.teams.slice().sort((a, b) => b.pts - a.pts || (b.rp - b.rc) - (a.rp - a.rc) || b.rp - a.rp);
-const done13 = (a, b) => (a >= 13 || b >= 13) && Math.abs(a - b) >= 2;
+const done13 = (a, b) => a >= 13 || b >= 13; // comme en Premier : premier à 13, à 12-12 un round décisif
 const pRound = (oA, oB, ta) => 1 / (1 + Math.exp(-((oA + ta.a - oB) + rnd(-6, 6) * ta.v) / 13));
 const dayForm = () => rnd(-6, 6); // forme du jour : chaque équipe peut être dans un bon ou un mauvais soir
-function sim(oA, oB, ta = TACT.equilibre){ oA += dayForm(); oB += dayForm(); let a = 0, b = 0; const rounds = []; while (!done13(a, b) && a + b < 40) { const w = Math.random() < pRound(oA, oB, ta); w ? a++ : b++; rounds.push(w); } return {a, b, rounds}; }
+function sim(oA, oB, ta = TACT.equilibre){ oA += dayForm(); oB += dayForm(); let a = 0, b = 0; const rounds = []; while (!done13(a, b) && a + b < 25) { const w = Math.random() < pRound(oA, oB, ta); w ? a++ : b++; rounds.push(w); } return {a, b, rounds}; }
 function record(m, a, b){ const A = T(m.a), B = T(m.b); m.res = [a, b]; A.j++; B.j++; A.rp += a; A.rc += b; B.rp += b; B.rc += a;
  if (a > b) { A.v++; B.d++; A.pts += 3; A.form.push("V"); B.form.push("D"); } else { B.v++; A.d++; B.pts += 3; B.form.push("V"); A.form.push("D"); } }
 
@@ -185,13 +202,13 @@ function toast(t){ modal(`<p>${t}</p><div class="row" style="margin-top:12px"><b
 let D = {sel: [], filter: ""};
 $("#bNew").onclick = () => store.get("career") ? confirmBox("Une carrière est déjà sauvegardée. La remplacer ?", startDraft) : startDraft();
 function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value || "Fraté All-Stars").trim(), credits: BUDGET, squad: [], season: 1, league: null, palmares: []}; drawDraft(); show("vDraft"); }
-$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; C.squad = C.squad.filter(s => P(s.id)); go(); };
+$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; C.squad = C.squad.filter(s => P(s.id)); C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); }); go(); };
 $("#hReset").onclick = e => { e.preventDefault(); confirmBox("Effacer ta carrière et recommencer ?", () => { store.del("career"); C = null; refreshStart(); $("#hReset").classList.add("hide"); show("vStart"); }); };
 
 function card(p, o = {}){ const s = o.s, ov = s ? ovrOf(s) : p.base, f = s ? s.form : 0;
  return `<div class="pc ${o.cls || ""}" ${o.attr || ""} style="--tc:${p.col}"><span class="ovr">${ov}${f ? `<small class="${f > 0 ? "up" : "dn"}">${f > 0 ? "▲+" : "▼"}${f}</small>` : ""}</span><span class="num">${p.num ? "#" + p.num + " · " : ""}${p.role}</span><b class="n">${p.nom}</b><span class="tm">${p.tname}</span>
  <div class="attrs"><span>AIM <b>${p.aim}</b></span><span>UTIL <b>${p.util}</b></span><span>CLUTCH <b>${p.clutch}</b></span></div>
- <div class="foot"><span class="cost">${o.price != null ? o.price : valueOf(p, f)} cr</span>${o.btn || ""}</div>${p.nouveau && !s ? `<span class="tag">Nouveau · note estimée</span>` : ""}${o.extra || ""}</div>`; }
+ <div class="foot"><span class="cost">${o.price != null ? o.price : valueOf(p, f)} cr</span>${o.btn || ""}</div>${p.nouveau && !s ? `<span class="tag">Nouveau · note estimée</span>` : ""}${p.pro ? `<span class="tag" style="color:var(--gold)">⭐ Pro · joueur fictif</span>` : ""}${o.extra || ""}</div>`; }
 function filters(cur, attr){ const teams = [...new Set(POOL.map(p => p.team))]; return [["", "Tous"], ...teams.map(t => [t, POOL.find(p => p.team === t).tname])].map(([id, n]) => `<button class="chip ${cur === id ? "on" : ""}" ${attr}="${id}">${n}</button>`).join(""); }
 function drawDraft(){
  const left = BUDGET - D.sel.reduce((s, p) => s + valueOf(p), 0);
@@ -273,12 +290,62 @@ function vCal(){
  $("#gBody").innerHTML = `<h2>Calendrier</h2>${po}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.days.map((d, i) => `<div class="panel" style="${i === L.day && L.phase === "ligue" ? "border-color:var(--gold)" : ""}"><b>Journée ${i + 1}</b> · ${i < 7 ? "aller" : "retour"}<div class="list" style="margin-top:6px">${d.map(m => `<div${m.a === 0 || m.b === 0 ? ' style="color:var(--gold);font-weight:700"' : ""}><span>${T(m.a).nom} – ${T(m.b).nom}</span><span>${m.res ? m.res.join(" - ") : m.map}</span></div>`).join("")}</div></div>`).join("")}</div>`;
 }
 const tableHTML = () => `<table><tr><th>#</th><th>Équipe</th><th>J</th><th>V-D</th><th>Rounds</th><th>Forme</th><th>Pts</th></tr>` + sorted().map((t, i) => `<tr class="${t.me ? "me " : ""}${i < 4 ? "po" : ""}"><td>${i + 1}</td><td>${t.nom}</td><td>${t.j}</td><td>${t.v}-${t.d}</td><td>${t.rp - t.rc > 0 ? "+" : ""}${t.rp - t.rc}</td><td>${formHTML(t.form)}</td><td><b>${t.pts}</b></td></tr>`).join("") + `</table>`;
-function vClass(){ $("#gBody").innerHTML = `<div class="panel"><h2>Classement</h2><p class="sub">Les 4 premiers (barre verte) vont en playoffs : demi-finales puis finale en BO3.</p>${tableHTML()}</div>`; }
+function vClass(){ $("#gBody").innerHTML = `<div class="panel"><h2>Classement</h2><p class="sub">Les 4 premiers (barre verte) vont en playoffs : demi-finales puis finale en BO3.</p>${tableHTML()}</div>
+ <h2 style="margin-top:22px">Les équipes de la ligue</h2><p class="sub">Équipes et joueurs pros inventés pour le jeu.</p><div class="tcards">${C.league.teams.filter(t => !t.me).map(t => `<div class="panel"><b style="font-size:17px">${t.nom}</b> <span class="small">· note ${Math.round(t.base)}</span><div class="list" style="margin-top:6px">${t.roster.map(r => `<div><span>${r.nom} <span class="small">${r.role}</span></span><b>${r.ovr}</b></div>`).join("")}</div></div>`).join("")}</div>`; }
 function vStats(){
  $("#gBody").innerHTML = `<div class="panel"><h2>Stats de ton équipe</h2><p class="sub">Cumul de ta carrière avec ${C.name}.</p><table><tr><th>Joueur</th><th>Matchs</th><th>K</th><th>D</th><th>A</th><th>K/D</th><th>MVP</th><th>Note</th></tr>${C.squad.slice().sort((a, b) => b.k - a.k).map(s => `<tr><td><b style="color:${P(s.id).col}">${s.id}</b></td><td>${s.m}</td><td>${s.k}</td><td>${s.d}</td><td>${s.a}</td><td>${(s.k / Math.max(1, s.d)).toFixed(2)}</td><td>${s.mvp}</td><td>${ovrOf(s)} ${s.form ? `<span class="${s.form > 0 ? "up" : "dn"}">(${s.form > 0 ? "+" : ""}${s.form})</span>` : ""}</td></tr>`).join("")}</table></div>
  <div class="panel" style="margin-top:16px"><h3>🏆 Palmarès</h3>${C.palmares.length ? `<div class="list">${C.palmares.map(x => `<div><span>Saison ${x.s}</span><b>${x.txt}</b></div>`).join("")}</div>` : `<p class="small">Pas encore de saison terminée.</p>`}</div>`;
 }
 
+
+// ---------- minimap animée (plan original, inspiré d'un site Valorant classique) ----------
+const MAPC = () => $("#mMap"), MW = 1280, MH = 720;
+let ANIM = null, mapRaf = 0;
+function layout(name){ const h = hash(name), three = /haven|lotus/i.test(name);
+ const sites = three ? [{k: "A", x: .18, y: .26}, {k: "B", x: .5, y: .2}, {k: "C", x: .82, y: .26}] : [{k: "A", x: .2 + (h % 5) / 100, y: .27}, {k: "B", x: .8 - (h % 7) / 100, y: .27}];
+ const walls = []; let r = h; const R = () => (r = (r * 1103515245 + 12345) >>> 0) / 4294967296;
+ for (let i = 0; i < 9; i++) walls.push({x: .08 + R() * .8, y: .38 + R() * .4, w: .04 + R() * .1, h: .03 + R() * .08});
+ return {sites, atk: {x: .5, y: .92}, def: {x: .5, y: .07}, mid: {x: .5, y: .55}, walls, three}; }
+function mapInit(){ cancelAnimationFrame(mapRaf); M.lay = layout(M.m.map); ANIM = null; drawMap(0); }
+const usAttack = () => { const n = M.n || 1; if (n <= 12) return true; if (n <= 24) return false; return n % 2 === 1; };
+function mapRound(win, ourDeaths, theirDeaths){
+ const lay = M.lay, atkUs = usAttack(), site = pick(lay.sites), dur = Math.max(600, SPEEDS[M.speed][1] * .92);
+ const mk = (us, k) => { const atk = us === atkUs, sp = atk ? lay.atk : lay.def, spread = (k - 2) * .035;
+  const viaMid = atk && Math.random() < .3, mid = viaMid ? lay.mid : {x: (sp.x + site.x) / 2 + rnd(-.08, .08), y: atk ? .66 : .18};
+  const hold = atk ? {x: site.x + rnd(-.05, .05), y: site.y + rnd(-.04, .05)} : (Math.random() < .6 ? {x: site.x + rnd(-.06, .06), y: site.y + rnd(-.05, .04)} : {x: pick(lay.sites).x + rnd(-.04, .04), y: pick(lay.sites).y + rnd(-.03, .03)});
+  return {us, path: [{x: sp.x + spread, y: sp.y + rnd(-.01, .01)}, mid, hold], die: null, name: us ? (M.line[k] ? M.line[k].p.nom.slice(0, 3) : "") : ""}; };
+ const dots = [...[0, 1, 2, 3, 4].map(k => mk(true, k)), ...[0, 1, 2, 3, 4].map(k => mk(false, k))];
+ const ours = dots.filter(d => d.us).sort(() => Math.random() - .5), theirs = dots.filter(d => !d.us).sort(() => Math.random() - .5);
+ ours.slice(0, ourDeaths).forEach(d => d.die = rnd(.45, .9)); theirs.slice(0, theirDeaths).forEach(d => d.die = rnd(.42, .88));
+ const atkWins = (win && atkUs) || (!win && !atkUs);
+ ANIM = {t0: performance.now(), dur, dots, site, spike: atkWins || Math.random() < .4, atkWins};
+ $("#mSide").textContent = atkUs ? "Tu attaques ⚔️" : "Tu défends 🛡️";
+ cancelAnimationFrame(mapRaf); const loop = () => { if (!ANIM || !M) return; const p = Math.min(1, (performance.now() - ANIM.t0) / ANIM.dur); drawMap(p); if (p < 1) mapRaf = requestAnimationFrame(loop); }; loop();
+}
+function posAt(path, p){ const q = Math.min(1, p / .7), seg = q < .5 ? 0 : 1, t = seg ? (q - .5) * 2 : q * 2, a = path[seg], b = path[seg + 1], e = t * t * (3 - 2 * t); return {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e}; }
+function drawMap(p){
+ const cv = MAPC(); if (!cv || !M || !M.lay) return; const c = cv.getContext("2d"), lay = M.lay, X = v => v * MW, Y = v => v * MH;
+ c.fillStyle = "#0b0e1a"; c.fillRect(0, 0, MW, MH);
+ c.strokeStyle = "rgba(255,255,255,.04)"; c.lineWidth = 1; for (let x = 0; x < MW; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, MH); c.stroke(); } for (let y = 0; y < MH; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(MW, y); c.stroke(); }
+ // couloirs
+ c.strokeStyle = "rgba(160,170,210,.13)"; c.lineWidth = 46; c.lineCap = "round"; c.lineJoin = "round";
+ lay.sites.forEach(s => { c.beginPath(); c.moveTo(X(lay.atk.x), Y(lay.atk.y)); c.lineTo(X((lay.atk.x + s.x) / 2), Y(.66)); c.lineTo(X(s.x), Y(s.y)); c.stroke(); c.beginPath(); c.moveTo(X(lay.def.x), Y(lay.def.y)); c.lineTo(X((lay.def.x + s.x) / 2), Y(.18)); c.lineTo(X(s.x), Y(s.y)); c.stroke(); });
+ c.beginPath(); c.moveTo(X(lay.atk.x), Y(lay.atk.y)); c.lineTo(X(lay.mid.x), Y(lay.mid.y)); c.lineTo(X(lay.def.x), Y(.3)); c.stroke();
+ c.fillStyle = "rgba(255,255,255,.06)"; lay.walls.forEach(w => c.fillRect(X(w.x), Y(w.y), X(w.w), Y(w.h)));
+ // sites et spawns
+ lay.sites.forEach(s => { c.fillStyle = "rgba(255,201,77,.10)"; c.strokeStyle = "rgba(255,201,77,.5)"; c.lineWidth = 2; c.beginPath(); c.roundRect(X(s.x) - 95, Y(s.y) - 70, 190, 140, 18); c.fill(); c.stroke(); c.fillStyle = "rgba(255,201,77,.85)"; c.font = "900 44px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(s.k, X(s.x), Y(s.y)); });
+ const atkUs = usAttack(); [[lay.atk, atkUs], [lay.def, !atkUs]].forEach(([sp, us]) => { c.fillStyle = us ? "rgba(61,220,132,.12)" : "rgba(255,77,99,.12)"; c.beginPath(); c.roundRect(X(sp.x) - 120, Y(sp.y) - 34, 240, 68, 16); c.fill(); });
+ c.fillStyle = "rgba(255,255,255,.35)"; c.font = "700 20px Inter,system-ui"; c.textAlign = "left"; c.fillText(M.m.map.toUpperCase(), 22, 34);
+ if (!ANIM) { // positions de départ
+  const atk = usAttack(); [0, 1, 2, 3, 4].forEach(k => { dot(c, X(lay.atk.x + (k - 2) * .035), Y(lay.atk.y), atk, 1, atk && M.line[k] ? M.line[k].p.nom.slice(0, 3) : ""); dot(c, X(lay.def.x + (k - 2) * .035), Y(lay.def.y), !atk, 1, !atk && M.line[k] ? M.line[k].p.nom.slice(0, 3) : ""); }); return; }
+ // spike
+ if (ANIM.spike && p > .62) { const s = ANIM.site, pulse = (Math.sin(performance.now() / 120) + 1) / 2; c.fillStyle = ANIM.atkWins || p < .95 ? `rgba(255,77,99,${.5 + pulse * .5})` : "rgba(80,160,255,.9)"; c.beginPath(); c.arc(X(s.x), Y(s.y) + 40, 11 + pulse * 4, 0, Math.PI * 2); c.fill(); c.font = "700 16px Inter,system-ui"; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText(ANIM.atkWins ? "SPIKE" : p > .95 ? "DÉFUSÉ" : "SPIKE", X(s.x), Y(s.y) + 76); }
+ ANIM.dots.forEach(d => { const dead = d.die != null && p >= d.die, pp = d.die != null ? Math.min(p, d.die) : p, pos = posAt(d.path, pp);
+  if (dead) { const a = Math.max(.25, 1 - (p - d.die) * 2); c.strokeStyle = d.us ? `rgba(61,220,132,${a})` : `rgba(255,77,99,${a})`; c.lineWidth = 4; c.beginPath(); c.moveTo(X(pos.x) - 10, Y(pos.y) - 10); c.lineTo(X(pos.x) + 10, Y(pos.y) + 10); c.moveTo(X(pos.x) + 10, Y(pos.y) - 10); c.lineTo(X(pos.x) - 10, Y(pos.y) + 10); c.stroke(); if (p - d.die < .08) { c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.arc(X(pos.x), Y(pos.y), 26 * (1 - (p - d.die) / .08), 0, Math.PI * 2); c.fill(); } }
+  else dot(c, X(pos.x), Y(pos.y), d.us, 1, d.name); });
+}
+function dot(c, x, y, us, a, name){ c.globalAlpha = a; c.shadowColor = us ? "#3ddc84" : "#ff4d63"; c.shadowBlur = 16; c.fillStyle = us ? "#3ddc84" : "#ff4d63"; c.beginPath(); c.arc(x, y, 13, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0; c.strokeStyle = "#0b0e1a"; c.lineWidth = 3; c.stroke();
+ if (name) { c.fillStyle = "#fff"; c.font = "700 16px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(name, x, y - 20); } c.globalAlpha = 1; }
 // ---------- match : un round à la fois ----------
 const SPEEDS = [["Lent", 2400], ["Normal", 1400], ["Rapide", 650]];
 let M = null;
@@ -288,7 +355,7 @@ function startMatch(nm){
  $("#mInfo").textContent = `${nm.label} · ${nm.m.map}`;
  $("#mA").textContent = C.name; $("#mB").textContent = nm.opp.nom; $("#mS").textContent = "0 - 0"; $("#mBar").innerHTML = ""; $("#mHist").innerHTML = "";
  moment("", `Avant-match · ${nm.m.map}`, `Tactique ${tact.nom}. Les joueurs se connectent…`);
- drawLine(); drawCtrl(); show("vMatch");
+ drawLine(); drawCtrl(); show("vMatch"); mapInit();
  M.tmo = setTimeout(step, 1800);
 }
 const moment = (cls, rn, ev, extra = "") => { $("#mMom").className = "moment " + cls; $("#mMom").innerHTML = `<span class="rn">${rn}</span><span class="ev">${ev}</span>${extra}`; };
@@ -300,7 +367,7 @@ function drawCtrl(){
  $$("[data-sp]").forEach(b => b.onclick = () => { M.speed = +b.dataset.sp; drawCtrl(); });
  $("#cPause").onclick = () => { if (M.waiting) return; M.paused = !M.paused; drawCtrl(); if (!M.paused) { clearTimeout(M.tmo); M.tmo = setTimeout(step, 300); } };
  $("#cTO").onclick = () => { if (M.waiting || !M.timeouts) return; M.timeouts--; clearTimeout(M.tmo); M.boost = 3; askTactic("Temps mort", "Tu recadres l'équipe. Le prochain round sera mieux préparé. Quelle tactique pour la suite ?"); };
- $("#cEnd").onclick = () => { clearTimeout(M.tmo); M.waiting = false; while (!done13(M.sa, M.sb) && M.n < 40) playRound(true); finish(); };
+ $("#cEnd").onclick = () => { clearTimeout(M.tmo); M.waiting = false; while (!done13(M.sa, M.sb) && M.n < 25) playRound(true); finish(); };
 }
 function askTactic(rn, txt){ M.paused = true; M.waiting = true;
  moment("h", rn, txt, `<div class="opts" style="justify-content:center;margin-top:8px">${Object.entries(TACT).map(([k, t]) => `<button class="chip ${M.tact === t ? "on" : ""}" data-tt="${k}">${t.nom}</button>`).join("")}</div>`);
@@ -322,18 +389,18 @@ function playRound(silent){
  else if (w && top && top[1] === 4) { txt = `🔥 4K de ${top[0]} !`; cls = "h"; }
  else if (w && x < .12) { txt = `🧠 Clutch 1v${2 + Math.floor(Math.random() * 3)} de ${pick(L).p.nom} !`; cls = "h"; }
  else if (w) txt = pick([`⚔️ ${top ? top[0] : pick(L).p.nom} ouvre le round`, "💣 Spike posé et défendu", "🛡️ Retake réussi", `🎯 ${top ? top[0] + " enchaîne " + top[1] + " kills" : "Bonne coordination"}`, "✅ Exécution propre sur le site"]);
- else txt = pick([`💀 ${pick(L).p.nom} tombe en premier`, "❌ L'adversaire prend le site", "⏱️ Défuse raté de peu", "😬 Eco perdu", "❌ Round perdu"]);
+ else { const e = pick(M.opp.roster || [{nom: M.opp.nom}]).nom; txt = pick([`💀 ${e} sort ${pick(L).p.nom} au first blood`, `❌ ${M.opp.nom} prend le site`, "⏱️ Défuse raté de peu", "😬 Eco perdu", `🔥 ${e} fait un multi-kill`, `🧠 Clutch adverse de ${e}`]); }
  if (boost && w) txt = "📢 " + txt.replace(/^\S+ /, "") + " (après le temps mort)";
  $("#mS").textContent = `${M.sa} - ${M.sb}`; $("#mBar").insertAdjacentHTML("beforeend", `<i class="${w ? "w" : "l"}"></i>`);
  $("#mHist").insertAdjacentHTML("afterbegin", `<div><b>R${M.n}</b> <span class="${w ? "up" : "dn"}">${txt}</span></div>`);
- if (!silent) { moment(cls, `Round ${M.n}`, txt); drawLine(); }
+ if (!silent) { moment(cls, `Round ${M.n}`, txt); drawLine(); mapRound(w, Math.min(5, deaths), Math.min(5, kills)); }
 }
 function step(){
  if (!M || M.paused || M.done) return;
  playRound(false);
- if (done13(M.sa, M.sb) || M.n >= 40) return setTimeout(finish, 1200);
+ if (done13(M.sa, M.sb) || M.n >= 25) return setTimeout(finish, 1200);
  if (M.n === 12 && !M.half) { M.half = true; return setTimeout(() => askTactic(`Mi-temps · ${M.sa} - ${M.sb}`, "Changement de côté. Garde ta tactique ou change-la :"), 1100); }
- if (M.sa === 12 && M.sb === 12) moment("h", "Prolongations !", "12-12 : il faut 2 rounds d'écart pour gagner");
+ if (M.sa === 12 && M.sb === 12) moment("h", "12-12 : round décisif !", "Mort subite : le prochain round décide du match");
  M.tmo = setTimeout(step, SPEEDS[M.speed][1]);
 }
 function finish(){
@@ -360,7 +427,7 @@ function afterMatch(){
   L.news.push(`${win ? "✅" : "❌"} ${s.label}, map ${s.maps.length} : ${C.name} ${a}-${b} ${opp.nom}`);
   s.map = pick(MAPS); advancePlayoffs();
  }
- M = null; save(); TAB = "accueil"; go();
+ cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; go();
 }
 // ---------- playoffs ----------
 const finishSeries = s => { s.done = true; s.winner = s.wa > s.wb ? s.a : s.b; s.loser = s.wa > s.wb ? s.b : s.a; C.league.news.push(`🏁 ${s.label} : ${T(s.winner).nom} bat ${T(s.loser).nom} ${Math.max(s.wa, s.wb)}-${Math.min(s.wa, s.wb)}`); };
