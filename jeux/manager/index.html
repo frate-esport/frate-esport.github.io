@@ -133,6 +133,8 @@ const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const BUDGET = 130, MAPS = ["Abyss", "Ascent", "Bind", "Haven", "Lotus", "Pearl", "Split", "Sunset", "Summit"];
 const TACT = {agressif: {nom: "Agressif", a: 2.2, v: 1.5, d: "Plus de first bloods, plus de risques"}, equilibre: {nom: "Équilibré", a: 0, v: 1, d: "Jeu propre et régulier"}, defensif: {nom: "Défensif", a: -0.8, v: .6, d: "Solide, peu de surprises"}};
 const RIVAUX = [["Nova Ignite", 73], ["Kage Squad", 75], ["Luna Wolves", 77], ["Ember Rush", 79], ["Zenith Gaming", 82]];
+// Prix selon le roster : Eclipse plus chère, Prime et Inferno moins chères, Académie encore moins
+const PRIX = {eclipse: 1.35, prime: 0.85, inferno: 0.85, academy: 0.65, academie: 0.65};
 const RANG = {fer: -4, bronze: -3, argent: -2, or: 0, platine: 2, diamant: 4, ascendant: 6, immortel: 8, radiant: 10};
 
 // ---- joueurs du club (stats des praccs du site) ----
@@ -148,7 +150,7 @@ const build = teams => {
   else { const h = hash(j.nom); ovr = 71 + rb * .6 + (h % 5); aim = 70 + (h % 9) + rb * .5; util = 68 + (h >> 3) % 9; clutch = 68 + (h >> 5) % 9; }
   const c = v => Math.round(Math.max(55, Math.min(95, v)));
   ovr = c(ovr); const role = /igl|capitaine/i.test(j.poste + " " + j.role) ? "IGL" : (j.poste || "").split(/[ ·/(]/)[0] || "Flex";
-  POOL.push({nom: j.nom, team: t.id, tname: t.name, col: t.col, num: j.num, ovr, aim: c(aim), util: c(util), clutch: c(clutch), role, nouveau, cost: Math.max(8, Math.round((ovr - 58) * 0.95))});
+  POOL.push({nom: j.nom, team: t.id, tname: t.name, col: t.col, num: j.num, ovr, aim: c(aim), util: c(util), clutch: c(clutch), role, nouveau, cost: Math.max(6, Math.round((ovr - 58) * 0.95 * (PRIX[t.id] || 1)))});
  }));
  POOL.sort((a, b) => b.ovr - a.ovr);
 };
