@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Les jeux Fraté Esport</title>
+<meta name="description" content="Les mini-jeux de Fraté Esport : Fraté Aim, Épée Runner et Fraté Manager. Gratuits, dans ton navigateur.">
+<link rel="icon" type="image/png" href="../logo.png">
+<style>
+:root{--red:#e3203a;--blue:#1f6bff;--txt:#f3f4f8;--mut:#9aa0b4}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(1000px 600px at 10% 0%,rgba(227,32,58,.2),transparent 60%),radial-gradient(1000px 600px at 90% 100%,rgba(31,107,255,.2),transparent 60%),#07070c;color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background-attachment:fixed}
+.wrap{max-width:1080px;margin:0 auto;padding:40px 18px 60px;text-align:center}
+.wrap>img{width:88px;filter:drop-shadow(0 0 22px rgba(227,32,58,.55))}
+h1{font-size:clamp(40px,7vw,70px);font-weight:900;letter-spacing:-.02em;line-height:1;margin-top:8px}
+h1 span{background:linear-gradient(90deg,var(--red),#b04bff,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.sub{color:var(--mut);margin:12px 0 30px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;text-align:left}
+.g{display:block;text-decoration:none;color:var(--txt);padding:22px;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(255,255,255,.02));transition:.18s}
+.g:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 14px 44px -16px var(--c)}
+.g .ico{font-size:44px}.g b{display:block;font-size:24px;margin:10px 0 6px}.g p{color:var(--mut);line-height:1.45}
+.g .go{display:inline-block;margin-top:14px;font-weight:800;color:var(--c)}
+a.back{display:inline-block;margin-top:26px;color:var(--mut);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <img src="../logo.png" alt="Fraté">
+ <h1>Les jeux <span>Fraté</span></h1>
+ <p class="sub">Gratuits, sans rien installer, sur PC et téléphone. Bats tes records et défie le club sur le Discord.</p>
+ <div class="games">
+  <a class="g" href="../jeu/" style="--c:#e3203a"><span class="ico">🎯</span><b>Fraté Aim</b><p>L’aim trainer du club : Gridshot, Flick, Tracking et test de réflexes, avec un rang de Fer à Radiant.</p><span class="go">Jouer →</span></a>
+  <a class="g" href="runner/" style="--c:#b04bff"><span class="ico">⚔️</span><b>Épée Runner</b><p>Guide l’épée de la Fraté, saute les obstacles rouges et bleus et ramasse les fleurs de lys. Ça accélère sans arrêt.</p><span class="go">Jouer →</span></a>
+  <a class="g" href="manager/" style="--c:#1f6bff"><span class="ico">🧠</span><b>Fraté Manager</b><p>100 crédits pour recruter ton 5 parmi les vrais joueurs du club, puis une ligue de 5 matchs à gagner.</p><span class="go">Jouer →</span></a>
+ </div>
+ <a class="back" href="../#/">← Retour au site Fraté Esport</a>
+</div>
+</body>
+</html>

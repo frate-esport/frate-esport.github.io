@@ -1,0 +1,239 @@
+[
+ {
+  "id": "prime",
+  "name": "Fraté Prime",
+  "col": "#ff2a44",
+  "joueurs": [
+   {
+    "nom": "Tibz",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": 12,
+    "k": 36,
+    "m": 24,
+    "a": 9,
+    "matchs": 2,
+    "v": 1
+   },
+   {
+    "nom": "Axqua",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": 33,
+    "k": 82,
+    "m": 66,
+    "a": 25,
+    "matchs": 4,
+    "v": 2
+   },
+   {
+    "nom": "CAPUCHE",
+    "role": "Joueur",
+    "poste": "Duelliste",
+    "rang": "Or 3",
+    "num": 77,
+    "k": 16,
+    "m": 15,
+    "a": 6,
+    "matchs": 1,
+    "v": 1
+   },
+   {
+    "nom": "Evan",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": 19,
+    "k": 43,
+    "m": 32,
+    "a": 10,
+    "matchs": 2,
+    "v": 2
+   },
+   {
+    "nom": "Filarmen_SF",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": 44,
+    "k": 12,
+    "m": 11,
+    "a": 7,
+    "matchs": 1,
+    "v": 1
+   },
+   {
+    "nom": "Ilyes",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": null,
+    "k": 0,
+    "m": 0,
+    "a": 0,
+    "matchs": 0,
+    "v": 0
+   },
+   {
+    "nom": "SOLAX",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": 4,
+    "k": 42,
+    "m": 30,
+    "a": 25,
+    "matchs": 2,
+    "v": 2
+   },
+   {
+    "nom": "Sky",
+    "role": "Joueur",
+    "poste": "Duelliste",
+    "rang": "Or",
+    "num": 6,
+    "k": 54,
+    "m": 46,
+    "a": 14,
+    "matchs": 3,
+    "v": 3
+   }
+  ]
+ },
+ {
+  "id": "inferno",
+  "name": "Fraté Inferno",
+  "col": "#ff6a2a",
+  "joueurs": [
+   {
+    "nom": "azyialex",
+    "role": "Capitaine",
+    "poste": "Initiateur · IGL",
+    "rang": "Platine 1",
+    "num": 41,
+    "k": 95,
+    "m": 77,
+    "a": 36,
+    "matchs": 5,
+    "v": 4
+   },
+   {
+    "nom": "Alex",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": null,
+    "k": 0,
+    "m": 0,
+    "a": 0,
+    "matchs": 0,
+    "v": 0
+   },
+   {
+    "nom": "K1muraAa",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": 9,
+    "k": 102,
+    "m": 73,
+    "a": 41,
+    "matchs": 6,
+    "v": 5
+   },
+   {
+    "nom": "Skydrow",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": null,
+    "k": 0,
+    "m": 0,
+    "a": 0,
+    "matchs": 0,
+    "v": 0
+   },
+   {
+    "nom": "Vavaelior",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": 10,
+    "k": 54,
+    "m": 37,
+    "a": 13,
+    "matchs": 2,
+    "v": 2
+   },
+   {
+    "nom": "Zolax",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": null,
+    "k": 0,
+    "m": 0,
+    "a": 0,
+    "matchs": 0,
+    "v": 0
+   }
+  ]
+ },
+ {
+  "id": "eclipse",
+  "name": "Fraté Eclipse",
+  "col": "#a970ff",
+  "joueurs": [
+   {
+    "nom": "tim",
+    "role": "Duelliste",
+    "poste": "Duelliste",
+    "rang": "Ascendant 1",
+    "num": "03",
+    "k": 22,
+    "m": 13,
+    "a": 5,
+    "matchs": 1,
+    "v": 1
+   },
+   {
+    "nom": "ckyro",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": null,
+    "k": 0,
+    "m": 0,
+    "a": 0,
+    "matchs": 0,
+    "v": 0
+   },
+   {
+    "nom": "Golden Showers",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": null,
+    "k": 0,
+    "m": 0,
+    "a": 0,
+    "matchs": 0,
+    "v": 0
+   },
+   {
+    "nom": "K1nda",
+    "role": "Joueur",
+    "poste": "",
+    "rang": "",
+    "num": null,
+    "k": 46,
+    "m": 51,
+    "a": 30,
+    "matchs": 3,
+    "v": 2
+   }
+  ]
+ }
+]

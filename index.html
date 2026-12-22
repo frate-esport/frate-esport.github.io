@@ -852,7 +852,7 @@ html.in-app .app-card .btn{display:none}
 <span class="hlogo" data-logo data-big></span>
 <h1>Fraté <em>Esport</em></h1>
 <p data-slogan></p>
-<div><a class="btn dc" data-discord href="#">💬 Rejoindre le Discord</a><a class="btn" href="#/equipes">Nos rosters</a><a class="btn o" href="#/prochain-match">Prochain match</a><a class="btn o" href="https://frate-esport.github.io/jeu/">🎯 Fraté Aim</a></div>
+<div><a class="btn dc" data-discord href="#">💬 Rejoindre le Discord</a><a class="btn" href="#/equipes">Nos rosters</a><a class="btn o" href="#/prochain-match">Prochain match</a><a class="btn o" href="https://frate-esport.github.io/jeux/">🎮 Jeux Fraté</a></div>
 <span class="dc-live hero-live" data-dc-live></span>
 <div class="hero-soc" id="heroSoc"></div>
 </div></div>
@@ -1072,7 +1072,7 @@ html.in-app .app-card .btn{display:none}
 <div><span data-logo style="display:block;width:70px;margin-bottom:10px"></span><h4 data-nom>Mon Club Esport</h4><span>Équipe esport Valorant</span></div>
 <div><h4>Le club</h4><a href="#/club">Histoire du club</a><a href="#/organigramme">Organigramme</a><a href="#/palmares">Palmarès</a><a href="#/mercato">Mercato</a><a href="#/anciens">Anciens</a><a href="#/actualites">Actualités</a></div>
 <div><h4>Équipes</h4><div id="footTeams"></div></div>
-<div><h4>Matchs</h4><a href="#/prochain-match">Prochain match</a><a href="#/calendrier">Calendrier &amp; résultats</a><a href="#/premier">Suivi Premier</a><a href="#/stream">Stream</a><a href="#/classement">Classement joueurs</a><a href="#/stats">Stats</a><a href="#/clips">Clips</a><a href="https://frate-esport.github.io/jeu/">Fraté Aim (jeu)</a></div>
+<div><h4>Matchs</h4><a href="#/prochain-match">Prochain match</a><a href="#/calendrier">Calendrier &amp; résultats</a><a href="#/premier">Suivi Premier</a><a href="#/stream">Stream</a><a href="#/classement">Classement joueurs</a><a href="#/stats">Stats</a><a href="#/clips">Clips</a><a href="https://frate-esport.github.io/jeux/">Jeux Fraté</a></div>
 <div><h4>Nous rejoindre</h4><a href="#/recrutement">Recrutement</a><a href="#/contact">Contact</a><a href="#/boutique">Boutique</a><a href="#/partenaires">Partenaires</a><a href="#/appli">L’appli Fraté</a><a href="#/fonds-ecran">Fonds d’écran</a></div>
 <div><h4>Réseaux</h4><div data-social data-plain></div></div>
 </div>
@@ -1307,6 +1307,19 @@ const MATCHS = [...RESULTATS.map(r => ({compet:"Premier", ...r})), ...(() => {
 })()];
 // texte : paragraphes séparés par une ligne vide ; une ligne qui commence par "## " devient un intertitre
 const NEWS = [
+ {id:"jeux-frate", d:"2026-12-23", ico:"🎮", team:"", titre:"Nouveaux jeux : Épée Runner et Fraté Manager", resume:"Après Fraté Aim, deux nouveaux jeux : cours avec l’épée de la Fraté ou deviens le manager du club 🎮", texte:`🎮 DEUX NOUVEAUX JEUX FRATÉ 🎮
+
+## ⚔️ Épée Runner
+
+Guide l’épée de la Fraté, saute (et double saute) par-dessus les obstacles rouges et bleus et ramasse les fleurs de lys dorées. Ça accélère sans arrêt : jusqu’où tu vas tenir ?
+
+## 🧠 Fraté Manager
+
+Tu as 100 crédits pour recruter ton 5 parmi les vrais joueurs du club, avec des notes tirées de leurs stats en pracc. Choisis ta map et ta tactique avant chaque match et essaie de remporter la ligue.
+
+Tous les jeux sont gratuits, sur PC et téléphone. Poste tes records sur le Discord 💬
+
+<a class="btn" href="https://frate-esport.github.io/jeux/">🎮 Voir les jeux Fraté</a>`},
  {id:"frate-aim", d:"2026-12-23", ico:"🎯", team:"", titre:"Nouveau : Fraté Aim, l’aim trainer du club", resume:"Gridshot, Flick, Tracking et Réflexes : échauffe ton aim avant tes games, directement dans le navigateur 🎯", texte:`🎯 NOUVEAU : FRATÉ AIM 🎯
 
 La Fraté a son propre aim trainer ! Gratuit, sans rien installer, sur PC comme sur téléphone.

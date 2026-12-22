@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Épée Runner : le jeu de course de Fraté Esport</title>
+<meta name="description" content="Épée Runner : guide l'épée-bouclier de Fraté Esport, saute les obstacles et ramasse les fleurs de lys. Bats ton record !">
+<link rel="icon" type="image/png" href="../../logo.png">
+<style>
+:root{--red:#e3203a;--blue:#1f6bff;--gold:#ffc94d;--txt:#f3f4f8;--mut:#9aa0b4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#07070c;color:var(--txt);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;top:12px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:3;pointer-events:none}
+.hud[hidden]{display:none}
+.hud div{background:rgba(10,12,22,.72);border:1px solid rgba(255,255,255,.12);padding:8px 16px;border-radius:12px;text-align:center;min-width:96px}
+.hud small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.08em}.hud b{font-size:22px;font-variant-numeric:tabular-nums}
+.ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,5,10,.72);backdrop-filter:blur(5px);z-index:5;text-align:center}
+.ui.hide{display:none}
+.card{width:min(640px,100%)}
+.card img{width:96px;filter:drop-shadow(0 0 20px rgba(227,32,58,.55));margin-bottom:6px}
+h1{font-size:clamp(38px,8vw,68px);font-weight:900;line-height:1;letter-spacing:-.02em}
+h1 span{background:linear-gradient(90deg,var(--red),#b04bff,var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}
+p{color:var(--mut);margin:12px 0}
+.keys{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0;color:var(--txt);font-size:14px}
+.keys span{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:8px 12px;border-radius:12px}
+.btn{font:inherit;font-weight:800;padding:14px 28px;border-radius:999px;border:0;cursor:pointer;color:#fff;background:var(--red);box-shadow:0 10px 30px -10px var(--red);font-size:17px}
+.btn.alt{background:rgba(255,255,255,.08);box-shadow:none;border:1px solid rgba(255,255,255,.15);font-size:15px;padding:12px 20px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.res div{padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.res b{display:block;font-size:28px}.res small{color:var(--mut)}
+.best{color:var(--gold);font-weight:800}
+a.back{display:inline-block;margin-top:14px;color:var(--mut);text-decoration:none;font-size:14px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div class="hud" id="hud" hidden><div><small>Distance</small><b id="hD">0</b></div><div><small>Fleurs de lys</small><b id="hL">0</b></div><div><small>Score</small><b id="hS">0</b></div></div>
+
+<div class="ui" id="menu"><div class="card">
+ <img src="../../logo.png" alt="Fraté">
+ <h1>Épée <span>Runner</span></h1>
+ <p>Guide l’épée de la Fraté, saute les obstacles rouges et bleus et ramasse les fleurs de lys dorées. Ça accélère, tiens le plus longtemps possible.</p>
+ <div class="keys"><span>⎵ Espace / ↑ / clic / tap : sauter</span><span>Appuie 2 fois : double saut</span><span>↓ : redescendre vite</span></div>
+ <p class="best" id="mBest"></p>
+ <button class="btn" id="play">▶ Jouer</button>
+ <div><a class="back" href="../">← Tous les jeux Fraté</a></div>
+</div></div>
+
+<div class="ui hide" id="end"><div class="card">
+ <h1>Game <span>over</span></h1>
+ <div class="res" id="eRes"></div>
+ <p class="best" id="eBest"></p>
+ <div class="btns"><button class="btn" id="again">↻ Rejouer</button><button class="btn alt" id="copy">Copier mon score</button><a class="btn alt" href="../" style="text-decoration:none">Autres jeux</a></div>
+ <p id="copied"></p>
+</div></div>
+
+<script>
+const $ = s => document.querySelector(s), cv = $("#cv"), ctx = cv.getContext("2d");
+let W, H, DPR, GROUND;
+const resize = () => { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); GROUND = Math.round(H * .78); };
+addEventListener("resize", resize); resize();
+const store = { get(k){ try { return JSON.parse(localStorage.getItem("frateRunner:" + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem("frateRunner:" + k, JSON.stringify(v)); } catch(e){} } };
+const logo = new Image(); logo.src = "../../logo.png";
+let AC = null;
+const beep = (f, d = .07, type = "square", vol = .04) => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch(e){} };
+
+const S = () => Math.max(.7, Math.min(1.4, H / 800)); // échelle
+let G = null, raf = 0, last = 0, stars = [];
+for (let i = 0; i < 90; i++) stars.push({x: Math.random(), y: Math.random() * .7, s: Math.random() * 1.6 + .3, z: Math.random() * .6 + .2});
+const best = () => store.get("best") || 0;
+$("#mBest").textContent = best() ? `🏆 Record : ${best()} pts` : "";
+
+function newGame(){
+ const s = S();
+ G = {t: 0, speed: 6.2 * s, dist: 0, lys: 0, score: 0, over: false,
+  p: {x: W * .18, y: GROUND, vy: 0, w: 58 * s, h: 66 * s, jumps: 0, rot: 0},
+  obs: [], items: [], parts: [], nextObs: 60, nextItem: 120};
+ $("#hud").hidden = false; $("#menu").classList.add("hide"); $("#end").classList.add("hide");
+ cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(loop);
+}
+function jump(){
+ if (!G || G.over) return;
+ const p = G.p, s = S();
+ if (p.jumps < 2) { p.vy = -(p.jumps ? 13.5 : 15.5) * s; p.jumps++; beep(p.jumps === 1 ? 520 : 780, .08, "triangle", .05); for (let i = 0; i < 8; i++) G.parts.push({x: p.x, y: p.y, vx: -Math.random() * 3, vy: Math.random() * -2, l: 1, c: i % 2 ? "#e3203a" : "#1f6bff"}); }
+}
+const fall = () => { if (G && !G.over && G.p.y < GROUND) G.p.vy = Math.max(G.p.vy, 18 * S()); };
+addEventListener("keydown", e => {
+ if ([" ", "ArrowUp", "w", "z", "W", "Z"].includes(e.key)) { e.preventDefault(); if (!G || G.over) { if (!$("#menu").classList.contains("hide") || !$("#end").classList.contains("hide")) newGame(); } else jump(); }
+ if (["ArrowDown", "s", "S"].includes(e.key)) { e.preventDefault(); fall(); }
+});
+cv.addEventListener("pointerdown", e => { e.preventDefault(); jump(); });
+$("#play").onclick = newGame; $("#again").onclick = newGame;
+$("#copy").onclick = () => { const t = `⚔️ Épée Runner : ${G.score} pts (${Math.floor(G.dist)} m, ${G.lys} fleurs de lys) 🔴🔵\nhttps://frate-esport.github.io/jeux/runner/`; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => $("#copied").textContent = "Copié ! Défie le club sur le Discord 💬").catch(() => $("#copied").textContent = t); };
+
+function spawnObs(){
+ const s = S(), r = Math.random(), lvl = Math.min(1, G.dist / 4000);
+ const col = Math.random() < .5 ? "#e3203a" : "#1f6bff";
+ if (r < .45) { // pics
+  const n = 1 + Math.floor(Math.random() * (1 + lvl * 2.2)); G.obs.push({type: "spike", x: W + 40, w: 34 * s * n, h: 42 * s, n, col});
+ } else if (r < .75) { // bloc
+  const h = (50 + Math.random() * 50 * (0.6 + lvl)) * s; G.obs.push({type: "block", x: W + 40, w: 40 * s, h, col});
+ } else { // orbe volant à hauteur variable
+  const y = GROUND - (Math.random() < .5 ? 58 : 150) * s; G.obs.push({type: "orb", x: W + 40, y, r: 20 * s, col, ph: Math.random() * 6});
+ }
+ const gap = Math.max(48, 115 - lvl * 55) * (0.75 + Math.random() * .7);
+ G.nextObs = gap;
+}
+function spawnItem(){
+ const s = S(), n = 1 + Math.floor(Math.random() * 4), y = GROUND - (60 + Math.random() * 140) * s;
+ for (let i = 0; i < n; i++) G.items.push({x: W + 40 + i * 46 * s, y: y - Math.sin(i / Math.max(1, n - 1) * Math.PI) * 30 * s, r: 14 * s, got: false});
+ G.nextItem = 140 + Math.random() * 160;
+}
+function hit(){
+ G.over = true; beep(120, .35, "sawtooth", .06);
+ for (let i = 0; i < 40; i++) G.parts.push({x: G.p.x, y: G.p.y - G.p.h / 2, vx: (Math.random() - .5) * 12, vy: (Math.random() - .8) * 10, l: 1.4, c: ["#e3203a", "#1f6bff", "#ffc94d"][i % 3]});
+ const old = best(), nb = G.score > old; if (nb) store.set("best", G.score);
+ setTimeout(() => {
+  $("#hud").hidden = true;
+  $("#eRes").innerHTML = `<div><b>${G.score}</b><small>Score</small></div><div><b>${Math.floor(G.dist)} m</b><small>Distance</small></div><div><b>${G.lys}</b><small>Fleurs de lys</small></div>`;
+  $("#eBest").textContent = nb ? "🏆 Nouveau record !" : `Record : ${old} pts`; $("#copied").textContent = "";
+  $("#end").classList.remove("hide"); $("#mBest").textContent = `🏆 Record : ${best()} pts`;
+ }, 700);
+}
+
+function drawBg(){
+ const g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#2a0710"); g.addColorStop(.5, "#0b1230"); g.addColorStop(1, "#06204f"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+ const off = G ? G.dist : performance.now() / 20;
+ stars.forEach(st => { const x = ((st.x * W - off * st.z * .3) % W + W) % W; ctx.globalAlpha = .35 + st.z * .5; ctx.fillStyle = "#fff"; ctx.fillRect(x, st.y * H, st.s, st.s); }); ctx.globalAlpha = 1;
+ // grosse épée en fond
+ if (logo.complete) { ctx.globalAlpha = .07; const lw = Math.min(W, H) * .7; ctx.drawImage(logo, W / 2 - lw / 2, H * .42 - lw / 2, lw, lw); ctx.globalAlpha = 1; }
+ // montagnes
+ [[.15, "#1a0b25", .55], [.35, "#101a3a", .66]].forEach(([sp, c, base]) => { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, H); const o = off * sp; for (let x = -50; x <= W + 50; x += 25) { const v = Math.sin((x + o) / 140) * 40 + Math.sin((x + o) / 57) * 18; ctx.lineTo(x, H * base + v); } ctx.lineTo(W, H); ctx.fill(); });
+ // sol
+ const gg = ctx.createLinearGradient(0, GROUND, 0, H); gg.addColorStop(0, "#151a2e"); gg.addColorStop(1, "#07070c"); ctx.fillStyle = gg; ctx.fillRect(0, GROUND, W, H - GROUND);
+ const lg = ctx.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, "#e3203a"); lg.addColorStop(.5, "#b04bff"); lg.addColorStop(1, "#1f6bff"); ctx.fillStyle = lg; ctx.fillRect(0, GROUND, W, 3);
+ ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.lineWidth = 1; const step = 70, o2 = off % step;
+ for (let x = -o2; x < W; x += step) { ctx.beginPath(); ctx.moveTo(x, GROUND + 3); ctx.lineTo(x - 60, H); ctx.stroke(); }
+}
+function drawLys(x, y, r, a = 1){
+ ctx.save(); ctx.translate(x, y); ctx.globalAlpha = a; ctx.fillStyle = "#ffc94d"; ctx.shadowColor = "#ffc94d"; ctx.shadowBlur = 14;
+ ctx.beginPath(); ctx.ellipse(0, -r * .25, r * .28, r * .75, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(-r * .55, -r * .05, r * .22, r * .55, -.7, 0, Math.PI * 2); ctx.fill();
+ ctx.beginPath(); ctx.ellipse(r * .55, -r * .05, r * .22, r * .55, .7, 0, Math.PI * 2); ctx.fill();
+ ctx.fillRect(-r * .7, r * .3, r * 1.4, r * .2); ctx.restore();
+}
+function drawObs(o){
+ ctx.save(); ctx.shadowColor = o.col; ctx.shadowBlur = 18; ctx.fillStyle = o.col;
+ if (o.type === "spike") { const w = o.w / o.n; for (let i = 0; i < o.n; i++) { ctx.beginPath(); ctx.moveTo(o.x + i * w, GROUND); ctx.lineTo(o.x + i * w + w / 2, GROUND - o.h); ctx.lineTo(o.x + (i + 1) * w, GROUND); ctx.closePath(); ctx.fill(); } }
+ else if (o.type === "block") { ctx.fillRect(o.x, GROUND - o.h, o.w, o.h); ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2; ctx.strokeRect(o.x + 1, GROUND - o.h + 1, o.w - 2, o.h - 2); }
+ else { const y = o.y + Math.sin(G.t / 12 + o.ph) * 8; o.cy = y; ctx.beginPath(); ctx.arc(o.x, y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0; ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.beginPath(); ctx.arc(o.x - o.r * .3, y - o.r * .3, o.r * .25, 0, Math.PI * 2); ctx.fill(); }
+ ctx.restore();
+}
+function drawPlayer(){
+ const p = G.p; ctx.save(); ctx.translate(p.x, p.y - p.h / 2);
+ ctx.rotate(p.y < GROUND ? Math.sin(p.rot) * .25 : 0);
+ ctx.shadowColor = "#e3203a"; ctx.shadowBlur = 24;
+ if (logo.complete) ctx.drawImage(logo, -p.w * .62, -p.h * .62, p.w * 1.24, p.h * 1.24);
+ else { ctx.fillStyle = "#e3203a"; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); }
+ ctx.restore();
+ if (p.y >= GROUND) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(p.x, GROUND + 4, p.w * .45, 6, 0, 0, Math.PI * 2); ctx.fill(); }
+}
+function loop(ts){
+ raf = requestAnimationFrame(loop);
+ const dt = Math.min(2, last ? (ts - last) / 16.67 : 1); last = ts;
+ drawBg(); if (!G) return;
+ const p = G.p, s = S();
+ if (!G.over) {
+  G.t += dt; G.speed = (6.2 + Math.min(9, G.dist / 600)) * s; G.dist += G.speed * dt / 6;
+  p.vy += .82 * s * dt; p.y += p.vy * dt; p.rot += .15 * dt;
+  if (p.y >= GROUND) { if (p.vy > 4 * s) for (let i = 0; i < 5; i++) G.parts.push({x: p.x, y: GROUND, vx: (Math.random() - .5) * 4, vy: -Math.random() * 2, l: .8, c: "#9aa0b4"}); p.y = GROUND; p.vy = 0; p.jumps = 0; }
+  if ((G.nextObs -= dt) <= 0) spawnObs();
+  if ((G.nextItem -= dt) <= 0) spawnItem();
+  G.obs.forEach(o => o.x -= G.speed * dt); G.items.forEach(i => i.x -= G.speed * dt);
+  G.obs = G.obs.filter(o => o.x + (o.w || o.r * 2) > -60); G.items = G.items.filter(i => i.x > -40 && !i.got);
+  // collisions (hitbox réduite pour être juste)
+  const hx = p.x - p.w * .3, hw = p.w * .6, hy = p.y - p.h * .85, hh = p.h * .8;
+  for (const o of G.obs) {
+   if (o.type === "spike") { const w = o.w / o.n; for (let i = 0; i < o.n; i++) { const cx = o.x + i * w + w / 2; if (Math.abs(cx - p.x) < w * .35 + hw / 2 && p.y > GROUND - o.h * .7) { hit(); break; } } }
+   else if (o.type === "block") { if (hx < o.x + o.w && hx + hw > o.x && p.y > GROUND - o.h + 4) hit(); }
+   else { const cy = o.cy ?? o.y; const nx = Math.max(hx, Math.min(o.x, hx + hw)), ny = Math.max(hy, Math.min(cy, hy + hh)); if (Math.hypot(nx - o.x, ny - cy) < o.r * .85) hit(); }
+   if (G.over) break;
+  }
+  G.items.forEach(i => { if (Math.hypot(i.x - p.x, i.y - (p.y - p.h / 2)) < i.r + p.w * .45) { i.got = true; G.lys++; beep(990 + (G.lys % 5) * 60, .06, "triangle", .05); for (let k = 0; k < 10; k++) G.parts.push({x: i.x, y: i.y, vx: (Math.random() - .5) * 6, vy: (Math.random() - .5) * 6, l: 1, c: "#ffc94d"}); } });
+  G.score = Math.floor(G.dist) + G.lys * 25;
+  $("#hD").textContent = Math.floor(G.dist) + " m"; $("#hL").textContent = G.lys; $("#hS").textContent = G.score;
+ }
+ G.items.forEach(i => drawLys(i.x, i.y + Math.sin(G.t / 10 + i.x / 50) * 4, i.r));
+ G.obs.forEach(drawObs);
+ if (!G.over || G.t % 6 < 3) drawPlayer();
+ G.parts = G.parts.filter(q => (q.l -= .03 * dt) > 0); G.parts.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += .2 * dt; ctx.globalAlpha = Math.min(1, q.l); ctx.fillStyle = q.c; ctx.fillRect(q.x - 2, q.y - 2, 4, 4); }); ctx.globalAlpha = 1;
+}
+raf = requestAnimationFrame(loop);
+</script>
+</body>
+</html>
