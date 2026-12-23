@@ -759,7 +759,7 @@ const GLYPH = [
  "M50 20 L56 36 L74 30 L64 46 L80 56 L62 58 L64 76 L50 64 L36 76 L38 58 L20 56 L36 46 L26 30 L44 36 Z"]; // soleil
 const SHIELD = ["M50 6 L90 18 L86 58 Q80 82 50 96 Q20 82 14 58 L10 18 Z", "M50 4 L94 28 L94 72 L50 96 L6 72 L6 28 Z", "M14 10 L86 10 L86 56 Q86 86 50 96 Q14 86 14 56 Z", "M50 4 A46 46 0 1 1 49.9 4 Z"];
 const FRATELOGO = n => /prime/i.test(n) ? "../../stream/logo-prime.png" : /inferno/i.test(n) ? "../../stream/logo-inferno.png" : /eclipse/i.test(n) ? "../../stream/logo-eclipse.png" : "../../logo.png";
-function teamLogo(t, sz = 28){ if (!t) return ""; const nom = t.nom || "";
+function teamLogo(t, sz = 28){ if (!t) return ""; if (t.me && C && !/^Fraté/i.test(C.name)) t = {nom: C.name}; const nom = t.nom || "";
  if (t.me || /^Fraté/i.test(nom)) return `<img src="${FRATELOGO(t.me ? C.name : nom)}" alt="" width="${sz}" height="${sz}" style="object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 6px rgba(227,32,58,.5))">`;
  const h = hash(nom.replace(/ \(.*\)$/, "")), [c1, c2] = LCOL[h % LCOL.length], [c3] = LCOL[(h >>> 4) % LCOL.length], sh = SHIELD[(h >>> 8) % SHIELD.length], gl = GLYPH[(h >>> 12) % GLYPH.length], id = "lg" + h + sz;
  return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" style="vertical-align:middle;flex:none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#000"/></linearGradient></defs><path d="${sh}" fill="url(#${id})" stroke="${c1}" stroke-width="5"/><path d="${sh}" fill="none" stroke="${c3 === c1 ? "#fff" : c3}" stroke-width="1.5" opacity=".6" transform="translate(50 50) scale(.86) translate(-50 -50)"/><path d="${gl}" fill="${c1}" fill-rule="evenodd" transform="translate(50 50) scale(.62) translate(-50 -50)"/></svg>`; }
@@ -833,12 +833,33 @@ const sp2Gain = () => ["manche", "partner"].reduce((t, k) => t + (sp2Of(k) ? sp2
 const sp2Offer = (slot, mult) => Math.max(1, Math.round((1 + fans() / 2500 + C.tier) * mult));
 // maillot
 const MOTIFS = {uni: "Uni", rayures: "Rayures", degrade: "Dégradé", chevrons: "Chevrons", lys: "Fleurs de lys"};
-const kitOf = () => (C.kit && C.kit.base) ? C.kit : {base: /eclipse/i.test(C.name) ? "third" : /prime/i.test(C.name) ? "rose" : "bleu", hue: 0, sat: 1, br: 1};
-// maillots : les vrais modèles Fraté du site, avec teinte réglable et sponsor sur la poitrine
-const KITS = {bleu: "Domicile (bleu)", rose: "Extérieur (rose)", third: "Third (rouge)"};
-function kitSVG(k, txt, sz = 200){ const base = KITS[k.base] ? k.base : "bleu", f = `hue-rotate(${k.hue || 0}deg) saturate(${k.sat == null ? 1 : k.sat}) brightness(${k.br == null ? 1 : k.br})`;
- return `<div style="position:relative;width:${sz}px;height:${Math.round(sz * 1.18)}px;display:inline-block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))"><img src="../../stream/kit-${base}.webp" alt="Maillot" style="width:100%;height:100%;object-fit:contain;filter:${f}">
- ${txt ? `<span style="position:absolute;left:50%;top:${base === "third" ? 47 : 45}%;transform:translateX(-50%) rotate(-1deg);font:900 ${Math.round(sz * (txt.length > 10 ? .07 : .095))}px Inter,Arial,sans-serif;color:#fff;letter-spacing:.05em;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;opacity:.95">${txt.toUpperCase()}</span>` : ""}</div>`; }
+const kitOf = () => (C.kit && C.kit.base) ? C.kit : /^Fraté/i.test(C.name) ? {base: /eclipse/i.test(C.name) ? "third" : /prime/i.test(C.name) ? "rose" : "bleu"} : {base: "third", c1: LCOL[hash(C.name) % 8][0], c2: ""};
+// maillots : les vrais modèles Fraté du site, recoloriés à la couleur exacte choisie, logo et sponsors dessus
+const KITS = {bleu: "Modèle 1 (col bleu-blanc-rouge)", rose: "Modèle 2", third: "Modèle 3 (sans grand logo)"};
+const KPOS = {bleu: [71, 26], rose: [71, 27], third: [67.5, 27]}, KCACHE = {}, KIMG = {};
+const isFrate = () => /^Fraté/i.test(C.name);
+const hex2rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function kitRecolor(base, c1, c2){ const key = base + c1 + c2; if (KCACHE[key]) return Promise.resolve(KCACHE[key]);
+ return new Promise(res => { const go = im => { const cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight; const x = cv.getContext("2d"); x.drawImage(im, 0, 0);
+  let d; try { d = x.getImageData(0, 0, cv.width, cv.height); } catch (e) { return res(null); } const p = d.data, H = new Array(36).fill(0);
+  const hsv = (r, g, b) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), df = mx - mn; let h = 0; if (df) h = mx === r ? ((g - b) / df) % 6 : mx === g ? (b - r) / df + 2 : (r - g) / df + 4; return [(h * 60 + 360) % 360, mx ? df / mx : 0, mx]; };
+  for (let i = 0; i < p.length; i += 16) if (p[i + 3] > 200) { const [h, s, v] = hsv(p[i], p[i + 1], p[i + 2]); if (s > .35 && v > 40) H[Math.floor(h / 10)]++; }
+  const dom = H.indexOf(Math.max(...H)) * 10 + 5; let sum = 0, n = 0;
+  for (let i = 0; i < p.length; i += 16) if (p[i + 3] > 200) { const [h, s, v] = hsv(p[i], p[i + 1], p[i + 2]); if (s > .3 && Math.min(Math.abs(h - dom), 360 - Math.abs(h - dom)) < 30) { sum += v; n++; } }
+  const ref = n ? sum / n : 128, A = hex2rgb(c1), B = c2 ? hex2rgb(c2) : null;
+  for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 10) continue; const [h, s, v] = hsv(p[i], p[i + 1], p[i + 2]);
+   if (s > .25 && Math.min(Math.abs(h - dom), 360 - Math.abs(h - dom)) < 32) { const f = v / ref; for (let c = 0; c < 3; c++) p[i + c] = f <= 1 ? A[c] * f : A[c] + (255 - A[c]) * Math.min(1, (f - 1) * .9); }
+   else if (B && s < .18 && v > 175) { const f = v / 255; for (let c = 0; c < 3; c++) p[i + c] = B[c] * f + 18 * (1 - f); } }
+  x.putImageData(d, 0, 0); KCACHE[key] = cv.toDataURL("image/webp", .9); res(KCACHE[key]); };
+  if (KIMG[base] && KIMG[base].complete) return go(KIMG[base]); const im = new Image(); im.onload = () => go(im); im.onerror = () => res(null); im.src = "../../stream/kit-" + base + ".webp"; KIMG[base] = im; }); }
+function kitSVG(k, txt, sz = 200){ const base = KITS[k.base] ? k.base : "third", id = "kimg" + Math.floor(Math.random() * 1e7), [lx, ly] = KPOS[base], sp2 = C ? ["manche", "partner"].map(sp2Of) : [null, null];
+ if (k.c1) setTimeout(() => kitRecolor(base, k.c1, k.c2 || "").then(u => { const e = document.getElementById(id); if (u && e) e.src = u; }), 0);
+ const own = C && !isFrate(), L0 = k.c1 ? hex2rgb(k.c1) : [30, 30, 60], ink = (L0[0] * .3 + L0[1] * .59 + L0[2] * .11) > 170 ? "#111318" : "#fff", sh = ink === "#fff" ? "0 1px 2px rgba(0,0,0,.7)" : "0 1px 1px rgba(255,255,255,.5)";
+ return `<div style="position:relative;width:${sz}px;height:${Math.round(sz * 1.18)}px;display:inline-block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))"><img id="${id}" src="${k.c1 && KCACHE[base + k.c1 + (k.c2 || "")] || "../../stream/kit-" + base + ".webp"}" alt="Maillot" style="width:100%;height:100%;object-fit:contain">
+ ${own ? `<span style="position:absolute;left:${lx}%;top:${ly}%;transform:translate(-50%,-50%);display:flex">${teamLogo({me: true}, Math.round(sz * .22))}</span>` : ""}
+ ${txt ? `<span style="position:absolute;left:50%;top:${base === "third" ? 47 : 45}%;transform:translateX(-50%) rotate(-1deg);font:900 ${Math.round(sz * (txt.length > 10 ? .07 : .095))}px Inter,Arial,sans-serif;color:${ink};letter-spacing:.05em;text-shadow:${sh};white-space:nowrap">${txt.toUpperCase()}</span>` : ""}
+ ${sp2[0] ? `<span style="position:absolute;left:${base === "third" ? 12 : 9}%;top:34%;transform:rotate(-24deg);font:900 ${Math.round(sz * .042)}px Inter,Arial;color:${ink};text-shadow:${sh};white-space:nowrap">${sp2[0].nom.replace(/^\S+\s/, "").toUpperCase()}</span>` : ""}
+ ${sp2[1] ? `<span style="position:absolute;left:50%;top:${base === "third" ? 62 : 58}%;transform:translateX(-50%);font:800 ${Math.round(sz * .04)}px Inter,Arial;color:${ink};opacity:.85;text-shadow:${sh};white-space:nowrap">${sp2[1].nom.replace(/^\S+\s/, "").toUpperCase()}</span>` : ""}</div>`; }
 // grand livre : une ligne par match
 function ledgerAdd(items, cr0){ const sum = Object.values(items).reduce((a, b) => a + b, 0), rest = C.credits - cr0 - sum; if (rest) items["Primes et bonus"] = rest;
  const other = C.lastCr != null ? cr0 - C.lastCr - (C.preMatchDelta || 0) : 0; if (other) items["Mercato, matériel, événements"] = other;
@@ -870,13 +891,11 @@ function clubTop(){ const lv = C.base || 0, nx = BASES[lv + 1], k = kitOf(), sp 
  <p class="sub">${baseOf().d}${baseOf().upk ? ` Entretien : −${baseOf().upk} cr par match.` : ""}</p>${nx ? `<p class="small" style="margin:6px 0">Prochaine étape : <b>${nx.nom}</b> · ${nx.d} Entretien ${nx.upk} cr/match.</p><button class="btn" id="bBase" ${C.credits >= nx.prix ? "" : "disabled"}>Passer à ${nx.nom} · ${nx.prix} cr</button>` : `<p class="up">Niveau max atteint 🏟️</p>`}</div>
  <div class="panel"><h2>👕 Maillot</h2><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div id="kitP">${kitSVG(k, spn, 170)}</div><div style="flex:1;min-width:180px">
  <p class="small">Modèle</p><div class="opts">${Object.entries(KITS).map(([m, n]) => `<button class="chip ${k.base === m ? "on" : ""}" data-km="${m}">${n}</button>`).join("")}</div>
- <p class="small" style="margin-top:8px">Teinte</p><input type="range" id="kh" min="-180" max="180" value="${k.hue || 0}" style="width:100%">
- <p class="small">Intensité des couleurs</p><input type="range" id="ks" min="0" max="2" step=".05" value="${k.sat == null ? 1 : k.sat}" style="width:100%">
- <p class="small">Clair / foncé</p><input type="range" id="kb" min=".5" max="1.4" step=".02" value="${k.br == null ? 1 : k.br}" style="width:100%">
- <button class="btn sm" id="bKit" style="margin-top:10px" ${C.kitS === C.season || C.credits < 20 ? "disabled" : ""}>${C.kitS === C.season ? "✔ Maillot de la saison sorti" : "🚀 Sortir ce maillot (20 cr)"}</button><p class="small">Une sortie par saison : gros boost de fans. Ce sont les vrais modèles Fraté, tu peux changer leur teinte.${sp ? "" : " Signe un sponsor maillot (Finances) pour l'afficher dessus."}</p></div></div></div></div>`; }
+ <div class="row" style="gap:14px;margin-top:8px;align-items:center"><label class="small">Couleur du maillot<br><input type="color" id="kc1" value="${k.c1 || ({bleu: "#1f4fd6", rose: "#b0186e", third: "#8a1420"})[k.base]}"></label><label class="small">Col et bandes<br><input type="color" id="kc2" value="${k.c2 || "#ffffff"}"></label><button class="chip" id="kOrig">Couleurs d'origine</button></div>
+ <button class="btn sm" id="bKit" style="margin-top:10px" ${C.kitS === C.season || C.credits < 20 ? "disabled" : ""}>${C.kitS === C.season ? "✔ Maillot de la saison sorti" : "🚀 Sortir ce maillot (20 cr)"}</button><p class="small">Une sortie par saison : gros boost de fans. Les sponsors de manche et partenaires s'affichent aussi sur le maillot.${sp ? "" : " Signe un sponsor maillot (Finances) pour l'afficher dessus."}</p></div></div></div></div>`; }
 function bindClubTop(){ if ($("#bBase")) $("#bBase").onclick = () => { const nx = BASES[(C.base || 0) + 1]; confirmBox(`Passer à ${nx.nom} pour ${nx.prix} crédits ?`, () => { C.credits -= nx.prix; C.base = (C.base || 0) + 1; C.league.news.push(`🏗️ ${C.name} emménage : ${nx.nom} !`); tweet(`${C.name} passe à ${nx.nom.replace(/^\S+\s/, "")}, le club grandit 📈`); addFans(60 + fans() * .05); save(); drawGame(); celebrate({ico: nx.nom.split(" ")[0], title: "LE CLUB GRANDIT", sub: `${nx.nom} · ${nx.d}`, big: true, blue: true}); }); };
- const upd = () => { C.kit = Object.assign({}, kitOf(), {hue: +$("#kh").value, sat: +$("#ks").value, br: +$("#kb").value}); save(); const sp = sponsor(); $("#kitP").innerHTML = kitSVG(C.kit, sp ? sp.nom.replace(/^\S+\s/, "") : "", 170); };
- $("#kh").oninput = upd; $("#ks").oninput = upd; $("#kb").oninput = upd; $$("[data-km]").forEach(b => b.onclick = () => { C.kit = Object.assign({}, kitOf(), {base: b.dataset.km}); save(); drawGame(); });
+ let kt; const upd = () => { C.kit = Object.assign({}, kitOf(), {c1: $("#kc1").value, c2: $("#kc2").value.toLowerCase() === "#ffffff" ? "" : $("#kc2").value}); save(); clearTimeout(kt); kt = setTimeout(() => { const sp = sponsor(); $("#kitP").innerHTML = kitSVG(C.kit, sp ? sp.nom.replace(/^\S+\s/, "") : "", 170); }, 120); };
+ $("#kc1").oninput = upd; $("#kc2").oninput = upd; $("#kOrig").onclick = () => { C.kit = {base: kitOf().base}; save(); drawGame(); }; $$("[data-km]").forEach(b => b.onclick = () => { C.kit = Object.assign({}, kitOf(), {base: b.dataset.km}); save(); drawGame(); });
  if ($("#bKit")) $("#bKit").onclick = () => { C.credits -= 20; C.kitS = C.season; const g = Math.round(80 + fans() * .08); addFans(g); C.league.news.push(`👕 Nouveau maillot de ${C.name} dévoilé : +${g} fans !`); tweet(`Le nouveau maillot de ${C.name} est trop propre 😍👕`, Math.round(rnd(500, 2000))); save(); drawGame(); celebrate({ico: kitSVG(kitOf(), (sponsor() ? sponsor().nom.replace(/^\S+\s/, "") : ""), 160), title: "NOUVEAU MAILLOT", sub: `+${g} fans`, blue: true}); }; }
 // ---------- circuit façon VCT : étapes de la saison ----------
 const CITIES = ["Bangkok", "Toronto", "Madrid", "Shanghai", "Tokyo", "Berlin", "Londres", "Séoul", "São Paulo", "Reykjavik", "Paris", "Los Angeles", "Istanbul", "Singapour", "Copenhague", "Mexico", "Sydney", "Rome"];
