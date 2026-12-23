@@ -75,6 +75,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradi
 .wkX{position:absolute;top:10px;right:12px}.wkTip{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);background:#ffc94d;color:#111;font-weight:900;padding:8px 16px;border-radius:10px;display:none}
 .wkDlg{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);width:min(520px,92vw);background:rgba(10,12,20,.95);border:1px solid rgba(255,201,77,.5);border-radius:14px;padding:12px 16px;line-height:1.45}.wkDlg.hide{display:none}
 .wkJoy,.wkAct{display:none}@media (pointer:coarse){.wkJoy{display:block;position:absolute;left:24px;bottom:28px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.2)}.wkJoy i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.35)}.wkAct{display:block;position:absolute;right:28px;bottom:40px;width:70px;height:70px;border-radius:50%;border:0;background:#ffc94d;color:#111;font:900 22px Inter,system-ui}.wkTip{bottom:150px}.wkHud span{display:none}}
+.w3lab{position:absolute;inset:0;pointer-events:none;overflow:hidden}.w3t,.w3n{position:absolute;transform:translate(-50%,-100%);white-space:nowrap;font-weight:800;text-shadow:0 1px 3px #000}.w3t{background:rgba(10,12,20,.78);padding:4px 10px;border-radius:8px;font-size:13px;border:1px solid rgba(255,255,255,.15)}.w3t.on{background:#ffc94d;color:#111}.w3n{font-size:12px;color:#fff}
 .tchat{max-width:760px;margin:6px auto 0;padding:6px 12px;border-radius:10px;background:#0e0f18;border:1px solid rgba(145,70,255,.35);font-size:12.5px;max-height:150px;overflow:hidden}.tchat:empty{display:none}.tchat::before{content:"💬 Chat du stream";display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#a970ff;margin-bottom:3px}.tchat div{padding:1px 0}
 .kban{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);pointer-events:none;z-index:4;text-align:center;animation:kb 1.6s ease forwards}
 .kban .med{display:flex;gap:4px;justify-content:center;margin-bottom:6px}.kban .med i{width:16px;height:16px;transform:rotate(45deg);background:#3a3f55;border:2px solid #ffc94d}.kban .med i.on{background:#ffc94d;box-shadow:0 0 12px #ffc94d}
@@ -2503,7 +2504,7 @@ function vVille(){ const sel = VSEL || ((C.qb || {}).base) || "centre", q = QUAR
  const pins = Object.entries(C.qb || {}).map(([k, v], i) => { const Q = QUART.find(x => x.id === v); if (!Q) return ""; const pts = Q.poly.split(" ").map(p => p.split(",").map(Number)), cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length, n = Object.entries(C.qb).filter(([, w]) => w === v).findIndex(([kk]) => kk === k);
   return `<g transform="translate(${cx - 30 + (n % 3) * 30},${cy + 10 + Math.floor(n / 3) * 30})"><circle r="14" fill="#0b0d16" stroke="#fff" stroke-width="1.5"/><text y="5" text-anchor="middle" font-size="15">${bIco(k)}</text></g>`; }).join("");
  const unplaced = ["base"].concat(BLD.filter(b => bLv(b.id)).map(b => b.id)).filter(k => !qPlaced(k));
- $("#gBody").innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h2>🏙️ La ville</h2><button class="btn" id="wkGo">🚶 Se promener en ville</button></div><p class="sub">Ton club vit dans une vraie ville. Chaque quartier a ses avantages : loyer, passage, calme, étudiants, attachement des habitants. Installe tes locaux et tes bâtiments au bon endroit, ça change leurs revenus et leurs effets. Déménager coûte de l'argent.</p>
+ $("#gBody").innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h2>🏙️ La ville</h2><span class="row" style="gap:6px"><button class="btn" id="wk3">🏟️ Ville en 3D</button><button class="btn alt" id="wkGo">🗺️ Vue 2D</button></span></div><p class="sub">Ton club vit dans une vraie ville. Chaque quartier a ses avantages : loyer, passage, calme, étudiants, attachement des habitants. Installe tes locaux et tes bâtiments au bon endroit, ça change leurs revenus et leurs effets. Déménager coûte de l'argent.</p>
  <div class="two"><div class="panel" style="padding:10px"><svg viewBox="40 60 780 420" style="width:100%;height:auto;display:block;border-radius:12px;background:#0b1020">
   <path d="M40,330 C200,320 260,420 420,470 L40,480 Z" fill="#0e2a44" opacity=".6"/><path d="M820,300 C760,330 720,420 700,480 L820,480 Z" fill="#0e2a44" opacity=".6"/>
   ${QUART.map(Q => `<polygon points="${Q.poly}" fill="${Q.col}" fill-opacity="${Q.id === sel ? .55 : .22}" stroke="${Q.id === sel ? "#fff" : Q.col}" stroke-width="${Q.id === sel ? 3 : 1.5}" data-q="${Q.id}" style="cursor:pointer"/>`).join("")}
@@ -2513,7 +2514,7 @@ function vVille(){ const sel = VSEL || ((C.qb || {}).base) || "centre", q = QUAR
  <div class="panel"><h3>${q.ico} ${q.nom}</h3><p class="small" style="margin:6px 0 10px">${q.d}</p><div class="list">${[["💶 Loyers", q.loyer, true], ["🚶 Passage (boutique, LAN, studio)", q.passage], ["😴 Calme (résidence)", q.calme], ["🎓 Étudiants (école)", q.etud], ["❤️ Attachement des habitants (fans)", q.fans]].map(([n, v, inv]) => `<div><span>${n}</span><b class="${(inv ? v < 1 : v > 1) ? "up" : v === 1 ? "" : "dn"}">×${v.toFixed(2)}</b></div>`).join("")}</div>
   <h3 style="margin-top:14px">Ici</h3><div class="list">${here.map(k => `<div><span>${bIco(k)} ${bName(k)}</span><span class="small">installé</span></div>`).join("") || `<div class="small">Rien pour l'instant.</div>`}</div>
   <h3 style="margin-top:14px">Installer ici</h3><div class="row" style="gap:6px;flex-wrap:wrap">${["base"].concat(BLD.filter(b => bLv(b.id)).map(b => b.id)).filter(k => (C.qb || {})[k] !== sel).map(k => { const c = qPlaced(k) ? moveCost(k) : 0; return `<button class="btn sm ${qPlaced(k) ? "alt" : ""}" data-qmv="${k}" ${avail() >= c ? "" : "disabled"}>${bIco(k)} ${bName(k)}${c ? ` (déménager : ${c} cr)` : " (gratuit)"}</button>`; }).join("") || `<span class="small">Construis des bâtiments dans l'onglet Club.</span>`}</div></div></div>`;
- $("#wkGo").onclick = walkOpen; $$("[data-q]").forEach(el => el.onclick = () => { VSEL = el.dataset.q; drawGame(); });
+ $("#wkGo").onclick = walkOpen; $("#wk3").onclick = walk3D; $$("[data-q]").forEach(el => el.onclick = () => { VSEL = el.dataset.q; drawGame(); });
  $$("[data-qmv]").forEach(b => b.onclick = () => { const k = b.dataset.qmv, c = qPlaced(k) ? moveCost(k) : 0; C.credits -= c; C.qb = C.qb || {}; C.qb[k] = sel; C.league.news.push(`🏙️ ${bName(k)} s'installe : ${q.nom}.`); if (k === "base") addFans(Math.round(20 * q.fans)); save(); drawGame(); }); }
 let VSEL = null;
 const moveCost = k => k === "base" ? 10 + C.base * 15 : Math.round(((BLD.find(b => b.id === k) || {lv: [50]}).lv[Math.max(0, bLv(k) - 1)] || 50) * .2);
@@ -2574,6 +2575,201 @@ function walkOpen(){ if (WALK.on) return; WALK.on = true; const ov = document.cr
   raf = requestAnimationFrame(frame); }
  raf = requestAnimationFrame(frame);
  function close(){ cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("resize", fit); ov.remove(); WALK.on = false; } }
+// =================== BALADE EN 3D (moteur WebGL maison, sans bibliothèque) ===================
+const M4 = {
+ mul(a, b){ const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; },
+ persp(f, asp, n, fa){ const t = 1 / Math.tan(f / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (fa + n) / (n - fa); o[11] = -1; o[14] = 2 * fa * n / (n - fa); return o; },
+ look(e, c, u){ const z = norm3([e[0] - c[0], e[1] - c[1], e[2] - c[2]]), x = norm3(cross3(u, z)), y = cross3(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot3(x, e), -dot3(y, e), -dot3(z, e), 1]); },
+ rx(a){ const c = Math.cos(a), n = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, n, 0, 0, -n, c, 0, 0, 0, 0, 1]); },
+ tr(x, y, z){ return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]); },
+ trs(x, y, z, ry, s){ const c = Math.cos(ry), n = Math.sin(ry); return new Float32Array([c * s, 0, -n * s, 0, 0, s, 0, 0, n * s, 0, c * s, 0, x, y, z, 1]); }};
+const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], norm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const hex3 = h => { if (h.length === 4) h = "#" + h[1] + h[1] + h[2] + h[2] + h[3] + h[3]; const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+function GeoB(){ const P = [], N = [], Cc = [], E = [], Mt = []; const G = {mt: 0};
+ const tri = (a, b, c, col, em = 0) => { const n = norm3(cross3([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]])); [a, b, c].forEach(p => { P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); Cc.push(col[0], col[1], col[2]); E.push(em); Mt.push(G.mt); }); };
+ const quad = (a, b, c, d, col, em) => { tri(a, b, c, col, em); tri(a, c, d, col, em); };
+ const box = (x0, y0, z0, x1, y1, z1, col, em = 0) => { const v = (x, y, z) => [x, y, z]; quad(v(x0, y1, z0), v(x0, y1, z1), v(x1, y1, z1), v(x1, y1, z0), col, em); quad(v(x0, y0, z1), v(x1, y0, z1), v(x1, y1, z1), v(x0, y1, z1), col, em); quad(v(x1, y0, z0), v(x0, y0, z0), v(x0, y1, z0), v(x1, y1, z0), col, em); quad(v(x1, y0, z1), v(x1, y0, z0), v(x1, y1, z0), v(x1, y1, z1), col, em); quad(v(x0, y0, z0), v(x0, y0, z1), v(x0, y1, z1), v(x0, y1, z0), col, em); };
+ const cyl = (cx, cz, r, y0, y1, seg, col, em = 0, r2 = r) => { for (let i = 0; i < seg; i++) { const a = i / seg * Math.PI * 2, b = (i + 1) / seg * Math.PI * 2, p = (ang, rr, y) => [cx + Math.cos(ang) * rr, y, cz + Math.sin(ang) * rr]; quad(p(a, r, y0), p(a, r2, y1), p(b, r2, y1), p(b, r, y0), col, em); if (r2 > .01) tri(p(a, r2, y1), [cx, y1, cz], p(b, r2, y1), col, em); } };
+ const sphere = (cx, cy, cz, r, col, seg = 8) => { for (let i = 0; i < seg; i++) for (let j = 0; j < seg / 2; j++) { const p = (u, v) => { const th = u / seg * Math.PI * 2, ph = v / (seg / 2) * Math.PI; return [cx + Math.sin(ph) * Math.cos(th) * r, cy + Math.cos(ph) * r, cz + Math.sin(ph) * Math.sin(th) * r]; }; quad(p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1), col); } };
+ return Object.assign(G, {P, N, Cc, E, Mt, tri, quad, box, cyl, sphere}); }
+const JERSEY = [1, 0, 1];
+function personGeo(){ const g = GeoB(), skin = hex3("#d9ae86"), hair = hex3("#2a1d14");
+ g.cyl(0, 0, .2, .82, .95, 10, hex3("#1d2233")); g.cyl(0, 0, .24, .95, 1.42, 12, JERSEY, 0, .27); g.cyl(0, 0, .27, 1.42, 1.5, 12, JERSEY, 0, .12);
+ g.cyl(0, 0, .055, 1.48, 1.58, 8, skin); g.sphere(0, 1.74, 0, .17, skin, 12); g.sphere(0, 1.79, -.015, .175, hair, 10); g.box(-.17, 1.74, -.04, .17, 1.8, .08, skin);
+ g.box(-.08, 1.73, .155, -.04, 1.76, .17, hex3("#1a1a1a")); g.box(.04, 1.73, .155, .08, 1.76, .17, hex3("#1a1a1a")); return g; }
+function legGeo(){ const g = GeoB(); g.cyl(0, 0, .095, .08, .86, 8, hex3("#1d2233"), 0, .11); g.box(-.09, 0, -.11, .09, .1, .19, hex3("#151515")); return g; }
+function armGeo(){ const g = GeoB(); g.cyl(0, 0, .065, .82, 1.46, 8, JERSEY, 0, .08); g.sphere(0, .78, 0, .07, hex3("#d9ae86"), 8); return g; }
+function walk3D(){ if (WALK.on) return; WALK.on = true;
+ const ov = document.createElement("div"); ov.className = "walk w3"; ov.innerHTML = `<canvas id="w3c"></canvas><div class="w3lab" id="w3lab"></div><div class="wkHud"><b>🏙️ ${esc(C.name)} · la ville en 3D</b><span>ZQSD / flèches pour marcher · Maj pour courir · glisse la souris pour tourner la caméra · E pour entrer · Échap pour sortir</span></div><div class="wkTip" id="wkTip"></div><div class="wkDlg hide" id="wkDlg"></div><button class="btn sm alt wkX">✕ Sortir</button><button class="btn sm alt" id="w3day" style="position:absolute;top:10px;right:110px">🌙 Nuit</button><button class="btn sm" id="w3go" style="position:absolute;top:10px;right:200px">🏟️ Aller au stade</button><div class="wkJoy" id="wkJoy"><i></i></div><button class="wkAct" id="wkAct">E</button>`; document.body.appendChild(ov);
+ const cv = ov.querySelector("#w3c"), gl = cv.getContext("webgl", {antialias: true}); if (!gl) { ov.remove(); WALK.on = false; toast("Ton appareil ne gère pas la 3D, voici la version 2D."); return walkOpen(); }
+ const DPR = Math.min(2, devicePixelRatio || 1); let W, H; const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px"; gl.viewport(0, 0, W * DPR, H * DPR); }; fit(); addEventListener("resize", fit);
+ const VS = `attribute vec3 p;attribute vec3 n;attribute vec3 c;attribute float e;attribute float mt;uniform mat4 vp;uniform mat4 m;uniform vec3 jer;varying vec3 vn;varying vec3 vc;varying float ve;varying float vm;varying vec3 wp;void main(){vec4 w=m*vec4(p,1.);wp=w.xyz;vn=mat3(m)*n;vc=(c.r>.99&&c.g<.01&&c.b>.99)?jer:c;ve=e;vm=mt;gl_Position=vp*w;}`;
+ const FS = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec3 vn;varying vec3 vc;varying float ve;varying float vm;varying vec3 wp;uniform vec3 sun;uniform vec3 sunC;uniform vec3 amb;uniform vec3 fogC;uniform vec3 skyT;uniform vec3 cam;uniform float night;uniform float ua;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
+float lampG(vec2 q){float g=0.;for(int i=0;i<4;i++){float x=i==0?94.:i==1?106.:i==2?194.:206.;float dz=mod(q.y-6.+7.,14.)-7.;g+=exp(-((q.x-x)*(q.x-x)+dz*dz)/14.);}for(int i=0;i<2;i++){float z=i==0?74.:86.;float dx=mod(q.x-8.+7.,14.)-7.;g+=exp(-((q.y-z)*(q.y-z)+dx*dx)/14.);}return g;}
+void main(){vec3 D=normalize(wp-cam);
+ if(vm>8.5){float t=clamp(D.y,0.,1.);vec3 s=mix(fogC,skyT,pow(t,.55));float sd=max(dot(D,sun),0.);s+=vec3(1.,.92,.75)*(pow(sd,300.)*3.+pow(sd,8.)*.25)*(1.-night);s+=vec3(.9)*step(.9975,h(floor(D.xz/(D.y+.3)*260.)))*night*t;float cl=ns(D.xz/(D.y+.15)*3.+vec2(cam.x*.002,0.))*ns(D.xz/(D.y+.15)*7.);s=mix(s,mix(vec3(1.),vec3(.25,.27,.35),night),smoothstep(.25,.6,cl)*t*.8);gl_FragColor=vec4(s,1.);return;}
+ vec3 N=normalize(vn);if(dot(N,D)>0.)N=-N;vec3 V=-D;vec3 base=vc;float spec=0.;vec3 em=vc*ve*(.3+night*1.1);
+ if((vm>.5&&vm<1.5)||(vm>4.5&&vm<5.5)){
+  if(abs(N.y)<.5){float u=abs(N.x)>.5?wp.z:wp.x;vec2 cl=vec2(u/2.4,wp.y/3.2);vec2 f=fract(cl);vec2 id=floor(cl);
+   if(vm>4.5){vec2 b=vec2(u*2.2,wp.y*4.5);b.x+=step(1.,mod(floor(b.y),2.))*.5;vec2 bf=fract(b);base*=(bf.x<.06||bf.y<.1)?.72:(.88+.18*h(floor(b)));}else base*=.92+.12*ns(vec2(u,wp.y)*1.5);
+   base*=1.-step(f.y,.06)*.2;
+   bool shop=wp.y<3.2&&vm<1.5&&ve<.05;bool w=shop?(f.x>.05&&f.x<.95&&f.y>.1&&f.y<.85):(f.x>.22&&f.x<.78&&f.y>.3&&f.y<.86&&wp.y>1.2);
+   bool fr=!shop&&f.x>.18&&f.x<.82&&f.y>.24&&f.y<.9&&wp.y>1.2;
+   if(w){float r=h(id+floor(wp.xz/37.));vec3 R=reflect(D,N);base=mix(vec3(.1,.13,.19),mix(fogC,skyT,clamp(R.y*1.5+.2,0.,1.)),.45+.35*r);spec=1.;float on=step(.58,h(id*1.7+floor(wp.xz/29.)+3.));em=(shop?vec3(1.,.86,.62):vec3(1.,.78,.48))*(shop?1.:on)*night*(.75+.5*r);if(!shop&&r>.8)base*=vec3(.95,.85,.75);}
+   else if(fr)base*=.55;
+  }else{base=vec3(.36,.35,.37)*(.8+.35*ns(wp.xz*1.3));}
+ }
+ if(vm>1.5&&vm<2.5){base*=.78+.3*ns(wp.xz*5.)+.12*ns(wp.xz*.25);spec=.12;}
+ if(vm>2.5&&vm<3.5){base*=.62+.38*ns(wp.xz*2.3)+.3*ns(wp.xz*.12);base.g*=1.+.1*ns(wp.xz*9.);}
+ if(vm>3.5&&vm<4.5){vec2 f=fract(wp.xz/1.1);base*=(f.x<.05||f.y<.05)?.72:(.88+.16*h(floor(wp.xz/1.1)));}
+ if(vm>5.5&&vm<6.5){base*=.7+.45*ns(vec2(wp.x+wp.y*1.3,wp.z)*2.2);}
+ if(vm>6.5&&vm<7.5){vec3 R=reflect(D,N);base=mix(base,mix(fogC,skyT,clamp(R.y,0.,1.)),.5);spec=1.2;}
+ float d=max(dot(N,sun),0.);float hemi=.5+.5*N.y;vec3 ambC=amb*mix(vec3(.62,.58,.55),vec3(.95,1.,1.12),hemi);
+ float ao=N.y>.6?1.:.6+.4*clamp(wp.y/2.2,0.,1.);
+ vec3 col=base*(ambC*ao+sunC*d);vec3 H=normalize(sun+V);col+=sunC*spec*pow(max(dot(N,H),0.),48.)*.5;col+=em;
+ if(N.y>.6&&wp.y<.4)col+=base*vec3(1.,.72,.38)*lampG(wp.xz)*night*1.6;
+ float dist=length(wp-cam);float fg=1.-exp(-pow(dist*.0055,1.5));gl_FragColor=vec4(mix(col,fogC,clamp(fg,0.,1.)),ua);}`;
+ const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }, prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.error("w3d", gl.getProgramInfoLog(prog), gl.getShaderInfoLog(gl.getAttachedShaders(prog)[0]), gl.getShaderInfoLog(gl.getAttachedShaders(prog)[1])); } gl.useProgram(prog);
+ const U = n => gl.getUniformLocation(prog, n), A = n => gl.getAttribLocation(prog, n);
+ const upload = g => { const mk = (arr, sz, name) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return {b, sz, loc: A(name)}; }; return {n: g.P.length / 3, at: [mk(g.P, 3, "p"), mk(g.N, 3, "n"), mk(g.Cc, 3, "c"), mk(g.E, 1, "e"), mk(g.Mt, 1, "mt")]}; };
+ const bind = o => o.at.forEach(a => { gl.bindBuffer(gl.ARRAY_BUFFER, a.b); gl.enableVertexAttribArray(a.loc); gl.vertexAttribPointer(a.loc, a.sz, gl.FLOAT, false, 0, 0); });
+ // ---- construction de la ville ----
+ const g = GeoB(), S = .1, solids = [], doors = [], R = (a, b) => a + Math.random() * (b - a);
+ const ZC = {vieux: ["#8c8274", 4], centre: ["#8a8790", 4], gare: ["#8b857a", 4], resid: ["#557a3b", 3], commerce: ["#85827c", 4], campus: ["#5a8040", 3]};
+ Object.entries(ZONES).forEach(([q, [x, y, w, h]]) => { const [c, mt] = ZC[q]; g.mt = mt; g.quad([x * S, 0, y * S], [x * S, 0, (y + h) * S], [(x + w) * S, 0, (y + h) * S], [(x + w) * S, 0, y * S], hex3(c)); });
+ const road = hex3("#3a3c44"), line = hex3("#e8d27a"), walkC = hex3("#a8a398"), curb = hex3("#c9c4ba"); g.mt = 4;
+ const cutZ = [[6.5, 73.5], [86.5, 163.5]], cutX = [[0, 93.5], [106.5, 193.5], [206.5, 300]]; [[93.5, 96], [104, 106.5], [193.5, 196], [204, 206.5]].forEach(([a, b]) => cutZ.forEach(([z0, z1]) => g.box(a, 0, z0, b, .16, z1, walkC))); [[73.5, 76], [84, 86.5], [4, 6.5], [163.5, 166]].forEach(([a, b]) => cutX.forEach(([x0, x1]) => g.box(x0, 0, a, x1, .16, b, walkC)));
+ g.mt = 0; [94, 106].forEach(() => 0); g.mt = 2; [[96, 0, 104, 170], [196, 0, 204, 170]].forEach(([a, b, c2, d]) => g.box(a, .02, b, c2, .05, d, road)); g.box(0, .02, 76, 300, .05, 84, road); g.box(0, .02, 0, 300, .05, 4, road); g.box(0, .02, 166, 300, .05, 170, road);
+ g.mt = 0; for (let z = 2; z < 170; z += 6) [100, 200].forEach(x => { if (Math.abs(z + 1.5 - 80) > 6) g.box(x - .12, .05, z, x + .12, .07, z + 3, line); }); for (let x = 2; x < 300; x += 6) if (Math.abs(x + 1.5 - 100) > 6 && Math.abs(x + 1.5 - 200) > 6) g.box(x, .05, 79.88, x + 3, .07, 80.12, line);
+ [100, 200].forEach(cx => { for (let k = -3.5; k <= 3.5; k += 1) { g.box(cx + k - .3, .05, 71.5, cx + k + .3, .07, 75.5, hex3("#eeeeee")); g.box(cx + k - .3, .05, 84.5, cx + k + .3, .07, 88.5, hex3("#eeeeee")); g.box(cx - 8.5, .05, 80 + k - .3, cx - 4.5, .07, 80 + k + .3, hex3("#eeeeee")); g.box(cx + 4.5, .05, 80 + k - .3, cx + 8.5, .07, 80 + k + .3, hex3("#eeeeee")); } });
+ // ===== FRATÉ ARENA : stade aux couleurs du club, on peut entrer dedans =====
+ const sx = 150, sz = 34, rx = 30, rz = 22, RED = hex3("#c8102e"), BLUE = hex3("#1a46b0"), GOLD = hex3("#ffc94d"), WHITE = hex3("#f2efe8"), NAVY = hex3("#12152a"), SEG = 64, GATE = Math.PI / 2, KIN = .56;
+ const SP = (ang, k, y) => [sx + Math.cos(ang) * rx * k, y, sz + Math.sin(ang) * rz * k], inGate = ang => Math.abs(((ang - GATE + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < .16;
+ const skinC = [hex3("#e0b48c"), hex3("#c89670"), hex3("#8d5a3b"), hex3("#f1cfae"), hex3("#5c3a26")];
+ g.cyl(sx, sz, 0, .03, .03, 4, NAVY); // (repère)
+ for (let i = 0; i < SEG; i++) { const a = i / SEG * Math.PI * 2, b = (i + 1) / SEG * Math.PI * 2, mid = (a + b) / 2, gate = inGate(mid);
+  // sol intérieur : parquet sombre + anneau LED
+  g.quad(SP(a, 0, .04), SP(a, KIN, .04), SP(b, KIN, .04), SP(b, 0, .04), i % 2 ? hex3("#1b1e33") : hex3("#202440"));
+  g.quad(SP(a, KIN - .02, .06), SP(a, KIN, .06), SP(b, KIN, .06), SP(b, KIN - .02, .06), i % 2 ? RED : BLUE, 1.2);
+  if (gate) { g.quad(SP(a, KIN, .04), SP(a, 1.08, .04), SP(b, 1.08, .04), SP(b, KIN, .04), hex3("#2a2d44")); continue; }
+  // muret + gradins (rouge / bleu / blanc en motif), avec du public
+  g.quad(SP(a, KIN, 0), SP(a, KIN, 1.2), SP(b, KIN, 1.2), SP(b, KIN, 0), NAVY);
+  g.quad(SP(a, KIN, 1.2), SP(a, KIN + .01, 1.25), SP(b, KIN + .01, 1.25), SP(b, KIN, 1.2), i % 4 < 2 ? RED : BLUE, 1.4);
+  for (let t = 0; t < 9; t++) { const k0 = KIN + .01 + t * .045, k1 = k0 + .045, y0 = 1.25 + t * 1.35, y1 = y0 + 1.35, side = Math.cos(mid) > 0, seatC = (t === 4) ? WHITE : (side ? (t % 2 ? RED : hex3("#9d0d24")) : (t % 2 ? BLUE : hex3("#14378c")));
+   g.quad(SP(a, k0, y0), SP(a, k0, y1), SP(b, k0, y1), SP(b, k0, y0), NAVY); g.quad(SP(a, k0, y1), SP(a, k1, y1), SP(b, k1, y1), SP(b, k0, y1), seatC);
+   for (let f = 0; f < 2; f++) if (Math.random() < .85) { const u = a + (b - a) * (.25 + f * .5), p0 = SP(u, k0 + .02, y1), jc = Math.random() < .7 ? (side ? RED : BLUE) : pick([WHITE, GOLD, NAVY]), sc = pick(skinC); g.box(p0[0] - .22, y1, p0[2] - .18, p0[0] + .22, y1 + .75, p0[2] + .18, jc); g.box(p0[0] - .13, y1 + .75, p0[2] - .13, p0[0] + .13, y1 + 1.02, p0[2] + .13, sc); if (Math.random() < .25) g.box(p0[0] - .05, y1 + .9, p0[2] - .05, p0[0] + .05, y1 + 1.5, p0[2] + .05, jc); } }
+  // façade extérieure : verre + bandes LED aux couleurs
+  const ko = KIN + .01 + 9 * .045, top = 1.25 + 9 * 1.35;
+  g.quad(SP(a, ko, top), SP(a, 1.0, top), SP(b, 1.0, top), SP(b, ko, top), NAVY);
+  g.quad(SP(a, 1.0, 0), SP(a, 1.0, top + 2), SP(b, 1.0, top + 2), SP(b, 1.0, 0), i % 2 ? hex3("#262a44") : hex3("#2e3352"));
+  [3.2, 7.4, 11.6].forEach((y, j) => g.quad(SP(a, 1.002, y), SP(a, 1.002, y + .7), SP(b, 1.002, y + .7), SP(b, 1.002, y), j === 1 ? WHITE : (i % 8 < 4 ? RED : BLUE), 1.3));
+  // toit en anneau
+  g.quad(SP(a, .74, top + 3.4), SP(a, 1.03, top + 2), SP(b, 1.03, top + 2), SP(b, .74, top + 3.4), hex3("#cfd3de")); g.quad(SP(a, .74, top + 3.4), SP(a, .745, top + 3.0), SP(b, .745, top + 3.0), SP(b, .74, top + 3.4), i % 2 ? RED : BLUE, 1.5);
+  if (i % 4 === 0) { const pp = SP(a, .745, 0); g.box(pp[0] - .12, top + .5, pp[2] - .12, pp[0] + .12, top + 3.2, pp[2] + .12, hex3("#888")); g.box(pp[0] - .4, top + 2.6, pp[2] - .4, pp[0] + .4, top + 3.0, pp[2] + .4, hex3("#fff6d0"), 2.2); }
+ }
+ // tunnel d'entrée + arche « FRATÉ »
+ { const a0 = GATE - .16, a1 = GATE + .16; for (const aa of [a0, a1]) { g.quad(SP(aa, KIN, 0), SP(aa, 1.0, 0), SP(aa, 1.0, 14.6), SP(aa, KIN, 14.6), NAVY); }
+  const L = SP(a0, 1.0, 0), Rr = SP(a1, 1.0, 0); g.box(Rr[0] - .6, 5.2, Rr[2] - .5, L[0] + .6, 6.5, Rr[2] + .9, NAVY); g.box(Rr[0] - .6, 0, Rr[2] - .5, Rr[0] + .4, 6.5, Rr[2] + .9, NAVY); g.box(L[0] - .4, 0, Rr[2] - .5, L[0] + .6, 6.5, Rr[2] + .9, NAVY);
+  g.box(Rr[0] - .4, 5.4, Rr[2] + .92, L[0] + .4, 6.3, Rr[2] + 1.0, RED, 1.5); g.box(Rr[0] - .4, 4.9, Rr[2] + .92, L[0] + .4, 5.3, Rr[2] + 1.0, BLUE, 1.5);
+  g.quad(SP(a0, KIN, 5.2), SP(a0, 1.0, 5.2), SP(a1, 1.0, 5.2), SP(a1, KIN, 5.2), hex3("#1c1f36")); }
+ // scène centrale : podium, 2 cabines de joueurs avec PC, écran géant, trophée
+ g.box(sx - 9, 0, sz - 4, sx + 9, 1.1, sz + 4, NAVY); g.box(sx - 9.1, .9, sz - 4.1, sx + 9.1, 1.1, sz + 4.1, RED, 1.2); g.box(sx - 9.1, .3, sz + 4.05, sx + 9.1, .5, sz + 4.12, BLUE, 1.5);
+ [[-1, RED], [1, BLUE]].forEach(([u, c]) => { const cx2 = sx + u * 5.5; g.box(cx2 - 3, 1.1, sz - 2.4, cx2 + 3, 3.8, sz - 2.2, hex3("#a9c7e8"), .3); g.box(cx2 - 3.1, 3.8, sz - 2.6, cx2 + 3.1, 4.3, sz + 2.2, c, 1.3); g.box(cx2 - 3, 1.1, sz - 2.4, cx2 - 2.9, 3.8, sz + 2, hex3("#a9c7e8"), .3); g.box(cx2 + 2.9, 1.1, sz - 2.4, cx2 + 3, 3.8, sz + 2, hex3("#a9c7e8"), .3);
+  g.box(cx2 - 2.8, 1.1, sz - 2.1, cx2 + 2.8, 1.9, sz - 1.2, hex3("#1a1a22")); for (let k = 0; k < 5; k++) { const px = cx2 - 2.3 + k * 1.15; g.box(px - .42, 1.95, sz - 1.9, px + .42, 2.5, sz - 1.85, hex3("#7fb4ff"), 1.6); g.box(px - .3, 1.1, sz - .9, px + .3, 2.2, sz - .5, c); g.box(px - .18, 1.9, sz - 1.25, px + .18, 2.25, sz - .9, hex3("#d9ae86")); } });
+ g.box(sx - 10, 1.1, sz - 4, sx + 10, 9.5, sz - 3.6, hex3("#0b0d16")); g.box(sx - 9.6, 1.6, sz - 3.62, sx + 9.6, 9.1, sz - 3.58, hex3("#2b55d6"), 1.6); g.box(sx - 9.6, 7.9, sz - 3.6, sx + 9.6, 9.1, sz - 3.55, RED, 1.8);
+ g.box(sx - .8, 1.1, sz + 1.6, sx + .8, 2.3, sz + 3.2, NAVY); g.cyl(sx, sz + 2.4, .35, 2.3, 2.6, 10, GOLD, .6); g.cyl(sx, sz + 2.4, .12, 2.6, 3.4, 8, GOLD, .6); g.cyl(sx, sz + 2.4, .2, 3.4, 4.2, 10, GOLD, .7, .55); g.cyl(sx, sz + 2.4, .55, 4.2, 4.35, 10, GOLD, .7);
+ // jumbotron suspendu
+ g.box(sx - .06, 15, sz - .06, sx + .06, 26, sz + .06, hex3("#666")); g.box(sx - 5, 12, sz - 3, sx + 5, 17, sz + 3, NAVY); [[0, -3.02], [0, 3.02]].forEach(([_, dz]) => g.box(sx - 4.6, 12.4, sz + dz - .02, sx + 4.6, 16.6, sz + dz + .02, hex3("#3366ff"), 1.7)); g.box(sx - 5.02, 12.4, sz - 2.6, sx - 4.98, 16.6, sz + 2.6, RED, 1.7); g.box(sx + 4.98, 12.4, sz - 2.6, sx + 5.02, 16.6, sz + 2.6, RED, 1.7);
+ g.box(sx - 5.1, 16.9, sz - 3.1, sx + 5.1, 17.3, sz + 3.1, GOLD, 1.4); g.box(sx - 5.1, 11.7, sz - 3.1, sx + 5.1, 12.1, sz + 3.1, GOLD, 1.4);
+ // parvis + mâts d'éclairage + drapeaux
+ g.quad(SP(GATE - .5, 1.0, .03), SP(GATE - .5, 1.45, .03), SP(GATE + .5, 1.45, .03), SP(GATE + .5, 1.0, .03), hex3("#5d5a68"));
+ [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => { const x = sx + u * rx * 1.05, z = sz + v * rz * 1.08; g.box(x - .35, 0, z - .35, x + .35, 26, z + .35, hex3("#8a8f9e")); g.box(x - 2.2, 26, z - .6, x + 2.2, 28.2, z + .6, hex3("#fff6c8"), 2.4); });
+ for (let f = -3; f <= 3; f++) { if (!f) continue; const p0 = SP(GATE + f * .09, 1.2, 0); g.box(p0[0] - .07, 0, p0[2] - .07, p0[0] + .07, 7, p0[2] + .07, hex3("#ddd")); g.box(p0[0] + .07, 5.2, p0[2] - .03, p0[0] + 1.9, 6.8, p0[2] + .03, f % 2 ? RED : BLUE); }
+ const stadeK = (x, z) => ((x - sx) / rx) ** 2 + ((z - sz) / rz) ** 2, stadeAng = (x, z) => Math.atan2((z - sz) / rz, (x - sx) / rx);
+ solids.push({x0: sx - 9.3, z0: sz - 4.3, x1: sx + 9.3, z1: sz + 4.3, stage: 1}); solids.push({stadium: 1, x0: sx - rx, z0: sz - rz, x1: sx + rx, z1: sz + rz});
+ doors.push({x: sx, z: sz + 6.2, nom: "🎮 Monter sur scène · jouer le prochain match", tab: "play", top: 10.5}); doors.push({x: sx, z: sz + rz + 4, nom: "🏟️ Fraté Arena · entre par le tunnel", top: 17.5, info: 1});
+ // bâtiments du club
+ const club = walkWorld().filter(b => b.k !== "arena"), bcol = b => hex3(b.col || "#e3203a");
+ const hit = (x0, z0, x1, z1) => solids.some(o => o.stadium ? (() => { const cx2 = clamp(sx, x0, x1), cz2 = clamp(sz, z0, z1); return ((cx2 - sx) / (rx + 4)) ** 2 + ((cz2 - sz) / (rz + 4)) ** 2 < 1; })() : x0 < o.x1 + 3 && x1 > o.x0 - 3 && z0 < o.z1 + 5 && z1 > o.z0 - 5);
+ club.forEach(b => { const w = b.w * S, d = b.h * S, q = Object.keys(ZONES).find(k => { const Z = ZONES[k]; return b.x >= Z[0] && b.x < Z[0] + Z[2] && b.y >= Z[1] && b.y < Z[1] + Z[3]; }) || "commerce", Z = ZONES[q].map(v => v * S); let best = null, bd2 = 1e9;
+  for (let x = Z[0] + 6; x + w < Z[0] + Z[2] - 6; x += 2) for (let z = Z[1] + 7; z + d < Z[1] + Z[3] - 8; z += 2) { const dd2 = (x - b.x * S) ** 2 + (z - b.y * S) ** 2; if (dd2 < bd2 && !hit(x, z, x + w, z + d)) { bd2 = dd2; best = [x, z]; } }
+  if (!best) best = [b.x * S, b.y * S]; const x0 = best[0], z0 = best[1], x1 = x0 + w, z1 = z0 + d, h = b.k === "base" ? 14 : 8 + R(0, 4); g.mt = 1; g.box(x0, 0, z0, x1, h, z1, hex3("#d8d1c4")); g.mt = 0; g.box(x0 - .3, h, z0 - .3, x1 + .3, h + .8, z1 + .3, bcol(b));
+  g.box((x0 + x1) / 2 - 1, 0, z1 + .02, (x0 + x1) / 2 + 1, 2.6, z1 + .1, hex3("#5a3b28")); g.box(x0 + 1, h - 2.4, z1 + .02, x1 - 1, h - .6, z1 + .1, bcol(b), 1.2);
+  solids.push({x0, z0, x1, z1}); doors.push({x: (x0 + x1) / 2, z: z1 + 2, nom: b.nom, tab: b.tab, k: b.k, top: h + 2}); });
+ // décor : immeubles, maisons, arbres, lampadaires
+ const free = (x, z, r) => stadeK(x, z) > 1.7 && !solids.some(s => x > s.x0 - r && x < s.x1 + r && z > s.z0 - r && z < s.z1 + r) && Math.abs(x - 100) > 7 && Math.abs(x - 200) > 7 && Math.abs(z - 80) > 7 && x > 6 && x < 294 && z > 8 && z < 162 && !doors.some(d => Math.hypot(d.x - x, d.z - z) < 7);
+ const STY = {centre: [12, 34, "#b9bcc6"], gare: [9, 20, "#c4b9a6"], campus: [8, 14, "#d6cdb8"], commerce: [5, 9, "#b5b0a8"], resid: [4, 7, "#e6dccb"], vieux: [6, 10, "#d8c4a2"]};
+ Object.entries(ZONES).forEach(([q, [x, y, w, h]]) => { const [h0, h1, wc] = STY[q]; for (let i = 0; i < 70; i++) { const bw = q === "commerce" ? R(10, 18) : R(5, 10), bd = q === "commerce" ? R(8, 14) : R(5, 10), px = x * S + R(4, w * S - 4), pz = y * S + R(4, h * S - 4); if (!free(px + bw / 2, pz + bd / 2, Math.max(bw, bd) / 2 + 2)) continue;
+   const bh = R(h0, h1), x0 = px, z0 = pz, x1 = px + bw, z1 = pz + bd, wcol = hex3(wc); g.mt = q === "vieux" || (q === "resid" && Math.random() < .5) ? 5 : 1; g.box(x0, 0, z0, x1, bh, z1, (g.mt === 5 ? hex3(pick(["#a5553d", "#b86a4b", "#8f4a36", "#c9a27e"])) : wcol).map(v => v * R(.88, 1.08))); g.mt = 0;
+   if (q === "resid" || q === "vieux") { const rc = hex3(q === "vieux" ? "#9b3b2a" : "#5a4a44"); g.quad([x0 - .4, bh, z0 - .4], [x0 - .4, bh, z1 + .4], [(x0 + x1) / 2, bh + 2.6, z1 + .4], [(x0 + x1) / 2, bh + 2.6, z0 - .4], rc); g.quad([x1 + .4, bh, z1 + .4], [x1 + .4, bh, z0 - .4], [(x0 + x1) / 2, bh + 2.6, z0 - .4], [(x0 + x1) / 2, bh + 2.6, z1 + .4], rc); g.tri([x0 - .4, bh, z1 + .4], [x1 + .4, bh, z1 + .4], [(x0 + x1) / 2, bh + 2.6, z1 + .4], rc); g.tri([x1 + .4, bh, z0 - .4], [x0 - .4, bh, z0 - .4], [(x0 + x1) / 2, bh + 2.6, z0 - .4], rc); }
+   if (q === "commerce") { g.box(x0 - .1, 3.1, z1, x1 + .1, 3.9, z1 + 1.2, hex3(pick(["#c0392b", "#2d6cdf", "#16a085", "#f39c12", "#8e44ad"])), .6); }
+   solids.push({x0, z0, x1, z1}); } });
+ for (let i = 0; i < 420; i++) { const x = R(3, 297), z = R(5, 165); if (!free(x, z, 1.5)) continue; const tr = R(1, 1.8), th = R(2.2, 3.6), fc = pick(["#2f6b3a", "#3f7d45", "#4d8a3c", "#2c5e34"]); g.cyl(x, z, .2, 0, th * .7, 6, hex3("#5a3b28"), 0, .12); g.mt = 6; for (let k = 0; k < 4; k++) g.sphere(x + R(-.6, .6), th + R(-.2, .9), z + R(-.6, .6), tr * R(.7, 1.05), hex3(fc), 8); g.mt = 0; solids.push({x0: x - .4, z0: z - .4, x1: x + .4, z1: z + .4, tree: 1}); }
+ for (let z = 6; z < 166; z += 14) [94, 106, 194, 206].forEach(x => { g.box(x - .08, 0, z - .08, x + .08, 5, z + .08, hex3("#55596a")); g.box(x - .35, 5, z - .35, x + .35, 5.3, z + .35, hex3("#fff2b0"), 2); });
+ for (let x = 8; x < 300; x += 14) [74, 86].forEach(z => { g.box(x - .08, 0, z - .08, x + .08, 5, z + .08, hex3("#55596a")); g.box(x - .35, 5, z - .35, x + .35, 5.3, z + .35, hex3("#fff2b0"), 2); });
+ const city = upload(g), man = upload(personGeo()), leg = upload(legGeo()), arm = upload(armGeo());
+ const skyG = GeoB(); skyG.mt = 9; skyG.sphere(0, 0, 0, 480, [1, 1, 1], 24); const skyM = upload(skyG);
+ const shG = GeoB(); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, b = (i + 1) / 14 * 6.283; shG.tri([0, .03, 0], [Math.cos(a) * .42, .03, Math.sin(a) * .42], [Math.cos(b) * .42, .03, Math.sin(b) * .42], [0, 0, 0]); } const shadow = upload(shG);
+ // voitures
+ const carG = GeoB(); carG.box(-1, .3, -2, 1, 1.1, 2, JERSEY); carG.mt = 7; carG.box(-.85, 1.1, -1, .85, 1.7, 1.1, hex3("#33404f")); carG.mt = 0; [[-1, -1.3], [1, -1.3], [-1, 1.3], [1, 1.3]].forEach(([u, v]) => carG.box(u * 1.05 - .15, 0, v - .35, u * 1.05 + .15, .6, v + .35, hex3("#111"))); carG.box(-.8, .5, 1.98, -.4, .8, 2.02, hex3("#fff8c0"), 2); carG.box(.4, .5, 1.98, .8, .8, 2.02, hex3("#fff8c0"), 2); const car = upload(carG);
+ const cars = Array.from({length: 10}, (_, i) => ({lane: i % 3, t: Math.random(), sp: R(.012, .02) * (i % 2 ? 1 : -1), col: hex3(pick(["#c0392b", "#2d6cdf", "#e8e8e8", "#222", "#f1c40f", "#16a085"]))}));
+ const carPos = c => c.lane === 2 ? [((c.t % 1 + 1) % 1) * 300, 80 + (c.sp > 0 ? 2 : -2), c.sp > 0 ? Math.PI / 2 : -Math.PI / 2] : [(c.lane ? 200 : 100) + (c.sp > 0 ? -2 : 2), ((c.t % 1 + 1) % 1) * 170, c.sp > 0 ? 0 : Math.PI];
+ // personnages
+ const bd = doors.find(d => d.k === "base") || doors[0], ME = {x: bd.x, z: bd.z + 3, a: Math.PI, sp: 0, t: 0}, keys = {}, joy = {x: 0, y: 0}, cam = {yaw: 0, pitch: .35, dist: 10};
+ const KITS = ["#b3182d", "#1a46b0", "#7d1424", "#e3203a"];
+ const npcs = C.squad.filter(s => P(s.id)).slice(0, 8).map((s, i) => ({s, nom: P(s.id).nom, x: bd.x - 6 + i * 1.6, z: bd.z + 5 + (i % 2) * 2, tx: 0, tz: 0, a: 0, t: R(0, 9), col: hex3(C.acc || "#e3203a"), player: true}));
+ for (let i = 0; i < 70; i++) { let x, z, k = 0; do { x = R(5, 295); z = R(6, 164); k++; } while (!free(x, z, .8) && k < 30); npcs.push({nom: pick(["Supporter", "Fan de la Fraté", "Habitant", "Étudiant", "Passant"]), x, z, tx: 0, tz: 0, a: 0, t: R(0, 9), col: hex3(Math.random() < .55 ? pick(KITS) : pick(["#556070", "#4a6050", "#6a5544", "#5a6a7a", "#8a7a5a"])), fan: true}); }
+ const blocked = (x, z) => x < 2 || z < 2 || x > 298 || z > 168 || solids.some(s => s.stadium ? (() => { const k = stadeK(x, z); if (k > 1.04 || k < (KIN - .02) ** 2) return false; return !(inGate(stadeAng(x, z)) && Math.abs(stadeAng(x, z) - GATE) < .12); })() : x > s.x0 - .35 && x < s.x1 + .35 && z > s.z0 - .35 && z < s.z1 + .35);
+ const near = () => { let best = null, bdst = 4.5; doors.forEach(d => { if (d.info) return; const q = Math.hypot(ME.x - d.x, ME.z - d.z); if (q < bdst) { bdst = q; best = {d}; } }); npcs.forEach(n => { const q = Math.hypot(ME.x - n.x, ME.z - n.z); if (q < Math.min(bdst, 2.2)) { bdst = q; best = {n}; } }); return best; };
+ WALK.dbg = {ME, cam}; for (let i = 0; i < 18; i++) { const a = R(0, 6.28), k = R(.3, .5); npcs.push({nom: pick(["Supporter", "Fan de la Fraté"]), x: sx + Math.cos(a) * rx * k, z: sz + Math.sin(a) * rz * k, tx: 0, tz: 0, a: 0, t: R(0, 9), col: Math.random() < .5 ? RED : BLUE, fan: true, arena: true}); }
+ let crowd = null; try { crowd = new Audio("sons/foule-paris.mp3"); crowd.loop = true; crowd.volume = 0; } catch (e) {}
+ ov.querySelector("#w3go").onclick = () => { ME.x = sx; ME.z = sz + rz + 8; ME.a = Math.PI; cam.yaw = 0; cam.pitch = .25; cam.cur = 0; };
+ let night = 0, nightT = 0; ov.querySelector("#w3day").onclick = e => { nightT = nightT ? 0 : 1; e.target.textContent = nightT ? "☀️ Jour" : "🌙 Nuit"; };
+ const act = () => { const nb = near(); if (!nb) return; if (nb.d) { const d = nb.d; close(); if (d.tab === "play") { TAB = "accueil"; drawGame(); setTimeout(() => $("#bPlay") && $("#bPlay").click(), 200); } else { TAB = d.tab; drawGame(); } return; }
+  const n = nb.n, dlg = $("#wkDlg"); let txt; if (n.player) { const s = n.s; txt = `<b>${esc(n.nom)}</b> ${PERS[persOf(s)].ico} · ${moodIco(s)}<br>« ${pick(moodOf(s) >= 4 ? ["Coach ! Je me sens trop bien en ce moment.", "On va tout casser ce week-end.", "J'ai bossé mes lineups toute la nuit 😎"] : moodOf(s) <= -3 ? ["…J'ai pas trop envie de parler, coach.", "Faudrait qu'on discute de mon temps de jeu.", "Ça va pas fort en ce moment."] : ["Salut coach !", "Tu viens au scrim ce soir ?", "On mange un kebab après l'entraînement ?", "T'as vu le dernier patch ?"])} »<div class="row" style="margin-top:8px"><button class="btn sm" id="wkTalk">💬 Discussion sérieuse</button></div>`; }
+  else txt = `<b>${n.nom}</b><br>« ${pick([`Allez ${esc(C.name)} !! 🔥`, "J'étais au stade au dernier match, quelle ambiance !", "Vous recrutez ? Je suis Plat 2 😅", "Mon petit frère a votre maillot !", "Faut gagner ce week-end hein !", "C'est vous le coach ? Une photo ?"])} »`;
+  dlg.innerHTML = txt; dlg.classList.remove("hide"); clearTimeout(WALK.dt); WALK.dt = setTimeout(() => dlg.classList.add("hide"), 5000); const tb = $("#wkTalk"); if (tb) tb.onclick = () => { close(); TAB = "effectif"; drawGame(); setTimeout(() => { const b = document.querySelector(`[data-talk="${n.s.id}"]`); b && !b.disabled && b.click(); }, 150); }; n.a = Math.atan2(ME.x - n.x, ME.z - n.z); n.wait = 4; };
+ const kd = e => { const k = e.key.toLowerCase(); if (k === "escape") return close(); if (k === "e" || k === " ") { e.preventDefault(); return act(); } keys[k] = true; if (k.startsWith("arrow")) e.preventDefault(); }, ku = e => { keys[e.key.toLowerCase()] = false; };
+ addEventListener("keydown", kd); addEventListener("keyup", ku); ov.querySelector(".wkX").onclick = () => close(); ov.querySelector("#wkAct").onclick = act;
+ let drag = null; cv.addEventListener("pointerdown", e => { if (e.pointerType === "touch" && e.clientX < W * .4) return; drag = {x: e.clientX, y: e.clientY, id: e.pointerId}; }); addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; cam.yaw -= (e.clientX - drag.x) * .006; cam.pitch = clamp(cam.pitch + (e.clientY - drag.y) * .004, .08, 1.2); drag.x = e.clientX; drag.y = e.clientY; }); addEventListener("pointerup", () => drag = null);
+ cv.addEventListener("wheel", e => { cam.dist = clamp(cam.dist + e.deltaY * .01, 4, 30); e.preventDefault(); }, {passive: false});
+ const jz = ov.querySelector("#wkJoy"), jn = jz.querySelector("i"); let jid = null; const jmove = e => { const r = jz.getBoundingClientRect(), t = [...e.touches].find(t => t.identifier === jid) || e.touches[0]; const dx = t.clientX - (r.left + r.width / 2), dy = t.clientY - (r.top + r.height / 2), m = Math.hypot(dx, dy), k = Math.min(1, m / 50); joy.x = m ? dx / m * k : 0; joy.y = m ? dy / m * k : 0; jn.style.transform = `translate(${joy.x * 40}px,${joy.y * 40}px)`; };
+ jz.addEventListener("touchstart", e => { jid = e.changedTouches[0].identifier; jmove(e); e.preventDefault(); }, {passive: false}); jz.addEventListener("touchmove", e => { jmove(e); e.preventDefault(); }, {passive: false}); jz.addEventListener("touchend", () => { jid = null; joy.x = joy.y = 0; jn.style.transform = ""; });
+ const lab = ov.querySelector("#w3lab"); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.CULL_FACE);
+ let last = performance.now(), raf, vp;
+ const drawMan = (x, y, z, a, s, col, sw) => { const B = M4.trs(x, y, z, a, s); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.uniform1f(U("ua"), .35); drawObj(shadow, M4.trs(x, 0, z, 0, s)); gl.depthMask(true); gl.disable(gl.BLEND); gl.uniform1f(U("ua"), 1);
+  drawObj(man, B, col); [[-.11, sw], [.11, -sw]].forEach(([lx, r]) => drawObj(leg, M4.mul(B, M4.mul(M4.tr(lx, .86, 0), M4.mul(M4.rx(r), M4.tr(0, -.86, 0)))))); [[-.33, -sw], [.33, sw]].forEach(([lx, r]) => drawObj(arm, M4.mul(B, M4.mul(M4.tr(lx, 1.46, 0), M4.mul(M4.rx(r * .8), M4.tr(0, -1.46, 0)))), col)); };
+ const drawObj = (o, mtx, jer) => { bind(o); gl.uniformMatrix4fv(U("m"), false, mtx); gl.uniform3fv(U("jer"), jer || [1, 1, 1]); gl.drawArrays(gl.TRIANGLES, 0, o.n); };
+ const proj = (x, y, z) => { const v = [x * vp[0] + y * vp[4] + z * vp[8] + vp[12], x * vp[1] + y * vp[5] + z * vp[9] + vp[13], x * vp[3] + y * vp[7] + z * vp[11] + vp[15]]; if (v[2] < .1) return null; return [(v[0] / v[2] * .5 + .5) * W, (1 - (v[1] / v[2] * .5 + .5)) * H, v[2]]; };
+ function frame(now){ const dt = Math.min(.05, (now - last) / 1000); last = now; night += (nightT - night) * Math.min(1, dt * 1.5);
+  let fx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.q || keys.a ? 1 : 0) + joy.x, fz = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.z || keys.w ? 1 : 0) + joy.y; const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
+  if (m > .05) { const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw), wx = fx * c + fz * s, wz = -fx * s + fz * c, run = keys.shift ? 2 : 1, sp = 6 * run * dt; ME.a = Math.atan2(wx, wz); const nx = ME.x + wx * sp, nz = ME.z + wz * sp; if (!blocked(nx, ME.z)) ME.x = nx; if (!blocked(ME.x, nz)) ME.z = nz; ME.t += dt * run; }
+  npcs.forEach(n => { n.t += dt; if (n.wait > 0) { n.wait -= dt; return; } if (!n.tx || Math.hypot(n.tx - n.x, n.tz - n.z) < .5) { if (n.arena) { const a = R(0, 6.28), k = R(.25, .52); n.tx = sx + Math.cos(a) * rx * k; n.tz = sz + Math.sin(a) * rz * k; } else { const r = n.player ? 8 : 25; n.tx = clamp(n.x + R(-r, r), 3, 297); n.tz = clamp(n.z + R(-r, r), 3, 167); } } const a = Math.atan2(n.tx - n.x, n.tz - n.z), s2 = (n.player ? 1.3 : 1.1) * dt, nx = n.x + Math.sin(a) * s2, nz = n.z + Math.cos(a) * s2; n.a = a; if (!blocked(nx, nz)) { n.x = nx; n.z = nz; } else n.tx = 0; });
+  cars.forEach(c => c.t += c.sp * dt * 6);
+  if (crowd) { const k = stadeK(ME.x, ME.z), v = k < (KIN + .05) ** 2 ? .35 : k < 1.1 ? .2 : clamp(.14 - (Math.sqrt(k) - 1) * .12, 0, .14); crowd.volume = clamp(crowd.volume + (v - crowd.volume) * Math.min(1, dt * 2), 0, 1); if (v > 0 && crowd.paused) crowd.play().catch(() => {}); }
+  const sky = [.78 * (1 - night) + .05 * night, .84 * (1 - night) + .06 * night, .9 * (1 - night) + .12 * night], skyT = [.28 * (1 - night) + .01 * night, .5 * (1 - night) + .02 * night, .85 * (1 - night) + .07 * night]; gl.clearColor(sky[0], sky[1], sky[2], 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  let dd = cam.dist; for (let k = 1; k <= 30; k++) { const q = cam.dist * k / 30, x = ME.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * q, z = ME.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * q; if (solids.some(o => !o.tree && !o.stage && (o.stadium ? (stadeK(x, z) < 1.06 && stadeK(x, z) > (KIN - .03) ** 2 && !inGate(stadeAng(x, z))) : x > o.x0 - .5 && x < o.x1 + .5 && z > o.z0 - .5 && z < o.z1 + .5))) { dd = Math.max(1.5, q - .6); break; } } cam.cur = cam.cur ? cam.cur + (dd - cam.cur) * Math.min(1, dt * 8) : dd; if (dd < cam.cur) cam.cur = dd;
+  const cx = ME.x + Math.sin(cam.yaw) * Math.cos(cam.pitch) * cam.cur, cz = ME.z + Math.cos(cam.yaw) * Math.cos(cam.pitch) * cam.cur, cy = 1.6 + Math.sin(cam.pitch) * cam.cur;
+  vp = M4.mul(M4.persp(1.0, W / H, .1, 600), M4.look([cx, cy, cz], [ME.x, 1.5, ME.z], [0, 1, 0]));
+  gl.uniformMatrix4fv(U("vp"), false, vp); gl.uniform3fv(U("sun"), norm3([-.55, .72, .42])); gl.uniform3fv(U("sunC"), [1.05 - night * .9, .97 - night * .83, .84 - night * .62]); gl.uniform3fv(U("amb"), [.5 - night * .34, .52 - night * .35, .58 - night * .36]); gl.uniform3fv(U("fogC"), sky); gl.uniform3fv(U("skyT"), skyT); gl.uniform1f(U("ua"), 1); gl.uniform3fv(U("cam"), [cx, cy, cz]); gl.uniform1f(U("night"), night);
+  gl.depthMask(false); drawObj(skyM, M4.trs(cx, cy, cz, 0, 1)); gl.depthMask(true); drawObj(city, M4.trs(0, 0, 0, 0, 1));
+  cars.forEach(c => { const [x, z, a] = carPos(c); drawObj(car, M4.trs(x, 0, z, a, 1), c.col); });
+  npcs.forEach(n => { if (Math.abs(n.x - ME.x) > 120 || Math.abs(n.z - ME.z) > 120) return; const mv = !(n.wait > 0); drawMan(n.x, mv ? Math.abs(Math.sin(n.t * 6)) * .04 : 0, n.z, n.a, 1, n.col, mv ? Math.sin(n.t * 6) * .5 : 0); });
+  drawMan(ME.x, m > .05 ? Math.abs(Math.sin(ME.t * 9)) * .05 : 0, ME.z, ME.a, 1.05, hex3(C.acc || "#ffc94d"), m > .05 ? Math.sin(ME.t * 9) * (keys.shift ? .8 : .55) : 0);
+  // étiquettes
+  const nb = near(); let html = ""; doors.forEach(d => { const q = Math.hypot(ME.x - d.x, ME.z - d.z); if (q > 45) return; const p = proj(d.x, d.top || 15, d.z - 2); if (!p) return; html += `<div class="w3t${nb && nb.d === d ? " on" : ""}" style="left:${p[0]}px;top:${p[1]}px">${esc(d.nom)}</div>`; });
+  npcs.forEach(n => { if (!n.player) return; const q = Math.hypot(ME.x - n.x, ME.z - n.z); if (q > 22) return; const p = proj(n.x, 2.3, n.z); if (p) html += `<div class="w3n" style="left:${p[0]}px;top:${p[1]}px">${esc(n.nom)}</div>`; }); lab.innerHTML = html;
+  const tip = $("#wkTip"); if (tip) { tip.textContent = nb ? (nb.d ? `E : entrer · ${nb.d.nom}` : `E : parler à ${nb.n.player ? nb.n.nom : "ce " + nb.n.nom.toLowerCase()}`) : ""; tip.style.display = nb ? "block" : "none"; }
+  raf = requestAnimationFrame(frame); }
+ raf = requestAnimationFrame(frame);
+ function close(){ try { crowd && crowd.pause(); } catch (e) {} cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("resize", fit); ov.remove(); WALK.on = false; } }
 // ---------- Worlds : les 2 finalistes des playoffs VCT EMEA affrontent les meilleures équipes des autres régions ----------
 const REGIONS = {Americas: [["Ironclad", 93, ["Rivet", "Bolt", "Anvilx", "Steel", "Gauge"]], ["Coyote Kings", 92, ["Mesa", "Howlr", "Dusty", "Cactus", "Ranger"]], ["Neon Syndicate", 94, ["Glitch", "Volt", "Chrome", "Wired", "Pixl"]]],
  Pacific: [["Kitsune Ronin", 94, ["Kaze", "Hikari", "Tsuki", "Sora", "Ryo"]], ["Monsoon", 92, ["Rain", "Delta", "Tide", "Gust", "Mist"]], ["Typhoon Seven", 93, ["Eye", "Swell", "Surge", "Reef", "Coral"]]],
