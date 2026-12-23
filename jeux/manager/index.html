@@ -43,6 +43,16 @@ body::after{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradi
 .fcard{position:relative;width:250px;height:350px;margin:0 auto;border-radius:18px 18px 40px 40px;padding:18px;color:#1d1606;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);overflow:hidden}.fcard.gold{background:linear-gradient(145deg,#fff1b8,#e9b949 45%,#b8860b)}.fcard.silver{background:linear-gradient(145deg,#f4f6fa,#b9c0cc 50%,#7d8696)}.fcard.bronze{background:linear-gradient(145deg,#f3d1b0,#c4844a 50%,#8a5426)}
 .fcard .fov{position:absolute;top:16px;left:20px;font-size:46px;font-weight:900;line-height:1}.fcard .frl{position:absolute;top:66px;left:22px;font-weight:900;font-size:14px}.fcard .flogo{position:absolute;top:96px;left:22px}.fcard .fnm{margin-top:150px;font-size:24px;font-weight:900;text-transform:uppercase;border-bottom:2px solid rgba(0,0,0,.25);padding-bottom:6px}
 .fcard .fst{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-top:10px;font-size:14px;text-align:left}.fcard .fst b{font-size:17px;margin-right:4px}.fcard .fft{margin-top:10px;font-size:11px;font-weight:700;opacity:.8}
+.panel.mv{position:relative;overflow:hidden}.panel.mv>*:not(.hall){position:relative;z-index:1}.hall{display:none;position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(176,75,255,.35),transparent 55%),radial-gradient(ellipse at 50% 30%,rgba(31,107,255,.18),transparent 60%),#05040b}
+.mv.stage .hall{display:block}.hall i{position:absolute;top:-10%;width:22%;height:85%;transform-origin:50% 0;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);mix-blend-mode:screen;animation:beam 6s ease-in-out infinite alternate}
+.hall i:nth-child(1){left:2%;background:linear-gradient(180deg,rgba(227,32,58,.5),transparent);animation-duration:5s}.hall i:nth-child(2){left:18%;background:linear-gradient(180deg,rgba(176,75,255,.45),transparent);animation-duration:7s;animation-delay:-2s}.hall i:nth-child(3){left:36%;background:linear-gradient(180deg,rgba(255,201,77,.35),transparent);animation-duration:6s;animation-delay:-4s}
+.hall i:nth-child(4){left:52%;background:linear-gradient(180deg,rgba(31,107,255,.45),transparent);animation-duration:5.5s;animation-delay:-1s}.hall i:nth-child(5){left:68%;background:linear-gradient(180deg,rgba(227,32,58,.45),transparent);animation-duration:6.5s;animation-delay:-3s}.hall i:nth-child(6){left:82%;background:linear-gradient(180deg,rgba(176,75,255,.45),transparent);animation-duration:7.5s}
+@keyframes beam{0%{transform:rotate(-24deg)}100%{transform:rotate(24deg)}}
+#mEvent:empty{display:none}.evb{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px auto 10px;padding:10px 18px;max-width:760px;border-radius:14px;background:linear-gradient(90deg,rgba(227,32,58,.25),rgba(176,75,255,.3),rgba(31,107,255,.25));border:1px solid rgba(255,201,77,.5);box-shadow:0 0 40px rgba(176,75,255,.35);text-align:center}
+.evb .evl{font-size:11px;letter-spacing:.3em;color:#ffc94d;font-weight:900}.evb b{font-size:clamp(20px,3.4vw,32px);font-weight:900;letter-spacing:.06em;background:linear-gradient(90deg,#fff,#ffd98a,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}.evb .evs{font-size:12px;color:#dcd3ff}
+.mv.stage .arena{position:relative;padding-bottom:70px}.crowd{position:absolute;left:-30px;right:-30px;bottom:-6px;height:90px;z-index:0;pointer-events:none;filter:drop-shadow(0 -6px 14px rgba(176,75,255,.35))}.crowd svg{width:100%;height:100%;display:block}.crowd.jump svg{animation:cj .5s ease}@keyframes cj{0%,100%{transform:translateY(0)}40%{transform:translateY(-7px)}}
+.crowd .ls{animation:ls 1.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}@keyframes ls{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}.crowd .ph{fill:#fff;opacity:0;animation:ph 4s infinite}@keyframes ph{0%,92%,100%{opacity:0}94%{opacity:1}}
+.mv.stage .arena>*:not(.crowd){position:relative;z-index:1}
 .tchat{max-width:760px;margin:6px auto 0;padding:6px 12px;border-radius:10px;background:#0e0f18;border:1px solid rgba(145,70,255,.35);font-size:12.5px;max-height:150px;overflow:hidden}.tchat:empty{display:none}.tchat::before{content:"💬 Chat du stream";display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#a970ff;margin-bottom:3px}.tchat div{padding:1px 0}
 .kban{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);pointer-events:none;z-index:4;text-align:center;animation:kb 1.6s ease forwards}
 .kban .med{display:flex;gap:4px;justify-content:center;margin-bottom:6px}.kban .med i{width:16px;height:16px;transform:rotate(45deg);background:#3a3f55;border:2px solid #ffc94d}.kban .med i.on{background:#ffc94d;box-shadow:0 0 12px #ffc94d}
@@ -215,8 +225,8 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div id="gBody"></div>
 </section>
 
-<section id="vMatch" class="hide"><div class="panel mv">
- <div class="small" id="mInfo"></div>
+<section id="vMatch" class="hide"><div class="panel mv"><div class="hall"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="small" id="mInfo"></div><div id="mEvent"></div>
  <div class="score" style="display:none"><div class="t" id="mA"></div><div class="s" id="mS">0 - 0</div><div class="t" id="mB"></div></div><div id="mBar" style="display:none"></div>
  <div class="hud"><div class="hA"><span class="hl" id="hLogoA"></span><b id="hNameA"></b><span class="hs" id="hSa">0</span></div><div class="hC"><small id="hRnd">MANCHE 1</small><b id="hPh">PISTOL</b></div><div class="hB"><span class="hs" id="hSb">0</span><b id="hNameB"></b><span class="hl" id="hLogoB"></span></div></div>
  <div class="hstrip" id="hStrip"></div>
@@ -243,7 +253,8 @@ const RIVAUX = [["Nova Ignite", 82], ["Kage Squad", 84], ["Luna Wolves", 86], ["
 // Équipes pros inventées (joueurs fictifs) : roster de 5 par équipe
 const ROSTERS = {"Nova Ignite": ["Kairo", "Blitzr", "Ondine", "Vexa", "Moku"], "Kage Squad": ["Shinra", "Kuro", "Yuzu", "Renzo", "Takeo"], "Luna Wolves": ["Selen", "Fenrik", "Astra", "Howl", "Nyxa"], "Ember Rush": ["Pyro", "Cendre", "Ashton", "Flare", "Soot"], "Vortex Five": ["Cyclo", "Zephyr", "Tornad", "Swirl", "Gale"], "Zenith Gaming": ["Apogee", "Solaris", "Helio", "Crest", "Peakk"], "Summit Legion": ["Titan", "Valk", "Rook", "Prism", "Halo"]};
 const ROLES5 = ["Duelliste", "Initiateur", "Contrôleur", "Sentinelle", "IGL"], OFF5 = [3, 1, 0, -1, -3];
-const mkRoster = (nom, base) => (ROSTERS[nom] || ["A", "B", "C", "D", "E"]).map((n, k) => ({nom: n, role: ROLES5[k], ovr: Math.round(base + OFF5[k])}));
+const genNames = nom => { const S = ["ka", "zo", "ri", "vex", "lu", "mi", "dra", "no", "ty", "ze", "ash", "ko", "ren", "sa", "vi", "ox", "ly", "kai", "ro", "fen"]; let h = hash(nom + "roster"); return [0, 1, 2, 3, 4].map(k => { const n = S[h % S.length] + S[(h >>> 5) % S.length] + (k % 2 ? S[(h >>> 9) % S.length] : ""); h = (h * 31 + 7 + k) >>> 0; return n[0].toUpperCase() + n.slice(1); }); };
+const mkRoster = (nom, base) => (ROSTERS[nom] || (ROSTERS[nom] = genNames(nom))).map((n, k) => ({nom: n, role: ROLES5[k], ovr: Math.round(base + OFF5[k])}));
 // Agents libres : pros inventés que tu peux recruter au mercato (chers !)
 const LIBRES = [["Vipex", 91, "Duelliste"], ["Lumo", 89, "Initiateur"], ["Ghostr", 88, "Sentinelle"], ["Kenji", 87, "Duelliste"], ["Ardent", 86, "Contrôleur"], ["Sable", 85, "Flex"]];
 // Prix selon le roster : Eclipse plus chère, Prime et Inferno moins chères, Académie encore moins
@@ -356,7 +367,7 @@ let D = {sel: [], filter: ""};
 $$("[data-pdst]").forEach(b => b.onclick = () => { START_PD = +b.dataset.pdst; $$("[data-pdst]").forEach(x => x.classList.toggle("on", x === b)); });
 $("#bNew").onclick = () => store.get("career") ? confirmBox("Une carrière est déjà sauvegardée. La remplacer ?", startDraft) : startDraft();
 function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value || "Fraté All-Stars").trim(), credits: BUDGET, squad: [], season: 1, tier: 0, pdiv: START_PD, league: null, palmares: []}; drawDraft(); show("vDraft"); }
-$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); applyWprog(); if (C.world && !C.amaFix) { C.amaFix = true; amaNow(); } C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); });
+$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); applyWprog(); if (C.world && !C.amaFix) { C.amaFix = true; amaNow(); } C.league.teams.forEach(t => { if (t.roster && t.roster.every(r => /^[A-E]$/.test(r.nom))) { const nn = genNames(t.nom); t.roster.forEach((r, k) => r.nom = nn[k]); } }); C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); });
  [C.league.br, C.league.po, C.league.wo, C.league.grp].forEach(b => { if (b && b.cur) { const i = b.series.findIndex(x => x.label === b.cur.label); if (i >= 0) b.series[i] = b.cur; } });
  if (!C.league.plan) { newLeague(); C.league.news.push("🔄 Mise à jour : le circuit passe au format VCT (Kickoff, Masters, Champions…). Ta saison repart au début, tu gardes tes joueurs et tes crédits."); save(); } go(); };
 $("#hSaves").onclick = e => { e.preventDefault(); savesModal(); };
@@ -723,7 +734,7 @@ const esc = t => String(t).replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;",
 function arenaUpdate(p){ if (!M || !$("#pUs")) return; const R = ANIM && ANIM.R; const nmU = k => M.line[k] ? M.line[k].p : {nom: "?", role: ""}, nmT = k => M.ol && M.ol[k] ? M.ol[k] : {nom: "?", role: ""};
  const st = (us, k) => { if (!R) return {dead: false, kills: 0, w: ""}; const a = su(R, us).find(x => x.k === k); const dead = a && a.die != null && a.die <= p, kills = R.kills.filter(e => e.k === a && e.t <= p).length; return {dead, kills, w: a ? a.wpn : "", hp: dead ? 0 : Math.max(25, 100 - R.kills.filter(e => e.t <= p && e.v.us === us).length * 8)}; };
  const key = R ? R.kills.filter(e => e.t <= p).length + "|" + (M.n || 0) : "x" + (M.n || 0); if (M.arKey === key) return; const fresh = R ? R.kills.filter(e => e.t <= p && p - e.t < .02) : [];
- if (R && M.arKey && M.arKey.split("|")[1] === key.split("|")[1]) fresh.forEach(e => { if (e.k.us) killBanner(e, R, p); castKill(e, R, p); chatKill(e); }); M.arKey = key;
+ if (R && M.arKey && M.arKey.split("|")[1] === key.split("|")[1]) fresh.forEach(e => { if (e.k.us) killBanner(e, R, p); castKill(e, R, p); chatKill(e); hallKill(e); }); M.arKey = key;
  const card = (us, k) => { const pp = us ? nmU(k) : nmT(k), s2 = st(us, k), fl = fresh.some(e => e.k.us === us && e.k.k === k); return `<div class="ac ${s2.dead ? "dead" : ""} ${fl ? "flash" : ""}"><div class="av">${esc(String(pp.nom || "?").slice(0, 2).toUpperCase())}</div><div class="nm"><b>${esc(pp.nom || "?")}</b><small>${esc(us && M.line[k] ? agentFor(M.m.map, M.line[k].s) : (pp.role || pp.poste || ""))}${s2.w ? " · " + esc(s2.w) : ""}</small></div><div class="kk">${s2.kills}<small>KILLS</small></div><div class="hp" style="width:${s2.hp ?? 100}%"></div></div>`; };
  $("#pUs").innerHTML = `<h4>🟢 ${esc(C.name || "Ton équipe")}</h4>` + [0, 1, 2, 3, 4].map(k => card(true, k)).join("");
  $("#pThem").innerHTML = `<h4>🔴 ${esc(M.opp.nom)}</h4>` + [0, 1, 2, 3, 4].map(k => card(false, k)).join(""); }
@@ -1668,7 +1679,7 @@ function startMatch(nm){
  M.tmo = setTimeout(step, 1800);
 }
 const moment = (cls, rn, ev, extra = "") => { $("#mMom").className = "moment " + cls; $("#mMom").innerHTML = `<span class="rn">${rn}</span><span class="ev">${ev}</span>${extra}`; };
-function hudInit(){ const nm = M.nm; M.rh = []; M.ol = (M.opp.roster && M.opp.roster.length ? M.opp.roster : [0, 1, 2, 3, 4].map(k => ({nom: M.opp.nom.split(" ")[0] + (k + 1), role: ROLES5[k]}))).slice(0, 5).map(r => ({nom: r.nom, role: r.role || "Flex", k: 0, d: 0, a: 0}));
+function hudInit(){ hallStart(); const nm = M.nm; M.rh = []; M.ol = (M.opp.roster && M.opp.roster.length ? M.opp.roster : [0, 1, 2, 3, 4].map(k => ({nom: M.opp.nom.split(" ")[0] + (k + 1), role: ROLES5[k]}))).slice(0, 5).map(r => ({nom: r.nom, role: r.role || "Flex", k: 0, d: 0, a: 0}));
  $("#hLogoA").innerHTML = teamLogo({me: true}, 46); $("#hLogoB").innerHTML = teamLogo(M.opp, 46); $("#hNameA").textContent = C.name; $("#hNameB").textContent = M.opp.nom; hudScore(0, 0, 0); }
 function hudScore(sa, sb, n, w){ if (!M) return; if (w != null) M.rh[n - 1] = w; $("#hSa").textContent = sa; $("#hSb").textContent = sb;
  const nx = n + 1, ot = nx > 24; $("#hRnd").textContent = (ot ? "PROLONGATIONS · " : "") + "MANCHE " + nx; $("#hPh").textContent = done13(sa, sb) ? "TERMINÉ" : nx === 1 || nx === 13 ? "PISTOL" : usAttack(nx) ? "⚔️ ATTAQUE" : "🛡️ DÉFENSE";
@@ -1691,7 +1702,7 @@ function drawCtrl(){
   $("#cBack").onclick = afterMatch; if ($("#cNext")) $("#cNext").onclick = () => { const lab = m.label; NOGO = true; try { afterMatch(); } finally { NOGO = false; } const nm = nextMatch(); if (nm && nm.m.label === lab && nm.m.mapList) { nm.m.map = nm.m.mapList[nm.m.maps.length]; window.scrollTo(0, 0); startMatch(nm); } else go(); }; return; }
  $("#mCtrl").innerHTML = `${SPEEDS.map(([n], k) => `<button class="chip ${M.speed === k ? "on" : ""}" data-sp="${k}">${n}</button>`).join("")}
  <button class="btn sm alt" id="cPause">${M.paused ? "▶ Reprendre" : "⏸ Pause"}</button><button class="btn sm alt" id="cTO" ${M.timeouts ? "" : "disabled"}>📢 Temps mort (${M.timeouts})</button><button class="btn sm alt" id="cEnd">Aller au résultat ⏩</button><button class="chip ${M.camOn !== false ? "on" : ""}" id="cCam">🎥 Caméra auto</button>`;
- $("#cCam").onclick = () => { M.camOn = M.camOn === false; drawCtrl(); };
+ $("#cCam").onclick = () => { M.camOn = M.camOn === false; drawCtrl(); }; hallBtn();
  $$("[data-sp]").forEach(b => b.onclick = () => { M.speed = +b.dataset.sp; drawCtrl(); });
  $("#cPause").onclick = () => { if (M.waiting) return; M.paused = !M.paused; drawCtrl(); if (!M.paused) { clearTimeout(M.tmo); M.tmo = setTimeout(step, 300); } };
  $("#cTO").onclick = () => { if (M.waiting || !M.timeouts) return; M.timeouts--; clearTimeout(M.tmo); M.boost = 3; askTactic("Temps mort", "Le round en cours se termine, puis tu reprends avec un bonus. Change de tactique si tu veux :", true); };
@@ -1732,7 +1743,7 @@ function playRound(silent){
  const sa = M.sa, sb = M.sb, n = M.n; let tag = "";
  // le résultat ne s'affiche qu'à la fin de l'animation du round
  const reveal = () => { if (M) M.pending = null; $("#mS").textContent = `${sa} - ${sb}`; hudScore(sa, sb, n, w); if (!silent) { const e = $(w ? "#hSa" : "#hSb"); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); if (w) { const mp = $(".mapwrap") || e.parentElement; mp.classList.remove("flashW"); void mp.offsetWidth; mp.classList.add("flashW"); } } $("#mBar").insertAdjacentHTML("beforeend", `<i class="${w ? "w" : "l"}"></i>`);
-  $("#mHist").insertAdjacentHTML("afterbegin", `<div><b>R${n}</b> <span class="${w ? "up" : "dn"}">${txt}</span></div>`); if (!silent) chatRound(w);
+  $("#mHist").insertAdjacentHTML("afterbegin", `<div><b>R${n}</b> <span class="${w ? "up" : "dn"}">${txt}</span></div>`); if (!silent) { chatRound(w); hallRound(w); }
   if (!silent && M && !M.done) { moment(cls, `Round ${n} · ${tag} · ${w ? "round gagné ✅" : "round perdu ❌"}`, txt); drawLine(); drawCoach(); } };
  if (silent) return reveal();
  tag = mapRound(su, R);
@@ -1756,11 +1767,12 @@ function finish(){
  if (!M || M.done) return; clearTimeout(M.revealT); if (M.pending) M.pending.reveal(); M.done = true; clearTimeout(M.tmo); $("#mTO").classList.add("hide"); M.paused = false; M.waiting = false;
  const win = M.sa > M.sb;
  M.mvp = M.line.slice().sort((x, y) => (y.k + y.a / 2 - y.d / 2) - (x.k + x.a / 2 - x.d / 2))[0];
+ if (HALL.live) win ? (hallCheer(1.3), setTimeout(() => hallCheer(1.2), 1500), setTimeout(hallChant, 3000)) : hallGroan();
  if (win) { const ser = M.m.wa != null; celebrate({ico: "🏆", title: "VICTOIRE", sub: `${C.name} ${M.sa}-${M.sb} ${M.opp.nom}${M.m.map ? " · " + M.m.map : ""} · MVP ${M.mvp.p.nom}${ser ? "" : ""}`}); }
  drawCoach(); moment(win ? "w" : "l", "Fin du match", `${win ? "🏆 Victoire" : "Défaite"} ${M.sa}-${M.sb} · MVP ${M.mvp.p.nom}`);
  drawLine(); drawCtrl(); $("#mLine").insertAdjacentHTML("afterbegin", analysisHTML());
 }
-function afterMatch(){
+function afterMatch(){ hallStop();
  const L = C.league, a = M.sa, b = M.sb, win = a > b, opp = M.opp;
  if (M.m.pracc) { const L2 = C.league; M.line.forEach(l => { addXp(l.s, 12 + 3 * (l.k - l.d)); l.s.nrj = Math.max(5, nrj(l.s) - 6); }); C.mastery = C.mastery || {}; C.mastery[M.m.map] = Math.min(3, (C.mastery[M.m.map] || 0) + .35); addMoral(win ? 2 : 0);
   L2.pre.done = true; L2.pre.last = `${win ? "victoire" : "défaite"} ${a}-${b} contre ${opp.nom} sur ${M.m.map}`; L2.news.push(`🎮 Pracc : ${C.name} ${a}-${b} ${opp.nom} (${M.m.map}) · xp et maîtrise de la map en plus.`);
@@ -2232,6 +2244,33 @@ function mgr3SeasonEnd(){ if (C.inv && !C.league.objOk) { addConf(-15); C.league
 const _vTac = vTactique; vTactique = function(){ _vTac(); const m = metaNow(); $("#gBody").insertAdjacentHTML("afterbegin", `<div class="panel" style="margin-bottom:12px"><b>📋 Patch ${m.v}</b> <span class="small">· boostés : <b class="up">${m.buff.join(", ")}</b> · affaiblis : <b class="dn">${m.nerf.join(", ")}</b> · ${m.wb} ⬆️ ${m.wn} ⬇️</span></div>`); };
 const _vClub3 = vClub; vClub = function(){ _vClub3(); const b = $("#gBody .panel"); $("#gBody").insertAdjacentHTML("afterbegin", clubBizPanel()); bindBiz(); };
 const _vAcc = vAccueil; vAccueil = function(){ _vAcc(); if (C.devise || C.acc || C.naming) $("#gBody").insertAdjacentHTML("afterbegin", `<div class="panel" style="margin-bottom:12px;padding:10px 16px;border-left:5px solid ${C.acc || "var(--gold)"}"><b>${esc(C.name)}</b>${C.devise ? ` · <i>« ${esc(C.devise)} »</i>` : ""}${C.naming ? ` · 🏟️ ${C.naming.nom}` : ""}</div>`); };
+// =================== AMBIANCE DES GRANDS ÉVÉNEMENTS (Masters, Champions, Worlds, finales) ===================
+function bigStage(){ if (!M || M.m.pracc || M.m.friendly) return null; const L = C.league, lb = M.m.label || "";
+ if (L.phase === "worlds") return "Worlds"; if (L.phase === "grp" && L.grp) return L.grp.nom || "Champions";
+ if (L.phase === "br" && L.br && (L.br.k === "intl" || /finale/i.test(lb))) return L.br.nom || "Finale";
+ if (M.m.cup && L.cup && L.cup.ri === 3) return "Finale de la Coupe de France"; return null; }
+const HALL = {ac: null, on: store.get("hallSound") !== false, live: false, nodes: [], chantT: 0};
+function hallStart(){ const ev = bigStage(), pan = $("#vMatch .mv"); pan.classList.toggle("stage", !!ev); $("#mEvent").innerHTML = ""; $("#mCrowd") && $("#mCrowd").remove(); if (!ev) return;
+ const lb = (M.m.label || "").split(" · map")[0], city = (ev.match(/Masters (\S+)/) || [])[1];
+ $("#mEvent").innerHTML = `<div class="evb"><span class="evl">🏆 VCT ${/Champions|Worlds/.test(ev) ? "CHAMPIONS" : /Masters/.test(ev) ? "MASTERS" : "FINALE"}</span><b>${ev.toUpperCase()}</b><span class="evs">${lb.replace(ev + " · ", "")}${city ? " · " + city.toUpperCase() : ""} · 🔴 EN DIRECT · ${Math.round(rnd(9, 19))} 000 spectateurs</span></div>`;
+ const ar = $(".arena"); if (ar) ar.insertAdjacentHTML("beforeend", `<div class="crowd" id="mCrowd">${crowdSVG()}</div>`);
+ hallAudio(); }
+function crowdSVG(){ let g = "", x = 0; const W = 1400; while (x < W) { const h = 26 + Math.random() * 16, r = 9 + Math.random() * 4, y = 70 - h; g += `<circle cx="${x}" cy="${y}" r="${r}"/><rect x="${x - r * 1.5}" y="${y + r * .8}" width="${r * 3}" height="${h}" rx="${r}"/>`; if (Math.random() < .22) { const c = pick(["#e3203a", "#1f6bff", "#ffc94d", "#b04bff", "#fff"]); g += `<rect class="ls" x="${x + r}" y="${y - 30}" width="3" height="22" fill="${c}" style="animation-delay:${(Math.random() * 1.5).toFixed(2)}s"/>`; } if (Math.random() < .08) g += `<circle class="ph" cx="${x - 4}" cy="${y - 18}" r="3" style="animation-delay:${(Math.random() * 4).toFixed(1)}s"/>`; x += 18 + Math.random() * 10; }
+ return `<svg viewBox="0 0 ${W} 80" preserveAspectRatio="xMidYMax slice"><g fill="#07060d">${g}</g></svg>`; }
+function hallAC(){ try { HALL.ac = HALL.ac || new (window.AudioContext || window.webkitAudioContext)(); if (HALL.ac.state === "suspended") HALL.ac.resume(); return HALL.ac; } catch (e) { return null; } }
+let NOISE = null; const noiseBuf = ac => { if (NOISE) return NOISE; const n = ac.sampleRate * 2, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; l = (l + .02 * w) / 1.02; d[i] = l * 3.5 + w * .15; } return NOISE = b; };
+function hallAudio(){ if (!HALL.on || HALL.live) return; const ac = hallAC(); if (!ac) return; HALL.live = true; const mk = (f, q, v) => { const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf(ac); s.loop = true; bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q; g.gain.value = 0; s.connect(bp); bp.connect(g); g.connect(ac.destination); s.start(); g.gain.linearRampToValueAtTime(v, ac.currentTime + 2); HALL.nodes.push({s, g}); return g; };
+ HALL.bed = mk(520, .6, .07); mk(220, .8, .05); mk(1400, 1.2, .012);
+ clearInterval(HALL.chantT); HALL.chantT = setInterval(() => { if (!M || M.done || M.paused || !HALL.live) return; if (Math.random() < .5) hallChant(); }, 9000); }
+function hallBurst(f, q, v, dur, att = .12){ const ac = HALL.ac; if (!ac || !HALL.live) return; const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime; s.buffer = noiseBuf(ac); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + att); g.gain.exponentialRampToValueAtTime(.0008, t + dur); s.connect(bp); bp.connect(g); g.connect(ac.destination); s.start(t); s.stop(t + dur + .1); }
+function hallWhistle(){ const ac = HALL.ac; if (!ac || !HALL.live) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + Math.random() * .4, f = rnd(1800, 2600); o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.25, t + .25); o.frequency.linearRampToValueAtTime(f * .9, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.012, t + .05); g.gain.exponentialRampToValueAtTime(.0005, t + .7); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .8); }
+function hallCheer(k){ hallBurst(900, .45, .22 * k, 2.6, .18); hallBurst(2200, .8, .06 * k, 1.8, .1); if (k > .7) { hallWhistle(); hallWhistle(); } }
+function hallGroan(){ hallBurst(300, .9, .12, 1.4, .25); }
+function hallChant(){ const ac = HALL.ac; if (!ac || !HALL.live) return; [0, .45, 1.1, 1.3, 1.5].forEach((d, i) => setTimeout(() => hallBurst(1600, .9, .07, .12, .01), d * 1000 + (i > 1 ? 0 : 0))); setTimeout(() => hallBurst(700, .5, .09, 1.2, .1), 1700); }
+function hallKill(e){ if (!HALL.live) return; e.k.us ? hallCheer(.7) : (Math.random() < .6 ? hallBurst(500, .7, .07, 1.1, .2) : 0); const c = $("#mCrowd"); if (c && e.k.us) { c.classList.remove("jump"); void c.offsetWidth; c.classList.add("jump"); } }
+function hallRound(w){ if (!HALL.live) return; w ? hallCheer(1) : hallGroan(); }
+function hallStop(){ clearInterval(HALL.chantT); const ac = HALL.ac; if (ac) HALL.nodes.forEach(n => { try { n.g.gain.linearRampToValueAtTime(0, ac.currentTime + 1); setTimeout(() => n.s.stop(), 1200); } catch (e) {} }); HALL.nodes = []; HALL.live = false; }
+function hallBtn(){ if (!$("#vMatch .mv").classList.contains("stage")) return; $("#mCtrl").insertAdjacentHTML("beforeend", `<button class="chip ${HALL.on ? "on" : ""}" id="cHall">${HALL.on ? "🔊" : "🔇"} Ambiance</button>`); $("#cHall").onclick = () => { HALL.on = !HALL.on; store.set("hallSound", HALL.on); HALL.on ? hallAudio() : hallStop(); drawCtrl(); }; }
 // ---------- Worlds : les 2 finalistes des playoffs VCT EMEA affrontent les meilleures équipes des autres régions ----------
 const REGIONS = {Americas: [["Ironclad", 93, ["Rivet", "Bolt", "Anvilx", "Steel", "Gauge"]], ["Coyote Kings", 92, ["Mesa", "Howlr", "Dusty", "Cactus", "Ranger"]], ["Neon Syndicate", 94, ["Glitch", "Volt", "Chrome", "Wired", "Pixl"]]],
  Pacific: [["Kitsune Ronin", 94, ["Kaze", "Hikari", "Tsuki", "Sora", "Ryo"]], ["Monsoon", 92, ["Rain", "Delta", "Tide", "Gust", "Mist"]], ["Typhoon Seven", 93, ["Eye", "Swell", "Surge", "Reef", "Coral"]]],
