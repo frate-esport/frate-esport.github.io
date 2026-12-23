@@ -833,34 +833,12 @@ const sp2Gain = () => ["manche", "partner"].reduce((t, k) => t + (sp2Of(k) ? sp2
 const sp2Offer = (slot, mult) => Math.max(1, Math.round((1 + fans() / 2500 + C.tier) * mult));
 // maillot
 const MOTIFS = {uni: "Uni", rayures: "Rayures", degrade: "Dégradé", chevrons: "Chevrons", lys: "Fleurs de lys"};
-const kitOf = () => C.kit || {c1: "#e3203a", c2: "#1f6bff", motif: "degrade"};
-function kitSVG(k, txt, sz = 200){ const id = "kit" + Math.floor(Math.random() * 1e7); const hx = k.c1.replace("#", ""), lum = (parseInt(hx.slice(0, 2), 16) * .3 + parseInt(hx.slice(2, 4), 16) * .59 + parseInt(hx.slice(4, 6), 16) * .11) / 255, ink = lum > .62 ? "#111318" : "#ffffff";
- const body = "M70 26 Q84 22 88 18 Q100 30 112 18 Q116 22 130 26 L152 34 Q164 40 170 52 L182 84 Q174 92 160 94 L150 74 L148 190 Q100 198 52 190 L50 74 L40 94 Q26 92 18 84 L30 52 Q36 40 48 34 Z";
- const sleeveL = "M48 34 Q36 40 30 52 L18 84 Q26 92 40 94 L50 74 Z", sleeveR = "M152 34 Q164 40 170 52 L182 84 Q174 92 160 94 L150 74 Z";
- const mot = k.motif === "rayures" ? [0, 1, 2, 3, 4, 5].map(i => `<rect x="${56 + i * 16}" y="0" width="8" height="200" fill="${k.c2}"/>`).join("")
-  : k.motif === "degrade" ? `<rect x="0" y="0" width="200" height="200" fill="url(#${id}d)"/>`
-  : k.motif === "chevrons" ? [0, 1, 2].map(i => `<path d="M50 ${78 + i * 28} L100 ${104 + i * 28} L150 ${78 + i * 28} L150 ${90 + i * 28} L100 ${116 + i * 28} L50 ${90 + i * 28} Z" fill="${k.c2}" opacity=".9"/>`).join("")
-  : k.motif === "lys" ? [[74, 84], [126, 84], [100, 120], [74, 156], [126, 156], [100, 186]].map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.6)" d="M0 -20 C6 -12 6 -4 0 4 C-6 -4 -6 -12 0 -20 Z M-3 4 C-14 -6 -22 2 -14 10 C-10 6 -6 6 -3 8 Z M3 4 C14 -6 22 2 14 10 C10 6 6 6 3 8 Z M-10 10 L10 10 L10 14 L-10 14 Z" fill="${k.c2}" opacity=".55"/>`).join("") : "";
- return `<svg viewBox="0 0 200 210" width="${sz}" height="${sz * 1.05}" style="filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))"><defs>
- <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="${k.c1}" stop-opacity="0"/><stop offset="1" stop-color="${k.c2}"/></linearGradient>
- <clipPath id="${id}c"><path d="${body}"/></clipPath>
- <linearGradient id="${id}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".22" stop-color="#000" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset=".78" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
- <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
- <pattern id="${id}m" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".55" fill="#000" opacity=".22"/></pattern></defs>
- <path d="${body}" fill="${k.c1}"/>
- <g clip-path="url(#${id}c)">${mot}
-  <path d="${sleeveL}" fill="${k.c2}" opacity=".85"/><path d="${sleeveR}" fill="${k.c2}" opacity=".85"/>
-  <path d="M18 84 Q26 92 40 94 L42 88 Q28 86 21 78 Z" fill="${k.c1}"/><path d="M182 84 Q174 92 160 94 L158 88 Q172 86 179 78 Z" fill="${k.c1}"/>
-  <rect x="50" y="70" width="7" height="130" fill="${k.c2}" opacity=".9"/><rect x="143" y="70" width="7" height="130" fill="${k.c2}" opacity=".9"/>
-  <rect width="200" height="210" fill="url(#${id}m)"/><rect width="200" height="210" fill="url(#${id}sh)"/><rect width="200" height="210" fill="url(#${id}v)"/>
-  <path d="M70 60 Q76 120 66 190" stroke="#000" stroke-opacity=".12" stroke-width="5" fill="none"/><path d="M132 64 Q124 130 136 190" stroke="#000" stroke-opacity=".1" stroke-width="5" fill="none"/><path d="M96 130 Q104 160 98 194" stroke="#fff" stroke-opacity=".08" stroke-width="6" fill="none"/>
-  <path d="M50 74 L50 190" stroke="#000" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 2"/><path d="M150 74 L150 190" stroke="#000" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 2"/>
- </g>
- <path d="M88 18 Q100 30 112 18 Q108 36 100 44 Q92 36 88 18 Z" fill="#0b0c12"/><path d="M86 17 Q100 34 114 17" fill="none" stroke="${k.c2}" stroke-width="5" stroke-linecap="round"/><path d="M88 19 Q100 40 100 44 Q100 40 112 19" fill="none" stroke="${k.c2}" stroke-width="2.5" opacity=".9"/>
- <path d="${body}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/>
- <foreignObject x="112" y="50" width="22" height="22"><div xmlns="http://www.w3.org/1999/xhtml">${teamLogo({me: true}, 20)}</div></foreignObject>
- <text x="78" y="64" text-anchor="middle" font-size="7" font-weight="900" font-family="Inter,Arial" fill="${ink}" opacity=".85">FRATÉ</text>
- ${txt ? `<text x="100" y="${txt.length > 10 ? 110 : 112}" text-anchor="middle" font-size="${txt.length > 10 ? 11 : 15}" font-weight="900" font-family="Inter,Arial" fill="${ink}" stroke="${ink === "#ffffff" ? "#000" : "#fff"}" stroke-opacity=".35" stroke-width=".6" letter-spacing=".04em">${txt.toUpperCase()}</text>` : ""}</svg>`; }
+const kitOf = () => (C.kit && C.kit.base) ? C.kit : {base: /eclipse/i.test(C.name) ? "third" : /prime/i.test(C.name) ? "rose" : "bleu", hue: 0, sat: 1, br: 1};
+// maillots : les vrais modèles Fraté du site, avec teinte réglable et sponsor sur la poitrine
+const KITS = {bleu: "Domicile (bleu)", rose: "Extérieur (rose)", third: "Third (rouge)"};
+function kitSVG(k, txt, sz = 200){ const base = KITS[k.base] ? k.base : "bleu", f = `hue-rotate(${k.hue || 0}deg) saturate(${k.sat == null ? 1 : k.sat}) brightness(${k.br == null ? 1 : k.br})`;
+ return `<div style="position:relative;width:${sz}px;height:${Math.round(sz * 1.18)}px;display:inline-block;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))"><img src="../../stream/kit-${base}.webp" alt="Maillot" style="width:100%;height:100%;object-fit:contain;filter:${f}">
+ ${txt ? `<span style="position:absolute;left:50%;top:${base === "third" ? 47 : 45}%;transform:translateX(-50%) rotate(-1deg);font:900 ${Math.round(sz * (txt.length > 10 ? .07 : .095))}px Inter,Arial,sans-serif;color:#fff;letter-spacing:.05em;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;opacity:.95">${txt.toUpperCase()}</span>` : ""}</div>`; }
 // grand livre : une ligne par match
 function ledgerAdd(items, cr0){ const sum = Object.values(items).reduce((a, b) => a + b, 0), rest = C.credits - cr0 - sum; if (rest) items["Primes et bonus"] = rest;
  const other = C.lastCr != null ? cr0 - C.lastCr - (C.preMatchDelta || 0) : 0; if (other) items["Mercato, matériel, événements"] = other;
@@ -891,12 +869,14 @@ function clubTop(){ const lv = C.base || 0, nx = BASES[lv + 1], k = kitOf(), sp 
  return `<div class="two" style="margin-bottom:16px"><div class="panel"><h2>🏗️ Structure du club</h2><div class="row" style="gap:6px;flex-wrap:wrap;margin:8px 0">${BASES.map((b, i) => `<div style="flex:1;min-width:110px;padding:10px;border-radius:12px;text-align:center;background:${i <= lv ? "rgba(61,220,132,.12)" : "rgba(255,255,255,.04)"};border:1px solid ${i === lv ? "var(--gold)" : "rgba(255,255,255,.08)"}"><div style="font-size:26px">${b.nom.split(" ")[0]}</div><b style="font-size:13px">${b.nom.replace(/^\S+\s/, "")}</b><div class="small">${i <= lv ? (i === lv ? "▶ actuel" : "✔") : b.prix + " cr"}</div></div>`).join("")}</div>
  <p class="sub">${baseOf().d}${baseOf().upk ? ` Entretien : −${baseOf().upk} cr par match.` : ""}</p>${nx ? `<p class="small" style="margin:6px 0">Prochaine étape : <b>${nx.nom}</b> · ${nx.d} Entretien ${nx.upk} cr/match.</p><button class="btn" id="bBase" ${C.credits >= nx.prix ? "" : "disabled"}>Passer à ${nx.nom} · ${nx.prix} cr</button>` : `<p class="up">Niveau max atteint 🏟️</p>`}</div>
  <div class="panel"><h2>👕 Maillot</h2><div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div id="kitP">${kitSVG(k, spn, 170)}</div><div style="flex:1;min-width:180px">
- <p class="small">Couleur principale</p><input type="color" id="kc1" value="${k.c1}"> <p class="small" style="margin-top:6px">Couleur secondaire</p><input type="color" id="kc2" value="${k.c2}">
- <p class="small" style="margin-top:6px">Motif</p><div class="opts">${Object.entries(MOTIFS).map(([m, n]) => `<button class="chip ${k.motif === m ? "on" : ""}" data-km="${m}">${n}</button>`).join("")}</div>
- <button class="btn sm" id="bKit" style="margin-top:10px" ${C.kitS === C.season || C.credits < 20 ? "disabled" : ""}>${C.kitS === C.season ? "✔ Maillot de la saison sorti" : "🚀 Sortir ce maillot (20 cr)"}</button><p class="small">Une sortie par saison : gros boost de fans.${sp ? "" : " Signe un sponsor maillot (Finances) pour l'afficher dessus."}</p></div></div></div></div>`; }
+ <p class="small">Modèle</p><div class="opts">${Object.entries(KITS).map(([m, n]) => `<button class="chip ${k.base === m ? "on" : ""}" data-km="${m}">${n}</button>`).join("")}</div>
+ <p class="small" style="margin-top:8px">Teinte</p><input type="range" id="kh" min="-180" max="180" value="${k.hue || 0}" style="width:100%">
+ <p class="small">Intensité des couleurs</p><input type="range" id="ks" min="0" max="2" step=".05" value="${k.sat == null ? 1 : k.sat}" style="width:100%">
+ <p class="small">Clair / foncé</p><input type="range" id="kb" min=".5" max="1.4" step=".02" value="${k.br == null ? 1 : k.br}" style="width:100%">
+ <button class="btn sm" id="bKit" style="margin-top:10px" ${C.kitS === C.season || C.credits < 20 ? "disabled" : ""}>${C.kitS === C.season ? "✔ Maillot de la saison sorti" : "🚀 Sortir ce maillot (20 cr)"}</button><p class="small">Une sortie par saison : gros boost de fans. Ce sont les vrais modèles Fraté, tu peux changer leur teinte.${sp ? "" : " Signe un sponsor maillot (Finances) pour l'afficher dessus."}</p></div></div></div></div>`; }
 function bindClubTop(){ if ($("#bBase")) $("#bBase").onclick = () => { const nx = BASES[(C.base || 0) + 1]; confirmBox(`Passer à ${nx.nom} pour ${nx.prix} crédits ?`, () => { C.credits -= nx.prix; C.base = (C.base || 0) + 1; C.league.news.push(`🏗️ ${C.name} emménage : ${nx.nom} !`); tweet(`${C.name} passe à ${nx.nom.replace(/^\S+\s/, "")}, le club grandit 📈`); addFans(60 + fans() * .05); save(); drawGame(); celebrate({ico: nx.nom.split(" ")[0], title: "LE CLUB GRANDIT", sub: `${nx.nom} · ${nx.d}`, big: true, blue: true}); }); };
- const upd = () => { const k = kitOf(); C.kit = {c1: $("#kc1").value, c2: $("#kc2").value, motif: k.motif}; save(); const sp = sponsor(); $("#kitP").innerHTML = kitSVG(C.kit, sp ? sp.nom.replace(/^\S+\s/, "") : "", 170); };
- $("#kc1").oninput = upd; $("#kc2").oninput = upd; $$("[data-km]").forEach(b => b.onclick = () => { C.kit = Object.assign({}, kitOf(), {motif: b.dataset.km}); save(); drawGame(); });
+ const upd = () => { C.kit = Object.assign({}, kitOf(), {hue: +$("#kh").value, sat: +$("#ks").value, br: +$("#kb").value}); save(); const sp = sponsor(); $("#kitP").innerHTML = kitSVG(C.kit, sp ? sp.nom.replace(/^\S+\s/, "") : "", 170); };
+ $("#kh").oninput = upd; $("#ks").oninput = upd; $("#kb").oninput = upd; $$("[data-km]").forEach(b => b.onclick = () => { C.kit = Object.assign({}, kitOf(), {base: b.dataset.km}); save(); drawGame(); });
  if ($("#bKit")) $("#bKit").onclick = () => { C.credits -= 20; C.kitS = C.season; const g = Math.round(80 + fans() * .08); addFans(g); C.league.news.push(`👕 Nouveau maillot de ${C.name} dévoilé : +${g} fans !`); tweet(`Le nouveau maillot de ${C.name} est trop propre 😍👕`, Math.round(rnd(500, 2000))); save(); drawGame(); celebrate({ico: kitSVG(kitOf(), (sponsor() ? sponsor().nom.replace(/^\S+\s/, "") : ""), 160), title: "NOUVEAU MAILLOT", sub: `+${g} fans`, blue: true}); }; }
 // ---------- circuit façon VCT : étapes de la saison ----------
 const CITIES = ["Bangkok", "Toronto", "Madrid", "Shanghai", "Tokyo", "Berlin", "Londres", "Séoul", "São Paulo", "Reykjavik", "Paris", "Los Angeles", "Istanbul", "Singapour", "Copenhague", "Mexico", "Sydney", "Rome"];
