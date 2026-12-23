@@ -806,7 +806,7 @@ function rollEvent(){
  if (bench.length) { const w = pick(bench), pr = Math.round(valueOf(P(w.id), w.form + prog(w)) * .8); E.push({t: "😠 Un joueur veut partir", d: `${nm(w)} n'a pas joué depuis ${w.bench} matchs et demande son départ.`, o: [[`Le vendre (+${pr} cr)`, () => { if (C.squad.length <= 5) return "Impossible : il te faut 5 joueurs. Il reste, mais il boude."; C.credits += pr; C.squad = C.squad.filter(s => s !== w); return `${nm(w)} quitte le club.`; }], ["Lui promettre du temps de jeu", () => { w.form = Math.max(-3, w.form - 1); w.bench = 0; return `${nm(w)} reste… pour l'instant. Fais-le jouer !`; }]]}); }
  qEv(pick(E)); setTimeout(showEv, CQ.length || $("#cele") ? 4500 : 400);
 }
-let EVQ = null;
+let EVQ = null, NOGO = false;
 function showEv(){ if (!EVQ && EVQS.length) EVQ = EVQS.shift(); if (!EVQ) return; const ev = EVQ; EVQ = null;
  { modal(`<h3>${ev.t}</h3><p style="margin:8px 0 14px">${ev.d}</p><div class="row" style="flex-wrap:wrap">${ev.o.map((o, i) => `<button class="btn ${i ? "alt" : ""}" data-ev="${i}">${o[0]}</button>`).join("")}</div>${ev.free ? `<p class="small" style="margin:14px 0 6px">✍️ Ou réponds avec tes propres mots :</p><textarea id="evTxt" rows="2" maxlength="180" style="width:100%" placeholder="Ex : Respect à eux, mais on était plus forts ce soir. Gros match de Zolax !"></textarea><button class="btn sm" id="evFree" style="margin-top:6px">Envoyer ma réponse</button>` : ""}`);
   if ($("#evFree")) $("#evFree").onclick = () => { const v = $("#evTxt").value.trim(); if (!v) return; const r = ev.free(v); C.league.news.push(`🎤 ${r}`); save(); modal(`<h3>${ev.t}</h3><p style="margin:8px 0 14px">${r}</p><div class="row"><button class="btn" id="evOk">OK</button></div>`); $("#evOk").onclick = () => { closeModal(); drawGame(); if (EVQS.length) setTimeout(showEv, 350); }; };
@@ -1529,7 +1529,7 @@ const drawLine = () => { const su = M.last || {ub: "pistol", tb: "pistol"}, cp =
 function drawCtrl(){
  if (M.done) { const m = M.m, ser = m.wa != null && !m.cup, me = m.a === 0, win = M.sa > M.sb, mw = (me ? m.wa : m.wb) + (win ? 1 : 0), ow = (me ? m.wb : m.wa) + (win ? 0 : 1), more = ser && mw < NEED(m) && ow < NEED(m);
   $("#mCtrl").innerHTML = more ? `<span class="small" style="font-weight:800">Série : ${mw} - ${ow}</span><button class="btn" id="cNext">Map suivante ▶</button><button class="btn sm alt" id="cBack">Menu</button>` : `<button class="btn" id="cBack">Retour au menu →</button>`;
-  $("#cBack").onclick = afterMatch; if ($("#cNext")) $("#cNext").onclick = () => { const lab = m.label; afterMatch(); const nm = nextMatch(); if (nm && nm.m.label === lab) openVeto(nm); }; return; }
+  $("#cBack").onclick = afterMatch; if ($("#cNext")) $("#cNext").onclick = () => { const lab = m.label; NOGO = true; try { afterMatch(); } finally { NOGO = false; } const nm = nextMatch(); if (nm && nm.m.label === lab && nm.m.mapList) { nm.m.map = nm.m.mapList[nm.m.maps.length]; window.scrollTo(0, 0); startMatch(nm); } else go(); }; return; }
  $("#mCtrl").innerHTML = `${SPEEDS.map(([n], k) => `<button class="chip ${M.speed === k ? "on" : ""}" data-sp="${k}">${n}</button>`).join("")}
  <button class="btn sm alt" id="cPause">${M.paused ? "▶ Reprendre" : "⏸ Pause"}</button><button class="btn sm alt" id="cTO" ${M.timeouts ? "" : "disabled"}>📢 Temps mort (${M.timeouts})</button><button class="btn sm alt" id="cEnd">Aller au résultat ⏩</button>`;
  $$("[data-sp]").forEach(b => b.onclick = () => { M.speed = +b.dataset.sp; drawCtrl(); });
@@ -1655,7 +1655,7 @@ function afterMatch(){
  const curS = (L.phase === "grp" && L.grp && L.grp.cur) || (L.phase === "br" && L.br && L.br.cur) || (L.phase === "playoffs" && L.po && L.po.cur) || (L.phase === "worlds" && L.wo && L.wo.cur) || null;
  const midSeries = M.m.wa != null && !!curS && curS.label === M.m.label; // pas d'interview ni d'événement entre deux maps d'un BO
  const iv = !midSeries && (big || riv || Math.random() < .55) ? interviewEv(win, a, b, opp, big) : null, sev = !midSeries && L.phase !== "fin" ? seasonEvents() : null;
- autoLineup(); cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; go();
+ autoLineup(); cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; if (!NOGO) go();
  if (iv) qEv(iv); if (sev) qEv(sev); if (!midSeries && L.mc % 5 === 0 && L.phase !== "fin") qEv(fanVote()); const ad = !midSeries && L.phase !== "fin" ? imageOffer() : null; if (ad) qEv(ad); if (!iv && !sev && !midSeries && L.phase !== "fin") { const off = mercatoLife(); if (off) qEv(off); else rollEvent(); }
  if (EVQ || EVQS.length) setTimeout(showEv, CQ.length || $("#cele") ? 4500 : 400);
 }
