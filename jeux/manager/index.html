@@ -1298,9 +1298,10 @@ function afterMatch(){
  }
  C.credits = Math.max(0, C.credits); ledgerAdd(LI, cr0);
  if (L.cup && !L.cup.out && L.cup.champion == null && L.cup.ri < 4 && (L.mc || 0) >= CUPAT[L.cup.ri] && !M.m.cup) L.cup.due = true;
- const iv = (big || riv || Math.random() < .55) ? interviewEv(win, a, b, opp, big) : null, sev = L.phase !== "fin" ? seasonEvents() : null;
+ const midSeries = M.m.wa != null && !M.m.done; // pas d'interview ni d'événement entre deux maps d'un BO
+ const iv = !midSeries && (big || riv || Math.random() < .55) ? interviewEv(win, a, b, opp, big) : null, sev = !midSeries && L.phase !== "fin" ? seasonEvents() : null;
  autoLineup(); cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; go();
- if (iv) qEv(iv); if (sev) qEv(sev); if (!iv && !sev && L.phase !== "fin") { const off = mercatoLife(); if (off) qEv(off); else rollEvent(); }
+ if (iv) qEv(iv); if (sev) qEv(sev); if (!iv && !sev && !midSeries && L.phase !== "fin") { const off = mercatoLife(); if (off) qEv(off); else rollEvent(); }
  if (EVQ || EVQS.length) setTimeout(showEv, CQ.length || $("#cele") ? 4500 : 400);
 }
 // ---------- Worlds : les 2 finalistes des playoffs VCT EMEA affrontent les meilleures équipes des autres régions ----------
