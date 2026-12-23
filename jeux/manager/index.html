@@ -14,7 +14,32 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:url(../.
 body::after{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(120deg,rgba(227,32,58,.12),rgba(11,18,48,.0) 40%,rgba(31,107,255,.12) 70%,rgba(227,32,58,.08));background-size:300% 300%;animation:flow 18s ease infinite;pointer-events:none}
 @keyframes drift{from{transform:translate(-4%,-3%) rotate(-4deg) scale(1)}to{transform:translate(4%,3%) rotate(4deg) scale(1.08)}}
 @keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-.mapwrap{position:relative;margin:4px auto 10px;max-width:640px}
+.mapwrap{position:relative;margin:4px auto 10px;max-width:640px;width:100%}
+.panel.mv{max-width:1180px}
+.arena{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,640px) minmax(150px,210px);gap:14px;justify-content:center;align-items:start;margin-top:6px}
+@media(max-width:900px){.arena{grid-template-columns:1fr 1fr}.arena .mapwrap{grid-column:1/-1;grid-row:1}}
+.mframe{position:relative;border-radius:18px;padding:3px;background:linear-gradient(135deg,rgba(61,220,132,.55),rgba(120,90,255,.25) 50%,rgba(255,77,99,.55));box-shadow:0 0 40px -8px rgba(120,90,255,.45),inset 0 0 0 1px rgba(255,255,255,.06)}
+.mframe #mMap{border:0;border-radius:15px}
+.mframe i{position:absolute;width:22px;height:22px;border:3px solid #ffc94d;z-index:2;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,201,77,.7))}
+.mframe .c1{top:-4px;left:-4px;border-right:0;border-bottom:0;border-top-left-radius:10px}.mframe .c2{top:-4px;right:-4px;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.mframe .c3{bottom:-4px;left:-4px;border-right:0;border-top:0;border-bottom-left-radius:10px}.mframe .c4{bottom:-4px;right:-4px;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.tpan{display:flex;flex-direction:column;gap:6px}
+.tpan h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 2px;display:flex;align-items:center;gap:6px}
+.tpan.us h4{color:#3ddc84}.tpan.them h4{color:#ff4d63;flex-direction:row-reverse}
+.pc{position:relative;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:linear-gradient(90deg,rgba(61,220,132,.16),rgba(255,255,255,.03));border:1px solid rgba(61,220,132,.25);transition:all .25s;overflow:hidden}
+.them .pc{flex-direction:row-reverse;text-align:right;background:linear-gradient(270deg,rgba(255,77,99,.16),rgba(255,255,255,.03));border-color:rgba(255,77,99,.25)}
+.pc .av{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:13px;background:rgba(61,220,132,.25);flex:none}.them .pc .av{background:rgba(255,77,99,.25)}
+.pc .nm{flex:1;min-width:0}.pc b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc small{font-size:10.5px;color:var(--mut)}
+.pc .kk{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}.pc .kk small{display:block;font-size:9px;font-weight:600}
+.pc .hp{position:absolute;left:0;bottom:0;height:3px;background:#3ddc84;transition:width .3s}.them .pc .hp{background:#ff4d63;left:auto;right:0}
+.pc.dead{opacity:.38;filter:grayscale(1)}.pc.dead .av::after{content:"💀";position:absolute;font-size:16px}.pc.dead .hp{width:0!important}
+.pc.flash{box-shadow:0 0 0 2px #ffc94d,0 0 18px rgba(255,201,77,.6)}
+.kban{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);pointer-events:none;z-index:4;text-align:center;animation:kb 1.6s ease forwards}
+.kban .med{display:flex;gap:4px;justify-content:center;margin-bottom:6px}.kban .med i{width:16px;height:16px;transform:rotate(45deg);background:#3a3f55;border:2px solid #ffc94d}.kban .med i.on{background:#ffc94d;box-shadow:0 0 12px #ffc94d}
+.kban .ln{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:10px;background:rgba(8,10,18,.88);border:1px solid rgba(255,201,77,.55);font-weight:900;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
+.kban .k{color:#7dffb2}.kban .v{color:#ff8a96;text-decoration:line-through;text-decoration-thickness:2px}.kban .w{font-size:11px;color:#ffc94d;letter-spacing:.08em;text-transform:uppercase}
+.kban .tag{font-size:12px;letter-spacing:.2em;color:#ffc94d;margin-top:6px}
+@keyframes kb{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.06)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
 #mMap{width:100%;aspect-ratio:1000/920;display:block;border-radius:16px;border:1px solid var(--bd);background:#0b0e1a}
 .maplg{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mut);margin-top:6px}.maplg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:16px}
@@ -184,7 +209,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div class="score" style="display:none"><div class="t" id="mA"></div><div class="s" id="mS">0 - 0</div><div class="t" id="mB"></div></div><div id="mBar" style="display:none"></div>
  <div class="hud"><div class="hA"><span class="hl" id="hLogoA"></span><b id="hNameA"></b><span class="hs" id="hSa">0</span></div><div class="hC"><small id="hRnd">MANCHE 1</small><b id="hPh">PISTOL</b></div><div class="hB"><span class="hs" id="hSb">0</span><b id="hNameB"></b><span class="hl" id="hLogoB"></span></div></div>
  <div class="hstrip" id="hStrip"></div>
- <div class="mapwrap"><canvas id="mMap" width="1000" height="920"></canvas><div class="tob hide" id="mTO"></div><div class="maplg"><span><i style="background:#3ddc84"></i>Ton équipe</span><span><i style="background:#ff4d63"></i>Adversaires</span><span id="mSide"></span></div></div>
+ <div class="arena"><div class="tpan us" id="pUs"></div><div class="mapwrap"><div class="mframe"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><canvas id="mMap" width="1000" height="920"></canvas></div><div class="tob hide" id="mTO"></div><div class="maplg"><span><i style="background:#3ddc84"></i>Ton équipe</span><span><i style="background:#ff4d63"></i>Adversaires</span><span id="mSide"></span></div></div><div class="tpan them" id="pThem"></div></div>
  <div class="coach" id="mCoach"></div>
  <div class="moment" id="mMom"></div>
  <div class="lineup" id="mLine"></div>
@@ -632,7 +657,7 @@ function simRound(su, edge){
    if (t >= pl.commit && t <= pl.commit + .1) lg += 1.8; // utilitaires d'entrée (flash)
    lg += (mates(A, a, pa) - mates(D, d, pd)) * 1.2; if (planted && t > plantT) lg += .6; // post-plant : l'attaque tient le spike
    const pA = 1 / (1 + Math.exp(-lg / 5)), aw = Math.random() < pA, win = aw ? a : d, lose = aw ? d : a;
-   lose.alive = false; lose.die = t + .006; win.kills++; kills.push({t: t + .006, w: win.wpn, k: win, v: lose, from: pos.get(win), to: pos.get(lose)}); if (!first) first = {k: win, v: lose}; busy.add(a); busy.add(d); } }
+   lose.alive = false; lose.die = t + .006; win.kills++; kills.push({t: t + .006, w: win.wpn, hs: Math.random() < .3, k: win, v: lose, from: pos.get(win), to: pos.get(lose)}); if (!first) first = {k: win, v: lose}; busy.add(a); busy.add(d); } }
   const aA = A.filter(x => x.alive), aD = D.filter(x => x.alive);
   if (!planted && t >= pl.commit && t < .8) { const c = aA.find(x => { const p = pos.get(x); return p && Math.hypot(p.x - T.site.x, p.y - T.site.y) < .06; }); if (c) { planted = true; plantT = t + .03; } }
   if (!aA.length) { endT = t + .01; atkWin = false; } else if (!aD.length) { endT = t + .01; atkWin = true; } else if (planted && t >= plantT + .3) { endT = t; atkWin = true; } else if (!planted && t >= .85) { endT = t; atkWin = false; }
@@ -667,9 +692,30 @@ function drawOverlay(c, p){ c.fillStyle = "rgba(255,255,255,.5)"; c.font = "800 
  const secs = planted ? Math.max(0, 45 * (1 - (p - pl.plantT) / .3)) : Math.max(0, 100 * (1 - p / .85)), mm = Math.floor(secs / 60), ss = Math.floor(secs % 60);
  c.fillStyle = "rgba(6,8,14,.8)"; c.beginPath(); c.roundRect(MW / 2 - 70, 12, 140, 44, 10); c.fill(); c.fillStyle = planted ? "#ff4d63" : "#fff"; c.font = "900 28px Inter,system-ui"; c.textAlign = "center"; c.fillText(planted ? `💣 0:${String(ss).padStart(2, "0")}` : `${mm}:${String(ss).padStart(2, "0")}`, MW / 2, 45);
  const al = A => A.filter(a => a.die == null || a.die > p).length; c.font = "800 16px Inter,system-ui"; c.fillStyle = "#3ddc84"; c.textAlign = "right"; c.fillText(`${al(su(R, true))} vivants`, MW / 2 - 84, 40); c.fillStyle = "#ff4d63"; c.textAlign = "left"; c.fillText(`${al(su(R, false))} vivants`, MW / 2 + 84, 40);
- const feed = R.kills.filter(e => e.t <= p && p - e.t < .25).slice(-5), nm = a => a.us ? (M.line[a.k] ? M.line[a.k].p.nom : "?") : (M.ol && M.ol[a.k] ? M.ol[a.k].nom : "?");
- feed.forEach((e, i) => { const y = 78 + i * 34, a = Math.min(1, (.25 - (p - e.t)) / .05); c.globalAlpha = a; const txt = `${nm(e.k)}  ${(e.w || "").toLowerCase()}  ${nm(e.v)}`; c.font = "800 15px Inter,system-ui"; const w = c.measureText(txt).width + 26;
-  c.fillStyle = e.k.us ? "rgba(20,60,40,.85)" : "rgba(70,18,26,.85)"; c.beginPath(); c.roundRect(MW - 18 - w, y, w, 28, 6); c.fill(); c.textAlign = "right"; c.fillStyle = e.k.us ? "#7dffb2" : "#ff8a96"; c.fillText(txt, MW - 31, y + 19); c.globalAlpha = 1; }); }
+ const feed = R.kills.filter(e => e.t <= p && p - e.t < .3).slice(-5), nm = a => a.us ? (M.line[a.k] ? M.line[a.k].p.nom : "?") : (M.ol && M.ol[a.k] ? M.ol[a.k].nom : "?");
+ feed.forEach((e, i) => { const y = 70 + i * 48, a = Math.min(1, (.3 - (p - e.t)) / .05), slide = Math.max(0, 1 - (p - e.t) / .015); c.globalAlpha = a; c.textBaseline = "middle";
+  const kn = nm(e.k), vn = nm(e.v), wn = (e.w || "").toUpperCase(); c.font = "800 20px Inter,system-ui"; const kw = c.measureText(kn).width, vw = c.measureText(vn).width; c.font = "900 14px Inter,system-ui"; const ww = c.measureText(wn).width + 40 + (e.hs ? 24 : 0);
+  const W2 = kw + vw + ww + 48, x0 = MW - 16 - W2 + slide * 80, kc = e.k.us ? "#3ddc84" : "#ff4d63", vc = e.v.us ? "#3ddc84" : "#ff4d63";
+  const g = c.createLinearGradient(x0, 0, x0 + W2, 0); g.addColorStop(0, e.k.us ? "rgba(20,70,45,.92)" : "rgba(80,18,28,.92)"); g.addColorStop(.5, "rgba(10,12,20,.9)"); g.addColorStop(1, e.v.us ? "rgba(20,70,45,.92)" : "rgba(80,18,28,.92)");
+  c.fillStyle = g; c.beginPath(); c.roundRect(x0, y, W2, 40, 5); c.fill(); c.fillStyle = kc; c.fillRect(x0, y, 5, 40); c.fillStyle = vc; c.fillRect(x0 + W2 - 5, y, 5, 40);
+  if (e.k.us && i === feed.length - 1 && p - e.t < .04) { c.strokeStyle = "#ffc94d"; c.lineWidth = 2; c.beginPath(); c.roundRect(x0, y, W2, 40, 5); c.stroke(); }
+  c.font = "800 20px Inter,system-ui"; c.textAlign = "left"; c.fillStyle = e.k.us ? "#9dffc4" : "#ffa3ad"; c.fillText(kn, x0 + 14, y + 21);
+  let wx = x0 + 14 + kw + 10; c.fillStyle = "rgba(255,255,255,.1)"; c.beginPath(); c.roundRect(wx, y + 9, ww - 6, 22, 3); c.fill(); c.font = "900 14px Inter,system-ui"; c.fillStyle = "#fff"; c.fillText(wn, wx + 6, y + 21);
+  wx += c.measureText(wn).width + 10; if (e.hs) { c.fillStyle = "#ffc94d"; c.fillText("◎", wx, y + 21); wx += 18; } c.fillStyle = "#fff"; c.beginPath(); c.moveTo(wx, y + 14); c.lineTo(wx + 10, y + 20); c.lineTo(wx, y + 26); c.fill();
+  c.font = "800 20px Inter,system-ui"; c.fillStyle = e.v.us ? "#9dffc4" : "#ffa3ad"; c.globalAlpha = a * .8; c.fillText(vn, x0 + W2 - 14 - vw, y + 21); c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(x0 + W2 - 14 - vw, y + 21, vw, 1.5); c.globalAlpha = 1; });
+ c.textBaseline = "alphabetic"; arenaUpdate(p); }
+const esc = t => String(t).replace(/[&<>"]/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[ch]);
+function arenaUpdate(p){ if (!M || !$("#pUs")) return; const R = ANIM && ANIM.R; const nmU = k => M.line[k] ? M.line[k].p : {nom: "?", role: ""}, nmT = k => M.ol && M.ol[k] ? M.ol[k] : {nom: "?", role: ""};
+ const st = (us, k) => { if (!R) return {dead: false, kills: 0, w: ""}; const a = su(R, us).find(x => x.k === k); const dead = a && a.die != null && a.die <= p, kills = R.kills.filter(e => e.k === a && e.t <= p).length; return {dead, kills, w: a ? a.wpn : "", hp: dead ? 0 : Math.max(25, 100 - R.kills.filter(e => e.t <= p && e.v.us === us).length * 8)}; };
+ const key = R ? R.kills.filter(e => e.t <= p).length + "|" + (M.n || 0) : "x" + (M.n || 0); if (M.arKey === key) return; const fresh = R ? R.kills.filter(e => e.t <= p && p - e.t < .02) : [];
+ if (R && M.arKey && M.arKey.split("|")[1] === key.split("|")[1]) fresh.forEach(e => { if (e.k.us) killBanner(e, R, p); }); M.arKey = key;
+ const card = (us, k) => { const pp = us ? nmU(k) : nmT(k), s2 = st(us, k), fl = fresh.some(e => e.k.us === us && e.k.k === k); return `<div class="pc ${s2.dead ? "dead" : ""} ${fl ? "flash" : ""}"><div class="av">${esc(String(pp.nom || "?").slice(0, 2).toUpperCase())}</div><div class="nm"><b>${esc(pp.nom || "?")}</b><small>${esc(pp.role || pp.poste || "")}${s2.w ? " · " + esc(s2.w) : ""}</small></div><div class="kk">${s2.kills}<small>KILLS</small></div><div class="hp" style="width:${s2.hp ?? 100}%"></div></div>`; };
+ $("#pUs").innerHTML = `<h4>🟢 ${esc(C.name || "Ton équipe")}</h4>` + [0, 1, 2, 3, 4].map(k => card(true, k)).join("");
+ $("#pThem").innerHTML = `<h4>🔴 ${esc(M.opp.nom)}</h4>` + [0, 1, 2, 3, 4].map(k => card(false, k)).join(""); }
+function killBanner(e, R, p){ const wrap = $(".mapwrap"); if (!wrap) return; const n = R.kills.filter(x => x.k === e.k && x.t <= p).length, nm = M.line[e.k.k] ? M.line[e.k.k].p.nom : "?", vn = M.ol && M.ol[e.v.k] ? M.ol[e.v.k].nom : "?";
+ const TAG = ["", "", "DOUBLE KILL", "TRIPLE KILL", "QUADRA KILL", "ACE !"]; const old = wrap.querySelector(".kban"); if (old) old.remove(); const d = document.createElement("div"); d.className = "kban";
+ d.innerHTML = `<div class="med">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div><div class="ln"><span class="k">${esc(nm)}</span><span class="w">${esc(e.w || "")}${e.hs ? " ◎" : ""} ▶</span><span class="v">${esc(vn)}</span></div>${TAG[Math.min(5, n)] ? `<div class="tag">${TAG[Math.min(5, n)]}</div>` : ""}`;
+ wrap.appendChild(d); setTimeout(() => d.remove(), 1700); }
 const su = (R, us) => [...R.A, ...R.D].filter(a => a.us === us);
 function mapInit(){ cancelAnimationFrame(mapRaf); M.lay = layout(M.m.map); ANIM = null; drawMap(0); }
 function mapRound(su, R){
@@ -716,7 +762,8 @@ function drawMapCore(p){
  ANIM.dots.forEach(d => { const until = d.die != null ? Math.min(p, d.die) : p; c.strokeStyle = d.us ? "rgba(61,220,132,.18)" : "rgba(255,77,99,.16)"; c.lineWidth = 3; c.beginPath(); for (let t = 0; t <= until; t += .02) { const q = posAt(d.wp, t); t === 0 ? c.moveTo(X(q.x), Y(q.y)) : c.lineTo(X(q.x), Y(q.y)); } c.stroke(); });
  // spike
  if (ANIM.R) { ANIM.R.smokes.forEach(s => { if (p < s.t0 || p > s.t1) return; const a = Math.min(1, (p - s.t0) / .02, (s.t1 - p) / .03); const gr = c.createRadialGradient(X(s.x), Y(s.y), 0, X(s.x), Y(s.y), X(s.r)); gr.addColorStop(0, `rgba(190,200,220,${.85 * a})`); gr.addColorStop(.75, `rgba(150,160,185,${.7 * a})`); gr.addColorStop(1, "rgba(150,160,185,0)"); c.fillStyle = gr; c.beginPath(); c.arc(X(s.x), Y(s.y), X(s.r), 0, Math.PI * 2); c.fill(); });
-  ANIM.R.kills.forEach(e => { if (p < e.t - .012 || p > e.t + .03) return; const a = 1 - Math.max(0, p - e.t) / .03; c.strokeStyle = e.k.us ? `rgba(120,255,170,${a})` : `rgba(255,120,130,${a})`; c.lineWidth = 3; c.setLineDash([10, 6]); c.beginPath(); c.moveTo(X(e.from.x), Y(e.from.y)); c.lineTo(X(e.to.x), Y(e.to.y)); c.stroke(); c.setLineDash([]); }); }
+  ANIM.R.kills.forEach(e => { if (p < e.t - .012 || p > e.t + .03) return; const a = 1 - Math.max(0, p - e.t) / .03; c.strokeStyle = e.k.us ? `rgba(120,255,170,${a})` : `rgba(255,120,130,${a})`; c.lineWidth = 3; c.setLineDash([10, 6]); c.beginPath(); c.moveTo(X(e.from.x), Y(e.from.y)); c.lineTo(X(e.to.x), Y(e.to.y)); c.stroke(); c.setLineDash([]);
+   const an = Math.atan2(Y(e.to.y) - Y(e.from.y), X(e.to.x) - X(e.from.x)), tx = X(e.to.x) - Math.cos(an) * 12, ty = Y(e.to.y) - Math.sin(an) * 12; c.fillStyle = c.strokeStyle; c.beginPath(); c.moveTo(tx + Math.cos(an) * 6, ty + Math.sin(an) * 6); c.lineTo(tx - Math.cos(an - .5) * 16, ty - Math.sin(an - .5) * 16); c.lineTo(tx - Math.cos(an + .5) * 16, ty - Math.sin(an + .5) * 16); c.closePath(); c.fill(); }); }
  { const pl = ANIM.pl, fl = p - pl.commit; if (fl > -.005 && fl < .025) { const q = pen(pl.target.atk), a = 1 - Math.abs(fl - .008) / .02; const gr = c.createRadialGradient(X(q.x), Y(q.y), 0, X(q.x), Y(q.y), 70); gr.addColorStop(0, `rgba(255,255,255,${Math.max(0, a)})`); gr.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = gr; c.beginPath(); c.arc(X(q.x), Y(q.y), 70, 0, Math.PI * 2); c.fill(); } }
  const pl = ANIM.pl; if (pl.spike && p > (pl.plantT || .62)) { const st = pl.target.site, pulse = (Math.sin(performance.now() / 110) + 1) / 2, defused = !pl.atkWins && p >= ANIM.T - .07;
   c.fillStyle = defused ? "rgba(80,160,255,.95)" : `rgba(255,77,99,${.55 + pulse * .45})`; c.beginPath(); c.arc(X(st.x), Y(st.y) + 44, 12 + pulse * 5, 0, Math.PI * 2); c.fill();
@@ -1566,7 +1613,7 @@ function vShop(){
  $$("[data-buyg]").forEach(b => b.onclick = () => { const g = GEAR.find(x => x.id === b.dataset.buyg), l = gLv(g.id), nx = g.lv[l]; confirmBox(`${l ? "Passer à" : "Acheter"} ${nx[0]} pour ${nx[1]} crédits ?`, () => { C.credits -= nx[1]; if (g.saison) C.bootcamp = C.season; else { C.gearLv = C.gearLv || {}; C.gearLv[g.id] = l + 1; } C.league.news.push(`🛒 ${nx[0]} !`); save(); drawGame(); }); });
 }
 // ---------- match : un round à la fois ----------
-const SPEEDS = [["Lent", 6000, 2200], ["Normal", 4000, 1600], ["Rapide", 2000, 900]]; // durée du round, puis pause après le résultat
+const SPEEDS = [["Lent", 12000, 3200], ["Normal", 8000, 2400], ["Rapide", 3800, 1300]]; // durée du round, puis pause après le résultat
 let M = null;
 function startMatch(nm){
  const tact = TACT[pre.tact], line = starters().map(s => ({s, p: P(s.id), k: 0, d: 0, a: 0}));
