@@ -368,7 +368,7 @@ const DIFF = {normal: {nom: "Normal", b: 1}, difficile: {nom: "Difficile", b: 5}
 const diffB = () => DIFF[C.diff || "difficile"].b;
 const tOvr = t => t.me ? teamOvr() : t.base + diffB() + (t.worlds ? diffB() * .25 : 0) + aiAdapt(t);
 const sorted = () => C.league.teams.filter(t => !t.worlds).sort((a, b) => b.pts - a.pts || (b.rp - b.rc) - (a.rp - a.rc) || b.rp - a.rp);
-const done13 = (a, b) => (a >= 13 || b >= 13) && Math.abs(a - b) >= 2; // premier à 13 ; à partir de 12-12, prolongations : 2 rounds d'écart
+const done13 = (a, b) => ((a >= 13 || b >= 13) && Math.abs(a - b) >= 2) || (a + b >= 40 && a !== b); // à partir de 20-20 : mort subite, le round suivant décide // premier à 13 ; à partir de 12-12, prolongations : 2 rounds d'écart
 const TACK = .55; // échelle de l'avantage d'équipe dans les duels (calibrée)
 const pRound = (oA, oB, ta) => 1 / (1 + Math.exp(-((oA + ta.a - oB) + rnd(-6, 6) * ta.v) / 13));
 const dayForm = () => rnd(-6, 6); // forme du jour : chaque équipe peut être dans un bon ou un mauvais soir
@@ -1729,7 +1729,7 @@ function drawCtrl(){
  $$("[data-sp]").forEach(b => b.onclick = () => { M.speed = +b.dataset.sp; drawCtrl(); });
  $("#cPause").onclick = () => { if (M.waiting) return; M.paused = !M.paused; drawCtrl(); if (!M.paused) { clearTimeout(M.tmo); M.tmo = setTimeout(step, 300); } };
  $("#cTO").onclick = () => { if (M.waiting || !M.timeouts) return; M.timeouts--; clearTimeout(M.tmo); M.boost = 3; askTactic("Temps mort", "Le round en cours se termine, puis tu reprends avec un bonus. Change de tactique si tu veux :", true); };
- $("#cEnd").onclick = () => { clearTimeout(M.tmo); clearTimeout(M.revealT); if (M.pending) M.pending.reveal(); M.waiting = false; while (!done13(M.sa, M.sb) && M.n < 40) playRound(true); finish(); };
+ $("#cEnd").onclick = () => { clearTimeout(M.tmo); clearTimeout(M.revealT); if (M.pending) M.pending.reveal(); M.waiting = false; while (!done13(M.sa, M.sb) && M.n < 80) playRound(true); finish(); };
 }
 function askTactic(rn, txt, to){ M.paused = true; M.waiting = true; clearTimeout(M.tmo);
  const box = $("#mTO"); box.classList.remove("hide");
@@ -1777,12 +1777,13 @@ function step(){
  if (!M || M.paused || M.done) return;
  if (M.holdUntil && Date.now() < M.holdUntil && !M.pending) { clearTimeout(M.tmo); M.tmo = setTimeout(step, M.holdUntil - Date.now() + 200); return; }
  if (M.pending) { clearTimeout(M.revealT); M.pending.reveal(); if (M.holdUntil && Date.now() < M.holdUntil) { clearTimeout(M.tmo); M.tmo = setTimeout(step, M.holdUntil - Date.now() + 200); return; } }
- if (done13(M.sa, M.sb) || M.n >= 40) { clearTimeout(M.tmo); M.tmo = setTimeout(finish, M.pending ? SPEEDS[M.speed][1] : 300); return; } // match déjà fini : on ne rejoue jamais un round de plus
+ if (done13(M.sa, M.sb) || M.n >= 80) { clearTimeout(M.tmo); M.tmo = setTimeout(finish, M.pending ? SPEEDS[M.speed][1] : 300); return; } // match déjà fini : on ne rejoue jamais un round de plus
  if (clutchCheck()) { clutchGame(); return; }
  playRound(false);
  const D = SPEEDS[M.speed][1], after = SPEEDS[M.speed][2];
- if (done13(M.sa, M.sb) || M.n >= 40) { M.tmo = setTimeout(finish, D + after); return; }
+ if (done13(M.sa, M.sb) || M.n >= 80) { M.tmo = setTimeout(finish, D + after); return; }
  if (M.n === 12 && !M.half) { M.half = true; M.tmo = setTimeout(() => askTactic(`Mi-temps · ${M.sa} - ${M.sb}`, "Changement de côté. Garde ta tactique ou change-la :"), D + after); return; }
+ if (M.sa === 20 && M.sb === 20) setTimeout(() => { if (M && !M.done) moment("h", "20-20 : mort subite !", "Le prochain round gagné remporte la map."); }, D + 200);
  if (M.sa === 12 && M.sb === 12) setTimeout(() => { if (M && !M.done) moment("h", "12-12 : prolongations !", "Il faut gagner avec 2 rounds d'écart. Les côtés changent à chaque round."); }, D + 200);
  if (M.c.stepMode) { M.tmo = setTimeout(() => { if (!M || M.done) return; M.paused = true; drawCtrl(); drawCoach(); }, D + 300); return; }
  M.tmo = setTimeout(step, D + after);
@@ -2393,7 +2394,7 @@ function hallBoo(){ if (HALL.clUntil && Date.now() < HALL.clUntil) return; HALL.
 function hallRound(w){ if (!HALL.live) return; w ? hallCheer(1) : hallBoo(); }
 function hallStop(){ clearInterval(HALL.chantT); rStop(RA.bed); RA.bed = null; const ac = HALL.ac; if (ac) HALL.nodes.forEach(n => { try { n.g.gain.linearRampToValueAtTime(0, ac.currentTime + 1); setTimeout(() => n.s.stop(), 1200); } catch (e) {} }); HALL.nodes = []; HALL.live = false; }
 let QUICK = false;
-function quickSim(nm){ if (!nm.m.map) nm.m.map = nm.m.mapList ? nm.m.mapList[nm.m.maps.length] : pick(C.league.pool || MAPS); QUICK = true; try { startMatch(nm); } finally { QUICK = false; } clearTimeout(M.tmo); M.paused = false; const o = document.querySelector(".intro"); if (o) o.remove(); hallStop(); while (!done13(M.sa, M.sb) && M.n < 40) playRound(true); M.pending = null; finish(); window.scrollTo(0, 0); }
+function quickSim(nm){ if (!nm.m.map) nm.m.map = nm.m.mapList ? nm.m.mapList[nm.m.maps.length] : pick(C.league.pool || MAPS); QUICK = true; try { startMatch(nm); } finally { QUICK = false; } clearTimeout(M.tmo); M.paused = false; const o = document.querySelector(".intro"); if (o) o.remove(); hallStop(); while (!done13(M.sa, M.sb) && M.n < 80) playRound(true); M.pending = null; finish(); window.scrollTo(0, 0); }
 // ---- musique d'intro personnelle : fichier choisi sur l'appareil du joueur, gardé dans son navigateur (jamais envoyé sur le site) ----
 const MDB = {get(k = "intro"){ return new Promise(r => { try { const q = indexedDB.open("frateManager", 1); q.onupgradeneeded = () => q.result.createObjectStore("f"); q.onsuccess = () => { const t = q.result.transaction("f").objectStore("f").get(k); t.onsuccess = () => r(t.result || null); t.onerror = () => r(null); }; q.onerror = () => r(null); } catch (e) { r(null); } }); },
  set(v, k = "intro"){ return new Promise(r => { try { const q = indexedDB.open("frateManager", 1); q.onupgradeneeded = () => q.result.createObjectStore("f"); q.onsuccess = () => { const tx = q.result.transaction("f", "readwrite"); v ? tx.objectStore("f").put(v, k) : tx.objectStore("f").delete(k); tx.oncomplete = () => r(true); tx.onerror = () => r(false); }; q.onerror = () => r(false); } catch (e) { r(false); } }); }};
