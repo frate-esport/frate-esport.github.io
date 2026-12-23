@@ -145,31 +145,46 @@ function musTick(){ if (!MUS.playing) return; const spb = 60 / (112 + MUS.intens
   if (beat === 0) ch.forEach(n => tone(NOTE(n), t, spb * 15, "triangle", .035, 1800));
   if (MUS.intens > .6 && (beat === 0 || beat === 3 || beat === 6 || beat === 10)) tone(NOTE(ch[2] + 24), t, spb * 2, "sine", .04);
   MUS.next += spb; MUS.step++; } }
-// ---------- décor synthwave ----------
-const city = []; for (let i = 0; i < 60; i++) city.push({w: 30 + Math.random() * 70, h: 60 + Math.random() * 190, win: Math.random()});
+// ---------- décor : arène esport ----------
+const crowd = []; for (let i = 0; i < 140; i++) crowd.push({x: i * 22 + Math.random() * 10, row: i % 3, s: .8 + Math.random() * .45, ph: Math.random() * 6, phone: Math.random() < .12, c: Math.random() < .5 ? 0 : 1});
 let shake = 0, pops = [];
 function drawBg(){
- const off = G ? G.dist * 6 : performance.now() / 8, lvl = G ? Math.min(1, G.dist / 3000) : 0, hz = GROUND - Math.round(H * .02);
- const sky = ctx.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, "#07021a"); sky.addColorStop(.55, lvl > .5 ? "#3b0a2e" : "#1a0b3a"); sky.addColorStop(1, lvl > .5 ? "#ff4f6d" : "#e3203a"); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, hz);
- stars.forEach(st => { const x = ((st.x * W - off * st.z * .05) % W + W) % W; ctx.globalAlpha = (.25 + st.z * .6) * (.6 + .4 * Math.sin(performance.now() / 500 + st.x * 40)); ctx.fillStyle = "#fff"; ctx.fillRect(x, st.y * H * .7, st.s, st.s); }); ctx.globalAlpha = 1;
- // soleil rayé
- const sr = Math.min(W, H) * .2, sx = W * .62, sy = hz - sr * 1.25; const sg = ctx.createLinearGradient(0, sy - sr, 0, sy + sr); sg.addColorStop(0, "#ffd34d"); sg.addColorStop(.55, "#ff6a3d"); sg.addColorStop(1, "#e3206e");
- ctx.save(); ctx.shadowColor = "#ff6a3d"; ctx.shadowBlur = 60; ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
- ctx.fillStyle = lvl > .5 ? "#3b0a2e" : "#1a0b3a"; for (let i = 0; i < 7; i++) { const y = sy + sr * (.05 + i * .14), h = 2 + i * 1.6; ctx.fillRect(sx - sr, y, sr * 2, h); }
- // logo épée géant
- if (logo.complete) { ctx.globalAlpha = .08; const lw = Math.min(W, H) * .55; ctx.drawImage(logo, W * .25 - lw / 2, hz - lw * .75, lw, lw); ctx.globalAlpha = 1; }
- // montagnes néon
- [[.06, "#12062a", .5, "#b04bff"], [.14, "#0a0f2e", .62, "#1f6bff"]].forEach(([sp, c, base, edge]) => { ctx.beginPath(); ctx.moveTo(0, hz); const o = off * sp; for (let x = -50; x <= W + 50; x += 20) { const v = Math.abs(Math.sin((x + o) / 160)) * -70 + Math.sin((x + o) / 61) * 14; ctx.lineTo(x, H * base + v); } ctx.lineTo(W, hz); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); ctx.strokeStyle = edge; ctx.globalAlpha = .55; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1; });
- // ville
- let x = -((off * .25) % 2400); for (let i = 0; x < W + 100; i = (i + 1) % city.length) { const b = city[i], h = b.h * .6 * S(); ctx.fillStyle = "#090a1c"; ctx.fillRect(x, hz - h, b.w, h); ctx.fillStyle = b.win > .5 ? "rgba(255,201,77,.55)" : "rgba(120,170,255,.45)"; for (let wy = hz - h + 8; wy < hz - 8; wy += 14) for (let wx = x + 6; wx < x + b.w - 6; wx += 12) if (((wx * 7 + wy * 3 + i) % 5) < 2) ctx.fillRect(wx, wy, 4, 6); x += b.w + 6; }
- // sol : grille en perspective
- const gg = ctx.createLinearGradient(0, hz, 0, H); gg.addColorStop(0, "#1a0626"); gg.addColorStop(1, "#05030b"); ctx.fillStyle = gg; ctx.fillRect(0, hz, W, H - hz);
- ctx.save(); ctx.beginPath(); ctx.rect(0, hz, W, H - hz); ctx.clip(); ctx.strokeStyle = "rgba(255,60,140,.45)"; ctx.lineWidth = 1.4; ctx.shadowColor = "#ff3c8c"; ctx.shadowBlur = 8; const vx = W * .5;
- for (let i = -18; i <= 18; i++) { ctx.beginPath(); ctx.moveTo(vx + i * 8, hz); ctx.lineTo(vx + i * W * .14, H); ctx.stroke(); }
- const ph = (off * .02) % 1; for (let k = 0; k < 14; k++) { const z = (k + ph) / 14, y = hz + (H - hz) * z * z; ctx.globalAlpha = z; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } ctx.restore(); ctx.globalAlpha = 1;
- const lg = ctx.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, "#e3203a"); lg.addColorStop(.5, "#b04bff"); lg.addColorStop(1, "#1f6bff"); ctx.save(); ctx.shadowColor = "#b04bff"; ctx.shadowBlur = 16; ctx.fillStyle = lg; ctx.fillRect(0, GROUND, W, 4); ctx.restore();
+ const off = G ? G.dist * 6 : performance.now() / 8, now = performance.now() / 1000, lvl = G ? Math.min(1, G.dist / 3000) : 0, s = S();
+ const beat = MUS.playing ? (AC.currentTime * (112 + MUS.intens * 18) / 60) % 1 : (now * 1.8) % 1, pulse = Math.pow(1 - beat, 3);
+ // salle sombre
+ const bg = ctx.createLinearGradient(0, 0, 0, GROUND); bg.addColorStop(0, "#040409"); bg.addColorStop(1, "#0c0a1a"); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, GROUND);
+ // écran géant (LED wall) + écrans latéraux
+ const sw = Math.min(W * .56, 900), sh = sw * .42, sx = W / 2 - sw / 2 - ((off * .04) % 40) + 20, sy = H * .1;
+ const scr = (x, y, w, h, main) => { ctx.save(); ctx.shadowColor = "#b04bff"; ctx.shadowBlur = 40 + pulse * 30; ctx.fillStyle = "#0b0716"; ctx.fillRect(x, y, w, h); ctx.restore();
+  const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, lvl > .5 ? "#7a0f2a" : "#5c0b1c"); g.addColorStop(.5, "#1d0d3a"); g.addColorStop(1, lvl > .5 ? "#0f3a8a" : "#0a2a6b"); ctx.fillStyle = g; ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+  ctx.save(); ctx.beginPath(); ctx.rect(x + 4, y + 4, w - 8, h - 8); ctx.clip();
+  if (main) { if (logo.complete) { const lw = h * .72 * (1 + pulse * .04); ctx.globalAlpha = .9; ctx.drawImage(logo, x + w * .5 - lw / 2 - h * .55, y + h / 2 - lw / 2, lw, lw); ctx.globalAlpha = 1; }
+   ctx.fillStyle = "#fff"; ctx.font = `900 ${Math.round(h * .17)}px Inter,system-ui`; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText("FRATÉ", x + w * .5 + h * .05, y + h * .4); ctx.fillStyle = "#ffc94d"; ctx.font = `800 ${Math.round(h * .09)}px Inter,system-ui`; ctx.fillText("ÉPÉE RUNNER · LIVE", x + w * .5 + h * .05, y + h * .58);
+   const tk = "  ⚔️ FRATÉ ESPORT  ·  GO GO GO  ·  NOUVEAU RECORD ?  ·  #FRATÉ  ·", tw = h * .075; ctx.font = `700 ${Math.round(tw)}px Inter,system-ui`; const tl = ctx.measureText(tk).width, tx = -((now * 80) % tl); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(x, y + h - tw * 1.9, w, tw * 1.9); ctx.fillStyle = "#fff"; for (let k = tx; k < w; k += tl) ctx.fillText(tk, x + k, y + h - tw * .95); }
+  else { ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `900 ${Math.round(h * .16)}px Inter,system-ui`; ctx.fillText(G ? `${Math.floor(G.dist)} m` : "FRATÉ", x + w / 2, y + h * .45); ctx.fillStyle = "#ff4d63"; ctx.font = `800 ${Math.round(h * .1)}px Inter,system-ui`; ctx.fillText("● LIVE", x + w / 2, y + h * .72); }
+  ctx.fillStyle = "rgba(0,0,0,.18)"; for (let l = y; l < y + h; l += 3) ctx.fillRect(x, l, w, 1); ctx.restore(); };
+ scr(sx, sy, sw, sh, true); const ssw = sw * .3, ssh = ssw * .62; scr(sx - ssw - 30 * s, sy + sh * .2, ssw, ssh, false); scr(sx + sw + 30 * s, sy + sh * .2, ssw, ssh, false);
+ // structure (truss) + projecteurs
+ ctx.fillStyle = "#15131f"; ctx.fillRect(0, H * .03, W, 10 * s); ctx.strokeStyle = "#24203a"; ctx.lineWidth = 2; for (let x = 0; x < W; x += 24 * s) { ctx.beginPath(); ctx.moveTo(x, H * .03); ctx.lineTo(x + 12 * s, H * .03 + 10 * s); ctx.stroke(); }
+ ctx.save(); ctx.globalCompositeOperation = "lighter"; const cols = ["227,32,58", "176,75,255", "31,107,255", "255,201,77"];
+ for (let i = 0; i < 6; i++) { const lx = W * (i + .5) / 6, ly = H * .03 + 10 * s, ang = Math.sin(now * (.5 + i * .13) + i * 1.7) * .55, len = GROUND * 1.05, wd = .13; const col = cols[i % 4];
+  const g = ctx.createLinearGradient(lx, ly, lx + Math.sin(ang) * len, ly + Math.cos(ang) * len); g.addColorStop(0, `rgba(${col},${.35 + pulse * .25})`); g.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + Math.sin(ang - wd) * len, ly + Math.cos(ang - wd) * len); ctx.lineTo(lx + Math.sin(ang + wd) * len, ly + Math.cos(ang + wd) * len); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = `rgba(${col},.95)`; ctx.beginPath(); ctx.arc(lx, ly, 5 * s, 0, Math.PI * 2); ctx.fill(); }
+ ctx.restore();
+ // public (silhouettes qui sautent sur le beat)
+ const cw = 22 * 140; [2, 1, 0].forEach(row => { const base = GROUND - (row * 22 + 6) * s, sp = .3 + row * .08 + (2 - row) * .05, shade = ["#2b2546", "#1e1934", "#110e20"][row];
+  crowd.filter(c => c.row === row).forEach(c => { let x = ((c.x - off * sp) % cw + cw) % cw - 40; if (x > W + 40) return; const jump = Math.max(0, Math.sin(now * 7 + c.ph)) * 6 * s * (.4 + pulse), hr = 9 * s * c.s, by = base - jump;
+   ctx.fillStyle = shade; ctx.beginPath(); ctx.ellipse(x, by + hr * 1.6, hr * 1.6, hr * 1.5, 0, Math.PI, 0); ctx.fill(); ctx.fillRect(x - hr * 1.6, by + hr * 1.6, hr * 3.2, 40 * s); ctx.beginPath(); ctx.arc(x, by, hr, 0, Math.PI * 2); ctx.fill();
+   if (c.phone) { ctx.fillStyle = shade; ctx.fillRect(x + hr * .9, by - hr * 2.4, 3 * s, hr * 2.4); ctx.fillStyle = "rgba(220,235,255,.9)"; ctx.fillRect(x + hr * .6, by - hr * 3.4, 7 * s, 10 * s); }
+   else if ((c.c && row === 0)) { ctx.strokeStyle = shade; ctx.lineWidth = 4 * s; ctx.beginPath(); ctx.moveTo(x - hr, by + hr); ctx.lineTo(x - hr * 1.8, by - hr * 1.6 - jump); ctx.stroke(); } }); });
+ // scène : sol brillant
+ const gg = ctx.createLinearGradient(0, GROUND, 0, H); gg.addColorStop(0, "#1a1530"); gg.addColorStop(1, "#05040a"); ctx.fillStyle = gg; ctx.fillRect(0, GROUND, W, H - GROUND);
+ ctx.save(); ctx.globalAlpha = .12; ctx.translate(0, GROUND * 2); ctx.scale(1, -1); ctx.beginPath(); ctx.rect(0, GROUND, W, H - GROUND); ctx.clip(); ctx.drawImage(cv, 0, GROUND * DPR - (H - GROUND) * DPR, W * DPR, (H - GROUND) * DPR, 0, GROUND, W, H - GROUND); ctx.restore();
+ ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1; const st = 90 * s, o2 = (off * .5) % st; for (let x = -o2; x < W + st; x += st) { ctx.beginPath(); ctx.moveTo(x, GROUND + 4); ctx.lineTo(x - (W / 2 - x) * .6, H); ctx.stroke(); }
+ const lg = ctx.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, "#e3203a"); lg.addColorStop(.5, "#b04bff"); lg.addColorStop(1, "#1f6bff"); ctx.save(); ctx.shadowColor = "#b04bff"; ctx.shadowBlur = 14 + pulse * 16; ctx.fillStyle = lg; ctx.fillRect(0, GROUND, W, 4); ctx.restore();
  // lignes de vitesse
- if (G && !G.over && G.speed > 9 * S()) { ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const y = (i * 97 + G.t * 7) % (GROUND - 40) + 20, x0 = (W - ((G.t * 40 + i * 313) % (W + 300))); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + 120, y); ctx.stroke(); } }
+ if (G && !G.over && G.speed > 9 * s) { ctx.strokeStyle = "rgba(255,255,255,.1)"; ctx.lineWidth = 2; for (let i = 0; i < 8; i++) { const y = (i * 97 + G.t * 7) % (GROUND - 40) + 20, x0 = (W - ((G.t * 40 + i * 313) % (W + 300))); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + 120, y); ctx.stroke(); } }
 }
 function drawLys(x, y, r, a = 1){
  ctx.save(); ctx.translate(x, y); ctx.globalAlpha = a; ctx.fillStyle = "#ffc94d"; ctx.shadowColor = "#ffc94d"; ctx.shadowBlur = 14;
