@@ -255,7 +255,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div class="ctrl" id="mCtrl"></div>
 </div></section>
 </div>
-<p class="small" style="text-align:center;margin:10px 0 30px;opacity:.7">Fraté Manager (Beta) est un jeu de fans gratuit. Il n’est ni approuvé ni sponsorisé par Riot Games. Valorant, les noms des maps et des armes, VCT, VCL et Premier appartiennent à Riot Games. Équipes et joueurs pros du jeu inventés.</p>
+<p class="small" style="text-align:center;margin:10px 0 30px;opacity:.7">Fraté Manager (Beta) est un jeu de fans gratuit. Il n’est ni approuvé ni sponsorisé par Riot Games. Valorant, les noms des maps et des armes, VCT, VCL et Premier appartiennent à Riot Games. Équipes et joueurs pros du jeu inventés. Sons de foule : bibliothèque sonore Google (CC BY 4.0).</p>
 <div class="modal hide" id="modal"><div class="panel" id="mdBody"></div></div>
 
 <script>
@@ -466,7 +466,7 @@ function vAccueil(){
   <p class="small" style="margin-top:10px">Difficulté : ${Object.entries(DIFF).map(([k, d]) => `<button class="chip ${(C.diff || "difficile") === k ? "on" : ""}" data-df="${k}" style="padding:3px 10px">${d.nom}</button>`).join(" ")}</p>
   <p class="small" style="margin-top:10px">Titulaires : ${st.map(s => `<b style="color:${P(s.id).col}">${s.id}</b> (${ovrOf(s)})`).join(" · ")}</p>
   ${ok ? "" : `<p class="dn" style="margin-top:8px">Il te faut exactement 5 titulaires (onglet Effectif).</p>`}
-  <div class="row" style="margin-top:14px"><button class="btn" id="bPlay" ${ok ? "" : "disabled"}>Jouer le match ▶</button><button class="btn alt" data-goto="effectif">Effectif</button><button class="btn alt" data-goto="mercato">Mercato</button></div></div>`; }
+  <div class="row" style="margin-top:14px"><button class="btn" id="bPlay" ${ok ? "" : "disabled"}>Jouer le match ▶</button><button class="btn alt" id="bSim" ${ok ? "" : "disabled"} title="Pick & ban automatique et résultat immédiat">⚡ Simuler</button><button class="btn alt" data-goto="effectif">Effectif</button><button class="btn alt" data-goto="mercato">Mercato</button></div></div>`; }
  else left = L.plan ? endPanel2() : endPanel();
  if (L.phase === "br" && L.br && L.br.de) left = `<div>${left}${bracketHTML(L.br)}</div>`;
  if (L.phase === "grp" && L.grp) left = `<div>${left}${grpHTML(L.grp)}</div>`;
@@ -476,7 +476,7 @@ function vAccueil(){
  $$("[data-tc]").forEach(b => b.onclick = () => { pre.tact = b.dataset.tc; drawGame(); });
  $$("[data-df]").forEach(b => b.onclick = () => { C.diff = b.dataset.df; save(); drawGame(); });
  $$("[data-goto]").forEach(b => b.onclick = () => { TAB = b.dataset.goto; drawGame(); });
- if ($("#bPlay")) $("#bPlay").onclick = () => openVeto(nm); if (L.pre) bindPre();
+ if ($("#bPlay")) $("#bPlay").onclick = () => openVeto(nm); if ($("#bSim")) $("#bSim").onclick = () => quickSim(nm); if (L.pre) bindPre();
  if ($("#bNext")) $("#bNext").onclick = newSeason;
  if ($("#bShare")) $("#bShare").onclick = share;
 }
@@ -2325,25 +2325,53 @@ async function hallRender(){ if (SND.ready || SND.busy) return; SND.busy = true;
  SND.fra = await render(.7, (ctx, out) => { for (let i = 0; i < 70; i++) voice(ctx, out, Math.random() * .05, .32 + Math.random() * .1, f0r() * 1.15, VOW.a, .03, .05, .03); }, .3);
  SND.te = await render(1, (ctx, out) => { for (let i = 0; i < 70; i++) voice(ctx, out, Math.random() * .05, .55 + Math.random() * .2, f0r() * 1.25, VOW.e, .03, .08, .03); }, .35);
  SND.ready = true; } catch (e) { SND.fail = true; } SND.busy = false; }
+// ---- vrais enregistrements de foule (bibliothèque sonore Google, licence CC BY 4.0), avec repli sur les sons synthétisés ----
+const GSND = "https://actions.google.com/sounds/v1/", REAL = {bed: GSND + "ambiences/convention_hall_ambience_noise.ogg", cheer: [GSND + "crowds/team_cheer.ogg", GSND + "crowds/battle_crowd_celebration.ogg"], kill: [GSND + "crowds/female_crowd_celebration.ogg", GSND + "crowds/team_cheer.ogg"]};
+const RA = {ok: null, bed: null};
+function rPlay(url, vol, maxT, loop){ try { const a = new Audio(url); a.volume = 0; a.loop = !!loop; const p = a.play(); if (p && p.catch) p.catch(() => { RA.ok = false; }); a.addEventListener("playing", () => { RA.ok = true; }, {once: true}); a.addEventListener("error", () => { RA.ok = false; }, {once: true});
+ let v = 0; const up = setInterval(() => { v = Math.min(vol, v + vol / 6); a.volume = v; if (v >= vol) clearInterval(up); }, 40);
+ if (maxT) setTimeout(() => { const dn = setInterval(() => { a.volume = Math.max(0, a.volume - vol / 12); if (a.volume <= .01) { clearInterval(dn); a.pause(); } }, 50); }, maxT); return a; } catch (e) { RA.ok = false; return null; } }
+function rStop(a){ if (!a) return; const dn = setInterval(() => { a.volume = Math.max(0, a.volume - .03); if (a.volume <= .01) { clearInterval(dn); a.pause(); } }, 50); }
+// ---- musique d'entrée originale (hymne épique façon cérémonie) ----
+function introMusic(){ const ac = hallAC(); if (!ac || !HALL.on) return; const t0 = ac.currentTime + .05, out = ac.createGain(), comp = ac.createDynamicsCompressor(); out.gain.value = .6; out.connect(comp); comp.connect(ac.destination);
+ const nb = (() => { const b = ac.createBuffer(1, ac.sampleRate, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+ const kick = (t, v = 1) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(38, t + .35); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g); g.connect(out); o.start(t); o.stop(t + .55); };
+ const hit = (t, f, v, d, type = "bandpass") => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; fl.type = type; fl.frequency.value = f; fl.Q.value = .7; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(fl); fl.connect(g); g.connect(out); s.start(t); s.stop(t + d + .05); };
+ const tom = (t, f, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .55, t + .3); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + .4); o.connect(g); g.connect(out); o.start(t); o.stop(t + .45); hit(t, f * 4, v * .25, .15); };
+ const pad = (t, d, notes, v) => notes.forEach(n => [0, 7].forEach(dt => { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = "sawtooth"; o.frequency.value = 440 * Math.pow(2, (n - 69) / 12) * (1 + dt / 1200); f.type = "lowpass"; f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(2600, t + d * .7); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .25); g.gain.setValueAtTime(v, t + d - .3); g.gain.linearRampToValueAtTime(0, t + d); o.connect(f); f.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05); }));
+ const bpm = 100, b = 60 / bpm;
+ // 0-3.8 s : montée (pads graves + toms qui accélèrent + souffle)
+ pad(t0, 1.9, [45, 52, 57], .05); pad(t0 + 1.9, 1.9, [41, 48, 53], .055);
+ for (let i = 0; i < 8; i++) tom(t0 + i * b * .5, 110, .45); for (let i = 0; i < 8; i++) tom(t0 + 2 + i * b * .25, 90 + i * 8, .5 + i * .04);
+ const sw = ac.createBufferSource(), sf = ac.createBiquadFilter(), sg = ac.createGain(); sw.buffer = nb; sw.loop = true; sf.type = "bandpass"; sf.Q.value = 2; sf.frequency.setValueAtTime(300, t0 + 1.5); sf.frequency.exponentialRampToValueAtTime(6000, t0 + 3.75); sg.gain.setValueAtTime(0, t0 + 1.5); sg.gain.linearRampToValueAtTime(.35, t0 + 3.7); sg.gain.linearRampToValueAtTime(0, t0 + 3.8); sw.connect(sf); sf.connect(sg); sg.connect(out); sw.start(t0 + 1.5); sw.stop(t0 + 3.9);
+ // 3.8 s : impact du VS
+ const T = t0 + 3.8; kick(T, 1.4); hit(T, 3000, .8, 2.2, "highpass"); const sub = ac.createOscillator(), sbg = ac.createGain(); sub.frequency.setValueAtTime(60, T); sub.frequency.exponentialRampToValueAtTime(30, T + 1.5); sbg.gain.setValueAtTime(.9, T); sbg.gain.exponentialRampToValueAtTime(.001, T + 1.8); sub.connect(sbg); sbg.connect(out); sub.start(T); sub.stop(T + 1.9);
+ // 3.8-8.3 s : thème (accords qui claquent + batterie)
+ [[57, 60, 64, 69], [53, 57, 60, 65], [48, 52, 55, 60], [55, 59, 62, 67]].forEach((ch, i) => pad(T + .1 + i * 1.1, 1.1, ch, .045));
+ for (let i = 0; i < 18; i++) { const t = T + .1 + i * b * .5; if (i % 2 === 0) kick(t, .9); else hit(t, 1800, .5, .18); hit(t + b * .25, 8000, .08, .05, "highpass"); }
+ [0, 1, 2].forEach(i => tom(t0 + 5.2 + i * .8, 150, .6)); kick(t0 + 7.5, 1.3); hit(t0 + 7.5, 2500, .7, 1.6, "highpass"); }
 function sPlay(buf, v, rate = 1, at = 0){ const ac = HALL.ac; if (!ac || !buf || !HALL.live) return null; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate * (.96 + Math.random() * .08); g.gain.value = v; s.connect(g); g.connect(ac.destination); s.start(ac.currentTime + at); return {s, g}; }
-function hallAudio(){ if (!HALL.on || HALL.live) return; const ac = hallAC(); if (!ac) return; HALL.live = true;
- hallRender().then(() => { if (!HALL.live || !SND.ready) return; const b = sPlay(SND.bed, 0, 1); if (!b) return; b.s.loop = true; b.g.gain.linearRampToValueAtTime(.22, ac.currentTime + 2); HALL.nodes.push(b); });
+function hallAudio(){ if (QUICK || !HALL.on || HALL.live) return; const ac = hallAC(); if (!ac) return; HALL.live = true;
+ hallRender().then(() => { if (!HALL.live || !SND.ready) return; const b = sPlay(SND.bed, 0, 1); if (!b) return; b.s.loop = true; b.g.gain.linearRampToValueAtTime(RA.ok === false ? .22 : .08, ac.currentTime + 2); HALL.nodes.push(b); });
+ RA.bed = rPlay(REAL.bed, .35, 0, true);
  clearInterval(HALL.chantT); HALL.chantT = setInterval(() => { if (!M || M.done || M.paused || !HALL.live) return; if (Math.random() < .45) hallChant(); }, 11000); }
-function hallCheer(k){ sPlay(SND.cheer, Math.min(.85, .6 * k), .95 + Math.random() * .1); if (k > .9) { hallWhistle(); if (Math.random() < .6) hallWhistle(); } }
+function hallCheer(k){ if (RA.ok !== false) { rPlay(pick(k >= .9 ? REAL.cheer : REAL.kill), Math.min(1, .45 + .35 * k), k >= .9 ? 3800 : 1800); if (k > .9) hallWhistle(); return; } sPlay(SND.cheer, Math.min(.85, .6 * k), .95 + Math.random() * .1); if (k > .9) { hallWhistle(); if (Math.random() < .6) hallWhistle(); } }
 function hallGroan(k = 1){ sPlay(SND.groan, .5 * k); }
-function hallChant(){ if (!SND.ready) return; [0, .5, 1.05, 1.27, 1.5].forEach(d => sPlay(SND.clap, .45, 1, d)); sPlay(SND.fra, .4, 1, 1.85); sPlay(SND.te, .4, 1, 2.2); }
+function hallChant(){ if (!SND.ready || RA.ok !== false) return; [0, .5, 1.05, 1.27, 1.5].forEach(d => sPlay(SND.clap, .45, 1, d)); sPlay(SND.fra, .4, 1, 1.85); sPlay(SND.te, .4, 1, 2.2); }
 function hallWhistle(){ const ac = HALL.ac; if (!ac || !HALL.live) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + Math.random() * .4, f = rnd(1800, 2600); o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.25, t + .25); o.frequency.linearRampToValueAtTime(f * .9, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.012, t + .05); g.gain.exponentialRampToValueAtTime(.0005, t + .7); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .8); }
 function hallKill(e){ if (!HALL.live) return; e.k.us ? hallCheer(.7) : (Math.random() < .6 ? hallGroan(.45) : 0); const c = $("#mStage"); if (c && e.k.us) { c.classList.remove("jump"); void c.offsetWidth; c.classList.add("jump"); } }
 function hallRound(w){ if (!HALL.live) return; w ? hallCheer(1) : hallGroan(); }
-function hallStop(){ clearInterval(HALL.chantT); const ac = HALL.ac; if (ac) HALL.nodes.forEach(n => { try { n.g.gain.linearRampToValueAtTime(0, ac.currentTime + 1); setTimeout(() => n.s.stop(), 1200); } catch (e) {} }); HALL.nodes = []; HALL.live = false; }
-function introShow(ev){ if (!M || (M.m.maps && M.m.maps.length)) return; M.paused = true; const lb = (M.m.label || "").split(" · map")[0].replace(ev + " · ", ""), kind = /Champions|Worlds/.test(ev) ? "VCT CHAMPIONS" : /Masters/.test(ev) ? "VCT MASTERS" : "FINALE";
+function hallStop(){ clearInterval(HALL.chantT); rStop(RA.bed); RA.bed = null; const ac = HALL.ac; if (ac) HALL.nodes.forEach(n => { try { n.g.gain.linearRampToValueAtTime(0, ac.currentTime + 1); setTimeout(() => n.s.stop(), 1200); } catch (e) {} }); HALL.nodes = []; HALL.live = false; }
+let QUICK = false;
+function quickSim(nm){ if (!nm.m.map) nm.m.map = nm.m.mapList ? nm.m.mapList[nm.m.maps.length] : pick(C.league.pool || MAPS); QUICK = true; try { startMatch(nm); } finally { QUICK = false; } clearTimeout(M.tmo); M.paused = false; const o = document.querySelector(".intro"); if (o) o.remove(); hallStop(); while (!done13(M.sa, M.sb) && M.n < 40) playRound(true); M.pending = null; finish(); window.scrollTo(0, 0); }
+function introShow(ev){ if (QUICK || !M || (M.m.maps && M.m.maps.length)) return; M.paused = true; const lb = (M.m.label || "").split(" · map")[0].replace(ev + " · ", ""), kind = /Champions|Worlds/.test(ev) ? "VCT CHAMPIONS" : /Masters/.test(ev) ? "VCT MASTERS" : "FINALE";
  const team = (logo, nom, list, col, side) => `<div class="it ${side}" style="--c:${col}"><div class="itl">${logo}</div><b>${esc(nom)}</b><div class="itp">${list.map(n => `<span>${esc(n)}</span>`).join("")}</div></div>`;
  const o = document.createElement("div"); o.className = "intro"; o.innerHTML = `<div class="ibg"></div><div class="isp"></div><div class="ititle"><span>${kind}</span><b>${esc(ev.toUpperCase())}</b><i>${esc(lb)}</i></div>
   ${team(teamLogo({me: true}, 120), C.name, M.line.map(l => l.p.nom), C.acc || "#3ddc84", "L")}${team(teamLogo(M.opp, 120), M.opp.nom, M.ol.map(x => x.nom), "#ff4d63", "R")}
   <div class="ivs">VS</div><div class="icd"><span>3</span><span>2</span><span>1</span><span class="go">GO !</span></div><div class="ipyro">${Array.from({length: 26}, (_, i) => `<i style="left:${(i * 3.9 + Math.random() * 3).toFixed(1)}%;animation-delay:${(3.8 + Math.random() * .6).toFixed(2)}s;--h:${Math.round(rnd(30, 70))}vh"></i>`).join("")}</div><button class="btn sm alt iskip">Passer ⏭</button>`;
  document.body.appendChild(o); const tm = [];
  const end = () => { tm.forEach(clearTimeout); o.classList.add("out"); setTimeout(() => o.remove(), 500); if (!M || M.done) return; M.paused = false; drawCtrl(); clearTimeout(M.tmo); M.tmo = setTimeout(step, 600); };
- o.querySelector(".iskip").onclick = end; tm.push(setTimeout(() => hallCheer(.6), 300), setTimeout(() => hallCheer(.9), 1900), setTimeout(() => { hallCheer(1.4); hallWhistle(); hallWhistle(); }, 3800), setTimeout(hallChant, 5000), setTimeout(() => hallCheer(1.2), 7400), setTimeout(end, 8300)); }
+ o.querySelector(".iskip").onclick = end; introMusic(); tm.push(setTimeout(() => hallCheer(.6), 300), setTimeout(() => hallCheer(.9), 1900), setTimeout(() => { hallCheer(1.4); hallWhistle(); hallWhistle(); }, 3800), setTimeout(hallChant, 5000), setTimeout(() => hallCheer(1.2), 7400), setTimeout(end, 8300)); }
 function hallBtn(){ if (!$("#vMatch .mv").classList.contains("stage")) return; $("#mCtrl").insertAdjacentHTML("beforeend", `<button class="chip ${HALL.on ? "on" : ""}" id="cHall">${HALL.on ? "🔊" : "🔇"} Ambiance</button>`); $("#cHall").onclick = () => { HALL.on = !HALL.on; store.set("hallSound", HALL.on); HALL.on ? hallAudio() : hallStop(); drawCtrl(); }; }
 // ---------- Worlds : les 2 finalistes des playoffs VCT EMEA affrontent les meilleures équipes des autres régions ----------
 const REGIONS = {Americas: [["Ironclad", 93, ["Rivet", "Bolt", "Anvilx", "Steel", "Gauge"]], ["Coyote Kings", 92, ["Mesa", "Howlr", "Dusty", "Cactus", "Ranger"]], ["Neon Syndicate", 94, ["Glitch", "Volt", "Chrome", "Wired", "Pixl"]]],
