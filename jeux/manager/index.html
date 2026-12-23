@@ -99,9 +99,16 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
 <section id="vStart"><div class="panel">
  <h2>Deviens le manager de la Fraté 🧠</h2>
  <p class="sub">Recrute les vrais joueurs du club avec <b>130 crédits</b> et grimpe le <b>Circuit Fraté</b> : <b>Division Amateur</b>, puis <b>Challengers</b>, puis <b>Élite</b>. Chaque saison : ligue aller-retour à 8 équipes (14 journées), playoffs en BO3, montées et descentes. Gère ton effectif et le mercato, suis chaque round sur la map. Carrière sauvegardée sur cet appareil.</p><p class="small" style="margin:-8px 0 14px">🧪 Version Beta : le jeu évolue, des bugs sont possibles. Dis-nous ce que tu en penses sur le Discord !</p>
- <div class="row"><input type="text" id="tName" maxlength="24" value="Fraté All-Stars" aria-label="Nom de ton équipe"><button class="btn" id="bNew">Nouvelle carrière →</button><button class="btn alt hide" id="bCont">Continuer ma carrière</button></div>
+ <div class="row"><input type="text" id="tName" maxlength="24" value="Fraté All-Stars" aria-label="Nom de ton équipe"><button class="btn" id="bNew">Recruter mes joueurs →</button><button class="btn blue" id="bPick">Prendre une équipe existante →</button><button class="btn alt hide" id="bCont">Continuer ma carrière</button></div>
  <p class="small" id="sBest" style="margin-top:12px"></p>
 </div></section>
+
+<section id="vPick" class="hide">
+ <h2>Choisis ton équipe</h2>
+ <p class="sub">Prends le contrôle d'une équipe déjà formée : un roster de la Fraté (vrais joueurs du club) ou une équipe du Circuit (joueurs inventés). Tu commences dans sa division, avec 40 crédits pour le mercato.</p>
+ <div id="pkBody"></div>
+ <div class="row" style="margin-top:16px"><button class="btn alt" id="pkBack">← Retour</button></div>
+</section>
 
 <section id="vDraft" class="hide">
  <div class="top"><div class="kpis"><span class="kpi"><small>Budget</small><b id="dBud">130</b></span><span class="kpi"><small>Effectif</small><b id="dCnt">0/7</b></span><span class="kpi"><small>Note du 5</small><b id="dOvr">–</b></span></div>
@@ -137,7 +144,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const store = { get(k){ try { return JSON.parse(localStorage.getItem("frateManager2:" + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem("frateManager2:" + k, JSON.stringify(v)); } catch(e){} }, del(k){ try { localStorage.removeItem("frateManager2:" + k); } catch(e){} } };
-const show = id => { ["vStart", "vDraft", "vGame", "vMatch"].forEach(v => $("#" + v).classList.toggle("hide", v !== id)); scrollTo(0, 0); };
+const show = id => { ["vStart", "vPick", "vDraft", "vGame", "vMatch"].forEach(v => $("#" + v).classList.toggle("hide", v !== id)); scrollTo(0, 0); };
 const BUDGET = 130, SQUAD_MAX = 7, GAIN_V = 14, GAIN_D = 5, MAPS = ["Abyss", "Ascent", "Bind", "Breeze", "Corrode", "Fracture", "Haven", "Icebox", "Lotus", "Pearl", "Split", "Summit", "Sunset"];
 const TACT = {agressif: {nom: "Agressif", a: 2.2, v: 1.5, d: "Plus de first bloods, plus de risques."}, equilibre: {nom: "Équilibré", a: 0, v: 1, d: "Jeu propre et régulier."}, defensif: {nom: "Défensif", a: -0.8, v: .6, d: "Solide, peu de surprises."}};
 const RIVAUX = [["Nova Ignite", 82], ["Kage Squad", 84], ["Luna Wolves", 86], ["Ember Rush", 87], ["Vortex Five", 89], ["Zenith Gaming", 91], ["Apex Legion", 93]];
@@ -164,6 +171,7 @@ const build = teams => { POOL = []; teams.forEach(t => t.joueurs.forEach(j => {
 }));
  LIBRES.forEach(([n, o, r]) => { const h = hash(n); POOL.push({id: n, nom: n, team: "libre", tname: "Agent libre (pro)", col: "#ffc94d", num: null, base: o, aim: clamp(o + (h % 7) - 3, 55, 97), util: clamp(o - 4 + (h >> 3) % 7, 55, 97), clutch: clamp(o - 2 + (h >> 5) % 6, 55, 97), role: r, nouveau: false, mult: 1.5, pro: true}); });
  POOL.sort((a, b) => b.base - a.base); };
+const addCustom = list => (list || []).forEach(p => { if (!POOL.some(q => q.id === p.id)) POOL.push(p); });
 const FALLBACK = [{id:"prime",name:"Fraté Prime",col:"#ff2a44",joueurs:[{nom:"Tibz",role:"Joueur",k:36,m:24,a:0,matchs:2,v:1},{nom:"Axqua",role:"Joueur",k:82,m:66,a:30,matchs:4,v:2},{nom:"Sky",role:"Joueur",poste:"Duelliste",rang:"Or",k:54,m:46,a:0,matchs:3,v:2},{nom:"SOLAX",role:"Joueur",k:42,m:30,a:0,matchs:2,v:1},{nom:"Evan",role:"Joueur",k:43,m:32,a:0,matchs:2,v:1}]},{id:"inferno",name:"Fraté Inferno",col:"#ff6a2a",joueurs:[{nom:"azyialex",role:"Capitaine",poste:"Initiateur · IGL",rang:"Platine 1",k:95,m:77,a:0,matchs:5,v:4},{nom:"K1muraAa",role:"Joueur",k:102,m:73,a:0,matchs:6,v:5},{nom:"Vavaelior",role:"Joueur",k:54,m:37,a:0,matchs:2,v:1}]},{id:"eclipse",name:"Fraté Eclipse",col:"#a970ff",joueurs:[{nom:"tim",role:"Duelliste",poste:"Duelliste",rang:"Ascendant 1",k:22,m:13,a:0,matchs:1,v:1},{nom:"K1nda",role:"Joueur",k:46,m:51,a:22,matchs:3,v:2}]}];
 
 // ---------- carrière ----------
@@ -185,10 +193,12 @@ const TIERS = [
 Object.assign(ROSTERS, {"Lyon Vanguard": ["Gasp", "Lumen", "Tikka", "Brizz", "Rhony"], "Nantes Corsairs": ["Korsa", "Mael", "Brest0", "Sardo", "Lune"], "Lille Brume": ["Brumz", "Nordik", "Fritt", "Velours", "Grisou"], "Bordeaux Rift": ["Merlot", "Garonn", "Dune", "Cepe", "Riftz"], "Toulouse Pulse": ["Cassou", "Rozé", "Pulsar", "Capi", "Occi"], "Marseille Tempest": ["Mistral", "Calanq", "Phocé", "Vélo", "Bouill"], "Paris Nocturne": ["Noct", "Seine", "Lutèce", "Opéra", "Bastil"],
  "Aurora Esports": ["Boreal", "Dawn", "Lyra", "Solé", "Nimbus"], "Crimson Order": ["Scarlet", "Rubis", "Cardinal", "Embr", "Vermil"], "Titan Forge": ["Anvil", "Forger", "Bronzo", "Hammr", "Kiln"], "Obsidian Crown": ["Onyx", "Regent", "Basalt", "Crownz", "Shard"], "Polar Strike": ["Frost", "Tundra", "Glace", "Yeti", "Aurore"], "Helix Prime": ["Helix", "Codon", "Spiral", "Nucleo", "Gene"], "Nexus Dynasty": ["Nexus", "Dynast", "Emper", "Ming", "Zenit"]});
 const tierOf = () => TIERS[C.tier ?? 1];
+// équipes de remplacement quand tu prends la place d'une équipe du circuit
+const FILL = [["Grenoble Echo", 78], ["Rennes Comet", 85], ["Monaco Royale", 92]];
 function newLeague(){
  if (C.tier == null) C.tier = 0;
  const shift = 0;
- const teams = [{nom: C.name, me: true}, ...tierOf().teams.map(([n, o]) => { const base = o + shift + rnd(-1.5, 1.5); return {nom: n, base, roster: mkRoster(n, base)}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
+ const teams = [{nom: C.name, me: true}, ...(() => { const l = tierOf().teams.filter(([n]) => n !== C.exclude); if (l.length < 7) l.push(FILL[C.tier]); return l; })().map(([n, o]) => { const base = o + shift + rnd(-1.5, 1.5); return {nom: n, base, roster: mkRoster(n, base)}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
  const n = teams.length, rounds = []; let arr = teams.map(t => t.i);
  for (let r = 0; r < n - 1; r++) { const day = []; for (let k = 0; k < n / 2; k++) { const a = arr[k], b = arr[n - 1 - k]; day.push(r % 2 ? [b, a] : [a, b]); } rounds.push(day); arr = [arr[0], arr[n - 1], ...arr.slice(1, n - 1)]; }
  const days = [...rounds, ...rounds.map(d => d.map(([a, b]) => [b, a]))].map(d => d.map(([a, b]) => ({a, b, res: null, map: pick(MAPS)})));
@@ -214,9 +224,35 @@ function toast(t){ modal(`<p>${t}</p><div class="row" style="margin-top:12px"><b
 let D = {sel: [], filter: ""};
 $("#bNew").onclick = () => store.get("career") ? confirmBox("Une carrière est déjà sauvegardée. La remplacer ?", startDraft) : startDraft();
 function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value || "Fraté All-Stars").trim(), credits: BUDGET, squad: [], season: 1, tier: 0, league: null, palmares: []}; drawDraft(); show("vDraft"); }
-$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); }); go(); };
+$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); }); go(); };
 $("#hReset").onclick = e => { e.preventDefault(); confirmBox("Effacer ta carrière et recommencer ?", () => { store.del("career"); C = null; refreshStart(); $("#hReset").classList.add("hide"); show("vStart"); }); };
 
+
+// ---------- prendre une équipe existante ----------
+const TCOL = ["#e3203a", "#1f6bff", "#b04bff", "#ff8a1f", "#14c8a0", "#ffc94d", "#ff4fa3"];
+function fictPlayers(nom, base, ti){ const col = TCOL[hash(nom) % TCOL.length], tid = "f-" + nom.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+ return mkRoster(nom, base).map(r => { const h = hash(r.nom + nom); return {id: r.nom, nom: r.nom, team: tid, tname: nom, col, num: null, base: r.ovr, aim: clamp(r.ovr + (h % 7) - 3, 55, 97), util: clamp(r.ovr - 3 + (h >> 3) % 7, 55, 97), clutch: clamp(r.ovr - 2 + (h >> 5) % 6, 55, 97), role: r.role === "IGL" ? "IGL" : r.role, nouveau: false, mult: 1, fict: true}; }); }
+function drawPick(){
+ const fr = [...new Set(POOL.filter(p => !p.pro && !p.fict).map(p => p.team))].map(t => { const ps = POOL.filter(p => p.team === t).sort((a, b) => b.base - a.base); return {kind: "frate", id: t, nom: ps[0].tname, col: ps[0].col, tier: 0, players: ps.slice(0, 7)}; });
+ const card = (t, i) => { const top5 = t.players.slice(0, 5), avg = Math.round(top5.reduce((x, p) => x + p.base, 0) / top5.length);
+  return `<div class="panel" style="border-color:${t.col}55"><b style="font-size:18px;color:${t.col}">${t.nom}</b><div class="small">${TIERS[t.tier].ico} ${TIERS[t.tier].nom} · note ${avg}</div><div class="list" style="margin-top:6px">${top5.map(p => `<div><span>${p.nom} <span class="small">${p.role}</span></span><b>${p.base}</b></div>`).join("")}</div>${t.players.length > 5 ? `<p class="small" style="margin-top:6px">+ ${t.players.slice(5).map(p => p.nom).join(", ")} sur le banc</p>` : t.players.length < 5 ? `<p class="small" style="margin-top:6px">Roster incomplet : complété avec un joueur du club</p>` : ""}<button class="btn sm" style="margin-top:10px" data-pk="${i}">Prendre cette équipe</button></div>`; };
+ const all = [...fr]; TIERS.forEach((T, ti) => T.teams.forEach(([n, o]) => all.push({kind: "fict", nom: n, base: o, tier: ti, col: TCOL[hash(n) % TCOL.length], players: fictPlayers(n, o, ti)})));
+ let html = `<h3>🔴🔵 Les rosters Fraté</h3><div class="tcards">${all.filter(t => t.kind === "frate").map(t => card(t, all.indexOf(t))).join("")}</div>`;
+ TIERS.forEach((T, ti) => html += `<h3 style="margin-top:22px">${T.ico} ${T.nom}</h3><div class="tcards">${all.filter(t => t.kind === "fict" && t.tier === ti).map(t => card(t, all.indexOf(t))).join("")}</div>`);
+ $("#pkBody").innerHTML = html;
+ $$("[data-pk]").forEach(b => b.onclick = () => takeTeam(all[+b.dataset.pk]));
+}
+function takeTeam(t){
+ const go2 = () => {
+  C = {name: t.nom, credits: 40, squad: [], season: 1, tier: t.tier, league: null, palmares: [], exclude: t.kind === "fict" ? t.nom : null, custom: t.kind === "fict" ? t.players : []};
+  addCustom(C.custom);
+  const pl = t.players.slice(0, 7); if (pl.length < 5) POOL.filter(p => !p.pro && !p.fict && !pl.includes(p)).sort((x, y) => valueOf(x) - valueOf(y)).slice(0, 5 - pl.length).forEach(p => pl.push(p));
+  C.squad = pl.map((p, i) => ({id: p.id, form: 0, starter: i < 5, k: 0, d: 0, a: 0, m: 0, mvp: 0}));
+  newLeague(); save(); go(); };
+ store.get("career") ? confirmBox("Une carrière est déjà sauvegardée. La remplacer ?", go2) : go2();
+}
+$("#bPick").onclick = () => { drawPick(); show("vPick"); };
+$("#pkBack").onclick = () => show("vStart");
 function card(p, o = {}){ const s = o.s, ov = s ? ovrOf(s) : p.base, f = s ? s.form : 0;
  return `<div class="pc ${o.cls || ""}" ${o.attr || ""} style="--tc:${p.col}"><span class="ovr">${ov}${f ? `<small class="${f > 0 ? "up" : "dn"}">${f > 0 ? "▲+" : "▼"}${f}</small>` : ""}</span><span class="num">${p.num ? "#" + p.num + " · " : ""}${p.role}</span><b class="n">${p.nom}</b><span class="tm">${p.tname}</span>
  <div class="attrs"><span>AIM <b>${p.aim}</b></span><span>UTIL <b>${p.util}</b></span><span>CLUTCH <b>${p.clutch}</b></span></div>
@@ -445,7 +481,9 @@ function drawMap(p){
  const cv = MAPC(); if (!cv || !M || !M.lay) return; const c = cv.getContext("2d"), L = M.lay, N = L.N, X = v => v * MW, Y = v => v * MH;
  c.fillStyle = "#0a0d18"; c.fillRect(0, 0, MW, MH);
  if (L.img) { const im = MAP_IMG[L.key], b = L.box; if (im && im.complete && im.naturalWidth) c.drawImage(im, b.ox, b.oy, b.dw, b.dh); c.fillStyle = "rgba(6,8,16,.28)"; c.fillRect(0, 0, MW, MH);
-  L.sites.forEach(st => { const hot = ANIM && ANIM.pl.target === st && p > ANIM.pl.commit; if (hot) { const g = c.createRadialGradient(X(st.site.x), Y(st.site.y), 0, X(st.site.x), Y(st.site.y), 90); g.addColorStop(0, "rgba(255,201,77,.45)"); g.addColorStop(1, "rgba(255,201,77,0)"); c.fillStyle = g; c.beginPath(); c.arc(X(st.site.x), Y(st.site.y), 90, 0, Math.PI * 2); c.fill(); } }); }
+  L.sites.forEach(st => { const hot = ANIM && ANIM.pl.target === st && p > ANIM.pl.commit; if (hot) { const g = c.createRadialGradient(X(st.site.x), Y(st.site.y), 0, X(st.site.x), Y(st.site.y), 90); g.addColorStop(0, "rgba(255,201,77,.45)"); g.addColorStop(1, "rgba(255,201,77,0)"); c.fillStyle = g; c.beginPath(); c.arc(X(st.site.x), Y(st.site.y), 90, 0, Math.PI * 2); c.fill(); }
+   c.fillStyle = "rgba(255,225,140,.95)"; c.font = "900 52px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.shadowColor = "rgba(0,0,0,.7)"; c.shadowBlur = 10; c.fillText(st.k, X(st.site.x), Y(st.site.y) - 46); c.shadowBlur = 0; });
+  const au = usAttack(); [[L.N.atk, au], [L.N.atk2, au], [L.N.def, !au]].forEach(([sp, us]) => { if (!sp) return; c.fillStyle = us ? "rgba(61,220,132,.18)" : "rgba(255,77,99,.18)"; c.beginPath(); c.arc(X(sp.x), Y(sp.y), 34, 0, Math.PI * 2); c.fill(); c.fillStyle = "rgba(255,255,255,.75)"; c.font = "800 15px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(sp === L.N.def ? "SPAWN DÉF." : "SPAWN ATT.", X(sp.x), Y(sp.y) + (sp.y < .5 ? -44 : 44)); }); }
  else {
  // couloirs (sol)
  c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = "#1a2036"; c.lineWidth = 62;
