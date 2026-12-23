@@ -311,7 +311,7 @@ const FILL = [["Grenoble Echo", 78], ["Rennes Comet", 85], ["Monaco Royale", 92]
 function newLeague(){
  if (C.tier == null) C.tier = 0; applyWprog();
  const shift = 0;
- worldInit(); worldAma(); const teams = [{nom: C.name, me: true}, ...C.world.tiers[C.tier].map(t => { const base = t.base + rnd(-1, 1); return {nom: t.nom, base, frate: t.frate, roster: aiRoster({...t, base})}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
+C.amaFix = true; worldInit(); worldAma(); const teams = [{nom: C.name, me: true}, ...C.world.tiers[C.tier].map(t => { const base = t.base + rnd(-1, 1); return {nom: t.nom, base, frate: t.frate, roster: aiRoster({...t, base})}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
  const pool = MAPS.slice().sort(() => Math.random() - .5).slice(0, 7);
  C.league = {pool, teams, days: [], day: 0, phase: "", po: null, plan: planFor(C.tier), si: -1, ach: [], brs: [], news: [`🏁 Saison ${C.season} en ${tierOf().ico} ${tierOf().nom} ! ${PLANTXT[C.tier]}`]};
  C.league.fans0 = fans(); C.league.cr0 = C.credits; worldTables(); nextStage(); setObjective(); cupInit(); return;
@@ -344,7 +344,7 @@ function toast(t){ modal(`<p>${t}</p><div class="row" style="margin-top:12px"><b
 let D = {sel: [], filter: ""};
 $("#bNew").onclick = () => store.get("career") ? confirmBox("Une carrière est déjà sauvegardée. La remplacer ?", startDraft) : startDraft();
 function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value || "Fraté All-Stars").trim(), credits: BUDGET, squad: [], season: 1, tier: 0, league: null, palmares: []}; drawDraft(); show("vDraft"); }
-$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); applyWprog(); C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); });
+$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); applyWprog(); if (C.world && !C.amaFix) { C.amaFix = true; amaNow(); } C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); });
  [C.league.br, C.league.po, C.league.wo, C.league.grp].forEach(b => { if (b && b.cur) { const i = b.series.findIndex(x => x.label === b.cur.label); if (i >= 0) b.series[i] = b.cur; } });
  if (!C.league.plan) { newLeague(); C.league.news.push("🔄 Mise à jour : le circuit passe au format VCT (Kickoff, Masters, Champions…). Ta saison repart au début, tu gardes tes joueurs et tes crédits."); save(); } go(); };
 $("#hSaves").onclick = e => { e.preventDefault(); savesModal(); };
@@ -1390,6 +1390,10 @@ function evolveWorld(){ C.wprog = C.wprog || {}; const mine = new Set(C.squad.ma
 // ---------- équipes amateurs dans le Premier Invitationnel ----------
 function worldAma(){ const W = C.world; if (!W || W.ama) return; W.ama = true; const all = W.tiers.flat().map(t => t.nom); const add = AMATEURS.filter(([n]) => !all.includes(n) && n !== C.name);
  const t0 = W.tiers[0]; t0.sort((a, b) => (a.frate ? 1 : 0) - (b.frate ? 1 : 0) || a.base - b.base); let k = 0; for (let i = 0; i < t0.length && k < add.length; i++) { if (t0[i].frate) continue; t0[i] = {nom: add[k][0], base: add[k][1] + 3, ama: true}; k++; } }
+// carrière déjà lancée : les amateurs remplacent tout de suite les équipes les plus faibles du Premier (points gardés)
+function amaNow(){ const W = C.world; if (!W) return; const before = new Set(W.tiers[0].map(t => t.nom)); W.ama = false; worldAma(); const added = W.tiers[0].filter(t => t.ama);
+ const swap = (rows, isMe) => { const have = new Set(rows.map(r => r.nom)); added.filter(a => !have.has(a.nom)).forEach(a => { const v = rows.filter(r => !r.me && !r.frate && !r.ama && !AMATEURS.some(([n]) => n === r.nom)).sort((x, y) => x.base - y.base)[0]; if (!v) return; const old = v.nom; v.nom = a.nom; v.base = a.base; v.ama = true; if (isMe) v.roster = mkRoster(a.nom, a.base); if (C.coaches && C.coaches[old]) delete C.coaches[old]; }); };
+ if (C.tier === 0 && C.league) swap(C.league.teams.filter(t => !t.worlds), true); else if (W.tables && W.tables[0]) swap(W.tables[0].teams, false); }
 // ---------- centre d'entraînement (achats) ----------
 const FAC = [
  {id: "muscu", ico: "🏋️", nom: "Salle de muscu", d: lv => `Muscu ${lv ? "x" + (1 + lv * .5) : "normale"} d'efficacité, ${lv ? "moitié moins fatigante" : "fatigue normale"}.`, lv: [60, 150]},
