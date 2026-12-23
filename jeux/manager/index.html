@@ -229,7 +229,7 @@ const gearBonus = () => GEAR.reduce((x, g) => { const l = gLv(g.id); return x + 
 const teamOvr = () => { const st = starters(); if (!st.length) return 0; return st.reduce((s, x) => s + ovrOf(x), 0) / st.length + chem(st) + gearBonus() + Math.min(3, C.cohesion || 0); };
 // maîtrise des maps (entraînement + victoires) et maps préférées des adversaires
 const mastery = m => Math.min(3, ((C.mastery || {})[m] || 0));
-const favOf = t => { const h = hash(t.nom), pool = C.league.pool || MAPS; return {fav: pool[h % pool.length], weak: pool[(h >> 4) % pool.length]}; };
+const favOf = t => { const h = hash(t.nom), pool = C.league.pool || MAPS; return {fav: pool[h % pool.length], weak: pool[(h >>> 4) % pool.length]}; };
 const mapMod = (map, opp) => { const f = opp.me ? {} : favOf(opp); return mastery(map) * .9 - (f.fav === map ? 2 : 0) + (f.weak === map ? 2 : 0) + (C.scout === opp.i ? 2 : 0); };
 
 // ---------- ligue ----------
@@ -345,7 +345,7 @@ function vAccueil(){
  const L = C.league, nm = nextMatch(), me = L.teams[0], st = starters(), ok = st.length === 5;
  let left;
  if (nm) { const opp = nm.opp;
-  left = `<div class="panel"><span class="small">${nm.label} · saison ${C.season}</span><h2 style="margin:6px 0">${me.nom} <span style="color:var(--mut)">vs</span> ${opp.nom}</h2>
+  left = `<div class="panel"><span class="small">${nm.label} · saison ${C.season}</span><h2 style="margin:6px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${teamLogo(me, 44)} ${me.nom} <span style="color:var(--mut)">vs</span> ${teamLogo(opp, 44)} ${opp.nom}</h2>
   <p class="sub">Map : <b>${nm.m.mapList ? nm.m.mapList[nm.m.maps.length] : nm.m.wa != null ? "pick & ban de la série" : "pick & ban avant le match"}</b> · Ta note : <b>${Math.round(teamOvr())}</b> · ${opp.nom} : <b>${Math.round(tOvr(opp))}</b><br>Forme de ${opp.nom} : ${formHTML(opp.form)}</p>
   <b>Tactique de départ</b><div class="opts">${Object.entries(TACT).map(([k, t]) => `<button class="chip ${pre.tact === k ? "on" : ""}" data-tc="${k}">${t.nom}</button>`).join("")}</div><p class="small">${TACT[pre.tact].d} Tu pourras la changer à la mi-temps ou pendant un temps mort.</p>
   <p class="small" style="margin-top:10px">Titulaires : ${st.map(s => `<b style="color:${P(s.id).col}">${s.id}</b> (${ovrOf(s)})`).join(" · ")}</p>
@@ -353,7 +353,7 @@ function vAccueil(){
   <div class="row" style="margin-top:14px"><button class="btn" id="bPlay" ${ok ? "" : "disabled"}>Jouer le match ▶</button><button class="btn alt" data-goto="effectif">Effectif</button><button class="btn alt" data-goto="mercato">Mercato</button></div></div>`; }
  else left = L.plan ? endPanel2() : endPanel();
  $("#gBody").innerHTML = `<div class="two">${left}<div><div class="panel"><h3>📰 Fil d'actu</h3><div class="news">${L.news.slice(-8).reverse().map(n => `<div>${n}</div>`).join("")}</div></div>
-  <div class="panel" style="margin-top:16px"><h3>Top 5</h3><div class="list">${sorted().slice(0, 5).map((t, i) => `<div><span>${i + 1}. ${t.me ? `<b style="color:var(--gold)">${t.nom}</b>` : t.nom}</span><b>${t.pts} pts</b></div>`).join("")}</div></div></div></div>`;
+  <div class="panel" style="margin-top:16px"><h3>Top 5</h3><div class="list">${sorted().slice(0, 5).map((t, i) => `<div><span>${i + 1}. ${t.me ? `<b style="color:var(--gold)">${TN(t, 18)}</b>` : TN(t, 18)}</span><b>${t.pts} pts</b></div>`).join("")}</div></div></div></div>`;
  $$("[data-tc]").forEach(b => b.onclick = () => { pre.tact = b.dataset.tc; drawGame(); });
  $$("[data-goto]").forEach(b => b.onclick = () => { TAB = b.dataset.goto; drawGame(); });
  if ($("#bPlay")) $("#bPlay").onclick = () => openVeto(nm);
@@ -393,9 +393,9 @@ function vCal(){
  const po = L.po ? `<div class="panel" style="margin-bottom:14px"><h3>🏆 Playoffs</h3><div class="list">${L.po.series.map(s => `<div><span>${s.label} : ${T(s.a).nom} – ${T(s.b).nom}</span><span>${s.wa}-${s.wb}${s.done ? " ✔" : ""}</span></div>`).join("")}</div></div>` : "";
  $("#gBody").innerHTML = `<h2>Calendrier</h2>${wo}${po}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.days.map((d, i) => `<div class="panel" style="${i === L.day && L.phase === "ligue" ? "border-color:var(--gold)" : ""}"><b>Journée ${i + 1}</b> · ${i < 7 ? "aller" : "retour"}<div class="list" style="margin-top:6px">${d.map(m => `<div${m.a === 0 || m.b === 0 ? ' style="color:var(--gold);font-weight:700"' : ""}><span>${T(m.a).nom} – ${T(m.b).nom}</span><span>${m.res ? m.res.join(" - ") : m.map}</span></div>`).join("")}</div></div>`).join("")}</div>`;
 }
-const tableHTML = () => `<table><tr><th>#</th><th>Équipe</th><th>J</th><th>V-D</th><th>Rounds</th><th>Forme</th><th>Pts</th></tr>` + sorted().map((t, i) => `<tr class="${t.me ? "me " : ""}${i < 4 ? "po" : ""}"><td>${i + 1}</td><td>${t.nom}</td><td>${t.j}</td><td>${t.v}-${t.d}</td><td>${t.rp - t.rc > 0 ? "+" : ""}${t.rp - t.rc}</td><td>${formHTML(t.form)}</td><td><b>${t.pts}</b></td></tr>`).join("") + `</table>`;
+const tableHTML = () => `<table><tr><th>#</th><th>Équipe</th><th>J</th><th>V-D</th><th>Rounds</th><th>Forme</th><th>Pts</th></tr>` + sorted().map((t, i) => `<tr class="${t.me ? "me " : ""}${i < 4 ? "po" : ""}"><td>${i + 1}</td><td>${TN(t)}</td><td>${t.j}</td><td>${t.v}-${t.d}</td><td>${t.rp - t.rc > 0 ? "+" : ""}${t.rp - t.rc}</td><td>${formHTML(t.form)}</td><td><b>${t.pts}</b></td></tr>`).join("") + `</table>`;
 function vClass(){ $("#gBody").innerHTML = `<div class="panel"><h2>Classement · ${tierOf().ico} ${tierOf().nom}</h2><p class="sub">${C.league.plan ? `Étape : <b>${(C.league.plan[C.league.si] || {}).nom || "–"}</b>. Les 4 premiers (barre verte) vont en playoffs. ${PLANTXT[C.tier]}` : `Les 4 premiers (barre verte) vont en playoffs. ${C.tier < 2 ? "Le top 2 monte." : ""} ${C.tier > 0 ? "Le dernier descend." : ""}`}</p>${tableHTML()}${C.league.plan ? `<h3 style="margin-top:16px">Cumul de la saison</h3><div class="list">${localIdx().sort((a, b) => (T(b).tot || 0) - (T(a).tot || 0)).map((i, k) => `<div${i === 0 ? ' style="color:var(--gold)"' : ""}><span>${k + 1}. ${T(i).nom}</span><b>${T(i).tot || 0} pts</b></div>`).join("")}</div>` : ""}</div>
- <h2 style="margin-top:22px">Les équipes de la ligue</h2><p class="sub">Équipes et joueurs pros inventés pour le jeu.</p><div class="tcards">${C.league.teams.filter(t => !t.me && !t.worlds).map(t => `<div class="panel"><b style="font-size:17px">${t.nom}</b> <span class="small">· note ${Math.round(t.base)}</span><div class="list" style="margin-top:6px">${t.roster.map(r => `<div><span>${r.nom} <span class="small">${r.role}</span></span><b>${r.ovr}</b></div>`).join("")}</div></div>`).join("")}</div>`; }
+ <h2 style="margin-top:22px">Les équipes de la ligue</h2><p class="sub">Équipes et joueurs pros inventés pour le jeu.</p><div class="tcards">${C.league.teams.filter(t => !t.me && !t.worlds).map(t => `<div class="panel"><b style="font-size:17px">${TN(t, 34)}</b> <span class="small">· note ${Math.round(t.base)}</span><div class="list" style="margin-top:6px">${t.roster.map(r => `<div><span>${r.nom} <span class="small">${r.role}</span></span><b>${r.ovr}</b></div>`).join("")}</div></div>`).join("")}</div>`; }
 function vStats(){
  $("#gBody").innerHTML = `<div class="panel"><h2>Stats de ton équipe</h2><p class="sub">Cumul de ta carrière avec ${C.name}.</p><table><tr><th>Joueur</th><th>Matchs</th><th>K</th><th>D</th><th>A</th><th>K/D</th><th>MVP</th><th>Note</th><th>Progression</th><th>Énergie</th></tr>${C.squad.slice().sort((a, b) => b.k - a.k).map(s => `<tr><td><b style="color:${P(s.id).col}">${s.id}</b></td><td>${s.m}</td><td>${s.k}</td><td>${s.d}</td><td>${s.a}</td><td>${(s.k / Math.max(1, s.d)).toFixed(2)}</td><td>${s.mvp}</td><td>${ovrOf(s)} ${s.form ? `<span class="${s.form > 0 ? "up" : "dn"}">(${s.form > 0 ? "+" : ""}${s.form})</span>` : ""}</td><td>+${prog(s)} · ${P(s.id).base + prog(s)}/${potOf(P(s.id))}</td><td>${nrj(s)} %</td></tr>`).join("")}</table></div>
  <div class="panel" style="margin-top:16px"><h3>🏆 Vitrine</h3>${(C.trophies || []).length ? `<div class="row" style="flex-wrap:wrap;gap:14px">${C.trophies.map(t => `<div style="text-align:center;width:110px">${trophySVG(t.k, 70)}<div class="small"><b>${t.nom}</b><br>saison ${t.s}</div></div>`).join("")}</div>` : `<p class="small">Pas encore de trophée : gagne un playoff, le Kickoff, un Masters ou les Champions !</p>`}</div><div class="panel" style="margin-top:16px"><h3>📜 Palmarès</h3>${C.palmares.length ? `<div class="list">${C.palmares.map(x => `<div><span>Saison ${x.s}</span><b>${x.txt}</b></div>`).join("")}</div>` : `<p class="small">Pas encore de saison terminée.</p>`}</div>`;
@@ -710,6 +710,26 @@ function vDefi(code){
   const opp = {nom: o.n + (o.n === C.name ? " (miroir)" : ""), base: o.o, roster: (o.r || []).map(([nom]) => ({nom})), col: "#b04bff"};
   openVeto({label: `⚔️ Défi amical (${o.d || "?"})`, m: {a: 0, b: 1, map: null, friendly: true}, opp}); };
 }
+// ---------- logos d'équipes (Fraté = vrais logos, les autres = logos inventés) ----------
+const LCOL = [["#e3203a", "#1a0a10"], ["#1f6bff", "#081428"], ["#ffc94d", "#2a1d06"], ["#3ddc84", "#06210f"], ["#b04bff", "#1a0a2a"], ["#ff7a1a", "#2a1206"], ["#19d3e6", "#04222a"], ["#ff4fa3", "#2a0618"], ["#e8e8f0", "#15161c"], ["#8bff3a", "#142a06"]];
+const GLYPH = [
+ "M50 22 L58 42 L80 42 L62 55 L69 76 L50 63 L31 76 L38 55 L20 42 L42 42 Z", // étoile
+ "M56 18 L32 54 L48 54 L42 82 L68 44 L52 44 Z", // éclair
+ "M24 66 L30 34 L42 50 L50 28 L58 50 L70 34 L76 66 Z", // couronne
+ "M50 20 C64 36 70 46 66 60 C63 72 56 78 50 82 C44 78 37 72 34 60 C30 46 36 36 50 20 Z M50 48 C44 56 44 66 50 72 C56 66 56 56 50 48 Z", // flamme
+ "M50 22 L78 50 L50 78 L22 50 Z M50 36 L64 50 L50 64 L36 50 Z", // diamant
+ "M22 30 L50 44 L78 30 L70 58 L50 78 L30 58 Z", // aile / chevron
+ "M50 20 A30 30 0 1 0 50 80 A22 22 0 1 1 50 20 Z", // lune
+ "M30 24 L70 24 L70 40 L58 40 L58 78 L42 78 L42 40 L30 40 Z M30 24", // pilier
+ "M20 70 L50 22 L80 70 Z M50 44 L62 64 L38 64 Z", // triangle
+ "M50 20 L56 36 L74 30 L64 46 L80 56 L62 58 L64 76 L50 64 L36 76 L38 58 L20 56 L36 46 L26 30 L44 36 Z"]; // soleil
+const SHIELD = ["M50 6 L90 18 L86 58 Q80 82 50 96 Q20 82 14 58 L10 18 Z", "M50 4 L94 28 L94 72 L50 96 L6 72 L6 28 Z", "M14 10 L86 10 L86 56 Q86 86 50 96 Q14 86 14 56 Z", "M50 4 A46 46 0 1 1 49.9 4 Z"];
+const FRATELOGO = n => /prime/i.test(n) ? "../../stream/logo-prime.png" : /inferno/i.test(n) ? "../../stream/logo-inferno.png" : /eclipse/i.test(n) ? "../../stream/logo-eclipse.png" : "../../logo.png";
+function teamLogo(t, sz = 28){ if (!t) return ""; const nom = t.nom || "";
+ if (t.me || /^Fraté/i.test(nom)) return `<img src="${FRATELOGO(t.me ? C.name : nom)}" alt="" width="${sz}" height="${sz}" style="object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 6px rgba(227,32,58,.5))">`;
+ const h = hash(nom.replace(/ \(.*\)$/, "")), [c1, c2] = LCOL[h % LCOL.length], [c3] = LCOL[(h >>> 4) % LCOL.length], sh = SHIELD[(h >>> 8) % SHIELD.length], gl = GLYPH[(h >>> 12) % GLYPH.length], id = "lg" + h + sz;
+ return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" style="vertical-align:middle;flex:none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#000"/></linearGradient></defs><path d="${sh}" fill="url(#${id})" stroke="${c1}" stroke-width="5"/><path d="${sh}" fill="none" stroke="${c3 === c1 ? "#fff" : c3}" stroke-width="1.5" opacity=".6" transform="translate(50 50) scale(.86) translate(-50 -50)"/><path d="${gl}" fill="${c1}" fill-rule="evenodd" transform="translate(50 50) scale(.62) translate(-50 -50)"/></svg>`; }
+const TN = (t, sz = 20) => `<span style="display:inline-flex;align-items:center;gap:6px">${teamLogo(t, sz)}${t.nom}</span>`;
 // ---------- circuit façon VCT : étapes de la saison ----------
 const CITIES = ["Bangkok", "Toronto", "Madrid", "Shanghai", "Tokyo", "Berlin", "Londres", "Séoul", "São Paulo", "Reykjavik", "Paris", "Los Angeles", "Istanbul", "Singapour", "Copenhague", "Mexico", "Sydney", "Rome"];
 const city = () => { C.lastCities = C.lastCities || []; const c = pick(CITIES.filter(x => !C.lastCities.includes(x))); C.lastCities = C.lastCities.concat(c).slice(-8); return c; };
@@ -781,11 +801,11 @@ function endPanel2(){ const L = C.league, last = (C.trophies || []).filter(t => 
  <p class="sub">${L.ach.length ? L.ach.map(a => `<div>${a}</div>`).join("") : "Aucune phase finale atteinte cette saison."}<div style="margin-top:6px">Cumul de la saison : <b>${L.place}e</b>.</div></p>
  <p class="small">${C.nextTier > C.tier ? `⬆️ Montée en <b>${TIERS[C.nextTier].nom}</b> !` : C.nextTier < C.tier ? `⬇️ Descente en <b>${TIERS[C.nextTier].nom}</b>.` : `Tu restes en <b>${tierOf().nom}</b>.`} Tes crédits et tes joueurs sont conservés.</p>
  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="bNext">Saison ${C.season + 1} →</button><button class="btn alt" id="bShare">Copier mon bilan</button></div><p class="small" id="shTxt"></p></div>`; }
-function vCal2(){ const L = C.league, brHTML = b => `<div class="panel" style="margin-bottom:14px;${b.k === "intl" ? `border-color:${b.t === "champions" ? "var(--gold)" : "#7b3cff"}` : ""}"><h3>${b.k === "intl" ? (b.t === "champions" ? "🌍 " : "🌐 ") : "🏆 "}${b.nom}${b.champion != null ? ` · vainqueur <b style="color:var(--gold)">${T(b.champion).nom}</b>` : ""}</h3><div class="list">${b.series.map(s => `<div${s.a === 0 || s.b === 0 ? ' style="color:var(--gold)"' : ""}><span>${s.label.replace(b.nom + " · ", "")} : ${T(s.a).nom} – ${T(s.b).nom}</span><span>${s.wa}-${s.wb}${s.done ? " ✔" : ""}</span></div>`).join("")}</div></div>`;
+function vCal2(){ const L = C.league, brHTML = b => `<div class="panel" style="margin-bottom:14px;${b.k === "intl" ? `border-color:${b.t === "champions" ? "var(--gold)" : "#7b3cff"}` : ""}"><h3>${b.k === "intl" ? (b.t === "champions" ? "🌍 " : "🌐 ") : "🏆 "}${b.nom}${b.champion != null ? ` · vainqueur <b style="color:var(--gold)">${T(b.champion).nom}</b>` : ""}</h3><div class="list">${b.series.map(s => `<div${s.a === 0 || s.b === 0 ? ' style="color:var(--gold)"' : ""}><span>${s.label.replace(b.nom + " · ", "")} : ${TN(T(s.a), 18)} – ${TN(T(s.b), 18)}</span><span>${s.wa}-${s.wb}${s.done ? " ✔" : ""}</span></div>`).join("")}</div></div>`;
  const tl = L.plan.map((st, i) => `<div style="flex:1;min-width:110px;padding:10px;border-radius:12px;text-align:center;background:${i < L.si ? "rgba(61,220,132,.12)" : i === L.si ? "linear-gradient(135deg,rgba(227,32,58,.35),rgba(123,43,255,.35))" : "rgba(255,255,255,.04)"};border:1px solid ${i === L.si ? "var(--gold)" : st.k === "intl" ? (st.t === "champions" ? "rgba(255,201,77,.5)" : "rgba(123,60,255,.6)") : "rgba(255,255,255,.08)"}"><div style="font-size:22px">${st.k === "intl" ? (st.t === "champions" ? "🌍" : "🌐") : st.k === "ligue" ? "📅" : st.k === "asc" ? "🚀" : st.k === "br8" ? "⚡" : "🏆"}</div><b style="font-size:13px">${st.nom}</b><div class="small">${i < L.si ? "✔ terminé" : i === L.si ? "▶ en cours" : "à venir"}</div></div>`).join("");
  $("#gBody").innerHTML = `<h2>Calendrier · saison ${C.season}</h2><p class="sub">${PLANTXT[C.tier]}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0 18px">${tl}</div>
  ${L.br ? brHTML(L.br) : ""}${(L.brs || []).slice().reverse().map(brHTML).join("")}
- ${L.plan[L.si] && L.plan[L.si].k === "ligue" || L.days.length ? `<h3 style="margin:8px 0">📅 ${L.plan[Math.max(0, L.phase === "ligue" ? L.si : L.plan.map(s => s.k).lastIndexOf("ligue", L.si))].nom}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.days.map((d, i) => `<div class="panel" style="${i === L.day && L.phase === "ligue" ? "border-color:var(--gold)" : ""}"><b>Journée ${i + 1}</b><div class="list" style="margin-top:6px">${d.map(m => `<div${m.a === 0 || m.b === 0 ? ' style="color:var(--gold)"' : ""}><span>${T(m.a).nom} – ${T(m.b).nom}</span><span>${m.res ? m.res.join("-") : m.map}</span></div>`).join("")}</div></div>`).join("")}</div>` : ""}`; }
+ ${L.plan[L.si] && L.plan[L.si].k === "ligue" || L.days.length ? `<h3 style="margin:8px 0">📅 ${L.plan[Math.max(0, L.phase === "ligue" ? L.si : L.plan.map(s => s.k).lastIndexOf("ligue", L.si))].nom}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.days.map((d, i) => `<div class="panel" style="${i === L.day && L.phase === "ligue" ? "border-color:var(--gold)" : ""}"><b>Journée ${i + 1}</b><div class="list" style="margin-top:6px">${d.map(m => `<div${m.a === 0 || m.b === 0 ? ' style="color:var(--gold)"' : ""}><span>${TN(T(m.a), 16)} – ${TN(T(m.b), 16)}</span><span>${m.res ? m.res.join("-") : m.map}</span></div>`).join("")}</div></div>`).join("")}</div>` : ""}`; }
 // ---------- célébrations (victoire, série, titre, montée, worlds) ----------
 const CQ = [];
 function celebrate(o){ CQ.push(o); if (!$("#cele")) nextCele(); }
@@ -819,7 +839,7 @@ function openVeto(nm){
  const score = mp => mastery(mp) * .9 - (f.fav === mp ? 2 : 0) + (f.weak === mp ? 2 : 0);
  const draw = () => {
   const done = V.step >= seq.length, cur = seq[V.step];
-  modal(`<h3>🗺️ Pick & ban · ${C.name} vs ${opp.nom}${series ? " (BO3)" : ""}</h3>
+  modal(`<h3 style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">🗺️ ${teamLogo({me: true}, 30)} ${C.name} vs ${teamLogo(opp, 30)} ${opp.nom}${series ? " (BO3)" : ""}</h3>
   <p class="small">${done ? "Veto terminé !" : cur[1] === 0 ? `À toi : <b>${cur[0] === "ban" ? "bannis" : "choisis"}</b> une map` : `${opp.nom} ${cur[0] === "ban" ? "bannit" : "choisit"}…`}${coach ? ` · 📋 ton coach : map forte de ${opp.nom} = <b>${f.fav}</b>, map faible = <b>${f.weak}</b>` : ""}</p>
   <div class="opts" style="margin:10px 0">${pool.map(mp => { const out = !V.left.includes(mp), lg = V.log.find(x => x.map === mp), adv = score(mp);
    return `<button class="chip" data-vm="${mp}" ${out || done || cur[1] !== 0 ? "disabled" : ""} style="${lg ? (lg.act === "ban" ? "opacity:.35;text-decoration:line-through" : "background:var(--gold);color:#000") : ""}">${mp}${mastery(mp) >= .5 ? " " + "★".repeat(Math.max(1, Math.round(mastery(mp)))) : ""}${coach && !out && Math.abs(adv) >= 1.5 ? (adv > 0 ? " 🟢" : " 🔴") : ""}</button>`; }).join("")}</div>
@@ -869,7 +889,7 @@ function startMatch(nm){
  const tact = TACT[pre.tact], line = starters().map(s => ({s, p: P(s.id), k: 0, d: 0, a: 0}));
  M = {mm: mapMod(nm.m.map, nm.opp) + compoMod(nm.m.map), df: dayForm() - dayForm(), nm, m: nm.m, opp: nm.opp, meA: nm.m.a === 0, tact, line, sa: 0, sb: 0, n: 0, speed: 1, paused: false, timeouts: 2, half: false, boost: 0, tmo: null, done: false, money: {us: 800, them: 800}, lossUs: 0, lossThem: 0, c: {buy: "auto", atk: "auto", def: "auto", stepMode: false}, last: null};
  $("#mInfo").textContent = `${nm.label} · ${nm.m.map}`;
- $("#mA").textContent = C.name; $("#mB").textContent = nm.opp.nom; $("#mS").textContent = "0 - 0"; $("#mBar").innerHTML = ""; $("#mHist").innerHTML = "";
+ $("#mA").innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${teamLogo({me: true}, 64)}<span>${C.name}</span></div>`; $("#mB").innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${teamLogo(nm.opp, 64)}<span>${nm.opp.nom}</span></div>`; $("#mS").textContent = "0 - 0"; $("#mBar").innerHTML = ""; $("#mHist").innerHTML = "";
  moment("", `Avant-match · ${nm.m.map}`, `Tactique ${tact.nom}. Les joueurs se connectent…`);
  drawLine(); drawCtrl(); show("vMatch"); mapInit(); drawCoach();
  M.tmo = setTimeout(step, 1800);
