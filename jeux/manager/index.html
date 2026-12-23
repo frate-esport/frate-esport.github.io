@@ -194,9 +194,9 @@ const store = { get(k){ try { return JSON.parse(localStorage.getItem("frateManag
 const show = id => { ["vStart", "vPick", "vDraft", "vGame", "vMatch"].forEach(v => $("#" + v).classList.toggle("hide", v !== id)); scrollTo(0, 0); };
 const BUDGET = 130, SQUAD_MAX = 7, GAIN_V = 14, GAIN_D = 5, MAPS = ["Abyss", "Ascent", "Bind", "Breeze", "Corrode", "Fracture", "Haven", "Icebox", "Lotus", "Pearl", "Split", "Summit", "Sunset"];
 const TACT = {agressif: {nom: "Agressif", a: 2.2, v: 1.5, d: "Plus de first bloods, plus de risques."}, equilibre: {nom: "Équilibré", a: 0, v: 1, d: "Jeu propre et régulier."}, defensif: {nom: "Défensif", a: -0.8, v: .6, d: "Solide, peu de surprises."}};
-const RIVAUX = [["Nova Ignite", 82], ["Kage Squad", 84], ["Luna Wolves", 86], ["Ember Rush", 87], ["Vortex Five", 89], ["Zenith Gaming", 91], ["Apex Legion", 93]];
+const RIVAUX = [["Nova Ignite", 82], ["Kage Squad", 84], ["Luna Wolves", 86], ["Ember Rush", 87], ["Vortex Five", 89], ["Zenith Gaming", 91], ["Summit Legion", 93]];
 // Équipes pros inventées (joueurs fictifs) : roster de 5 par équipe
-const ROSTERS = {"Nova Ignite": ["Kairo", "Blitzr", "Ondine", "Vexa", "Moku"], "Kage Squad": ["Shinra", "Kuro", "Yuzu", "Renzo", "Takeo"], "Luna Wolves": ["Selen", "Fenrik", "Astra", "Howl", "Nyxa"], "Ember Rush": ["Pyro", "Cendre", "Ashton", "Flare", "Soot"], "Vortex Five": ["Cyclo", "Zephyr", "Tornad", "Swirl", "Gale"], "Zenith Gaming": ["Apogee", "Solaris", "Helio", "Crest", "Peakk"], "Apex Legion": ["Titan", "Valk", "Rook", "Prism", "Halo"]};
+const ROSTERS = {"Nova Ignite": ["Kairo", "Blitzr", "Ondine", "Vexa", "Moku"], "Kage Squad": ["Shinra", "Kuro", "Yuzu", "Renzo", "Takeo"], "Luna Wolves": ["Selen", "Fenrik", "Astra", "Howl", "Nyxa"], "Ember Rush": ["Pyro", "Cendre", "Ashton", "Flare", "Soot"], "Vortex Five": ["Cyclo", "Zephyr", "Tornad", "Swirl", "Gale"], "Zenith Gaming": ["Apogee", "Solaris", "Helio", "Crest", "Peakk"], "Summit Legion": ["Titan", "Valk", "Rook", "Prism", "Halo"]};
 const ROLES5 = ["Duelliste", "Initiateur", "Contrôleur", "Sentinelle", "IGL"], OFF5 = [3, 1, 0, -1, -3];
 const mkRoster = (nom, base) => (ROSTERS[nom] || ["A", "B", "C", "D", "E"]).map((n, k) => ({nom: n, role: ROLES5[k], ovr: Math.round(base + OFF5[k])}));
 // Agents libres : pros inventés que tu peux recruter au mercato (chers !)
@@ -267,7 +267,7 @@ const mapMod = (map, opp) => { const f = opp.me ? {} : favOf(opp); return master
 // Circuit Fraté : 3 divisions (inspiré des circuits pro, version amateur). Top 2 de la ligue = montée, dernier = descente.
 const TIERS = [
  {nom: "Premier Invitationnel", ico: "🟢", teams: [["Lyon Vanguard", 74], ["Nantes Corsairs", 76], ["Lille Brume", 77], ["Bordeaux Rift", 79], ["Toulouse Pulse", 81], ["Marseille Tempest", 83], ["Paris Nocturne", 85]]},
- {nom: "VCL", ico: "🔵", teams: [["Nova Ignite", 80], ["Kage Squad", 82], ["Luna Wolves", 84], ["Ember Rush", 85], ["Vortex Five", 87], ["Zenith Gaming", 88], ["Apex Legion", 90]]},
+ {nom: "VCL", ico: "🔵", teams: [["Nova Ignite", 80], ["Kage Squad", 82], ["Luna Wolves", 84], ["Ember Rush", 85], ["Vortex Five", 87], ["Zenith Gaming", 88], ["Summit Legion", 90]]},
  {nom: "VCT EMEA", ico: "🟣", teams: [["Aurora Esports", 87], ["Crimson Order", 89], ["Titan Forge", 90], ["Obsidian Crown", 91], ["Polar Strike", 92], ["Helix Prime", 94], ["Nexus Dynasty", 96]]}];
 Object.assign(ROSTERS, {"Lyon Vanguard": ["Gasp", "Lumen", "Tikka", "Brizz", "Rhony"], "Nantes Corsairs": ["Korsa", "Mael", "Brest0", "Sardo", "Lune"], "Lille Brume": ["Brumz", "Nordik", "Fritt", "Velours", "Grisou"], "Bordeaux Rift": ["Merlot", "Garonn", "Dune", "Cepe", "Riftz"], "Toulouse Pulse": ["Cassou", "Rozé", "Pulsar", "Capi", "Occi"], "Marseille Tempest": ["Mistral", "Calanq", "Phocé", "Vélo", "Bouill"], "Paris Nocturne": ["Noct", "Seine", "Lutèce", "Opéra", "Bastil"],
  "Aurora Esports": ["Boreal", "Dawn", "Lyra", "Solé", "Nimbus"], "Crimson Order": ["Scarlet", "Rubis", "Cardinal", "Embr", "Vermil"], "Titan Forge": ["Anvil", "Forger", "Bronzo", "Hammr", "Kiln"], "Obsidian Crown": ["Onyx", "Regent", "Basalt", "Crownz", "Shard"], "Polar Strike": ["Frost", "Tundra", "Glace", "Yeti", "Aurore"], "Helix Prime": ["Helix", "Codon", "Spiral", "Nucleo", "Gene"], "Nexus Dynasty": ["Nexus", "Dynast", "Emper", "Ming", "Zenit"]});
@@ -277,10 +277,10 @@ const FILL = [["Grenoble Echo", 78], ["Rennes Comet", 85], ["Monaco Royale", 92]
 function newLeague(){
  if (C.tier == null) C.tier = 0;
  const shift = 0;
- const teams = [{nom: C.name, me: true}, ...(() => { const l = tierOf().teams.filter(([n]) => n !== C.exclude); if (l.length < 7) l.push(FILL[C.tier]); return l; })().map(([n, o]) => { const base = o + shift + rnd(-1.5, 1.5); return {nom: n, base, roster: mkRoster(n, base)}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
+ worldInit(); const teams = [{nom: C.name, me: true}, ...C.world.tiers[C.tier].map(t => { const base = t.base + rnd(-1, 1); return {nom: t.nom, base, frate: t.frate, roster: aiRoster({...t, base})}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
  const pool = MAPS.slice().sort(() => Math.random() - .5).slice(0, 7);
  C.league = {pool, teams, days: [], day: 0, phase: "", po: null, plan: planFor(C.tier), si: -1, ach: [], brs: [], news: [`🏁 Saison ${C.season} en ${tierOf().ico} ${tierOf().nom} ! ${PLANTXT[C.tier]}`]};
- C.league.fans0 = fans(); C.league.cr0 = C.credits; nextStage(); setObjective(); cupInit(); return;
+ C.league.fans0 = fans(); C.league.cr0 = C.credits; worldTables(); nextStage(); setObjective(); cupInit(); return;
  const n = teams.length, rounds = []; let arr = teams.map(t => t.i);
  for (let r = 0; r < n - 1; r++) { const day = []; for (let k = 0; k < n / 2; k++) { const a = arr[k], b = arr[n - 1 - k]; day.push(r % 2 ? [b, a] : [a, b]); } rounds.push(day); arr = [arr[0], arr[n - 1], ...arr.slice(1, n - 1)]; }
  const days = [...rounds, ...rounds.map(d => d.map(([a, b]) => [b, a]))].map(d => d.map(([a, b]) => ({a, b, res: null, map: pick(MAPS)})));
@@ -440,6 +440,7 @@ function vCal(){
 }
 const tableHTML = () => `<table><tr><th>#</th><th>Équipe</th><th>J</th><th>V-D</th><th>Rounds</th><th>Forme</th><th>Pts</th></tr>` + sorted().map((t, i) => `<tr class="${t.me ? "me " : ""}${i < 4 ? "po" : ""}"><td>${i + 1}</td><td>${TN(t)}</td><td>${t.j}</td><td>${t.v}-${t.d}</td><td>${t.rp - t.rc > 0 ? "+" : ""}${t.rp - t.rc}</td><td>${formHTML(t.form)}</td><td><b>${t.pts}</b></td></tr>`).join("") + `</table>`;
 function vClass(){ $("#gBody").innerHTML = `<div class="panel"><h2>Classement · ${tierOf().ico} ${tierOf().nom}</h2><p class="sub">${C.league.plan ? `Étape : <b>${(C.league.plan[C.league.si] || {}).nom || "–"}</b>. Les 4 premiers (barre verte) vont en playoffs. ${PLANTXT[C.tier]}` : `Les 4 premiers (barre verte) vont en playoffs. ${C.tier < 2 ? "Le top 2 monte." : ""} ${C.tier > 0 ? "Le dernier descend." : ""}`}</p>${tableHTML()}${C.league.plan ? `<h3 style="margin-top:16px">Cumul de la saison</h3><div class="list">${localIdx().sort((a, b) => (T(b).tot || 0) - (T(a).tot || 0)).map((i, k) => `<div${i === 0 ? ' style="color:var(--gold)"' : ""}><span>${k + 1}. ${T(i).nom}</span><b>${T(i).tot || 0} pts</b></div>`).join("")}</div>` : ""}</div>
+ <h2 style="margin-top:22px">🌍 Classement de toutes les divisions</h2><p class="sub">Les autres divisions jouent en même temps que toi. Chaque saison : le 1er de chaque division monte, le dernier descend. Les autres équipes Fraté sont dedans !</p>${vWorld()}
  <h2 style="margin-top:22px">Les équipes de la ligue</h2><p class="sub">Équipes et joueurs pros inventés pour le jeu.</p><div class="tcards">${C.league.teams.filter(t => !t.me && !t.worlds).map(t => `<div class="panel"><b style="font-size:17px">${TN(t, 34)}</b> <span class="small">· note ${Math.round(t.base)}</span><div class="list" style="margin-top:6px">${t.roster.map(r => `<div><span>${r.nom} <span class="small">${r.role}</span></span><b>${r.ovr}</b></div>`).join("")}</div></div>`).join("")}</div>`; }
 function vStats(){
  $("#gBody").innerHTML = `<div class="panel"><h2>Stats de ton équipe</h2><p class="sub">Cumul de ta carrière avec ${C.name}.</p><table><tr><th>Joueur</th><th>Matchs</th><th>K</th><th>D</th><th>A</th><th>K/D</th><th>MVP</th><th>Note</th><th>Progression</th><th>Énergie</th></tr>${C.squad.slice().sort((a, b) => b.k - a.k).map(s => `<tr><td><b style="color:${P(s.id).col}">${s.id}</b></td><td>${s.m}</td><td>${s.k}</td><td>${s.d}</td><td>${s.a}</td><td>${(s.k / Math.max(1, s.d)).toFixed(2)}</td><td>${s.mvp}</td><td>${ovrOf(s)} ${s.form ? `<span class="${s.form > 0 ? "up" : "dn"}">(${s.form > 0 ? "+" : ""}${s.form})</span>` : ""}</td><td>+${prog(s)} · ${P(s.id).base + prog(s)}/${potOf(P(s.id))}</td><td>${nrj(s)} %</td></tr>`).join("")}</table></div>
@@ -771,10 +772,16 @@ const GLYPH = [
  "M50 20 L56 36 L74 30 L64 46 L80 56 L62 58 L64 76 L50 64 L36 76 L38 58 L20 56 L36 46 L26 30 L44 36 Z"]; // soleil
 const SHIELD = ["M50 6 L90 18 L86 58 Q80 82 50 96 Q20 82 14 58 L10 18 Z", "M50 4 L94 28 L94 72 L50 96 L6 72 L6 28 Z", "M14 10 L86 10 L86 56 Q86 86 50 96 Q14 86 14 56 Z", "M50 4 A46 46 0 1 1 49.9 4 Z"];
 const FRATELOGO = n => /prime/i.test(n) ? "../../stream/logo-prime.png" : /inferno/i.test(n) ? "../../stream/logo-inferno.png" : /eclipse/i.test(n) ? "../../stream/logo-eclipse.png" : "../../logo.png";
-function teamLogo(t, sz = 28){ if (!t) return ""; if (t.me && C && !/^Fraté/i.test(C.name)) t = {nom: C.name}; const nom = t.nom || "";
+function teamLogo(t, sz = 28){ if (!t) return ""; if (t.me && C && !/^Fraté/i.test(C.name)) t = {nom: C.name}; const nom = t.nom || ""; if (!t.me && /^Fraté/i.test(nom)) return `<img src="${FRATELOGO(nom)}" alt="" width="${sz}" height="${sz}" style="object-fit:contain;vertical-align:middle">`;
  if (t.me || /^Fraté/i.test(nom)) return `<img src="${FRATELOGO(t.me ? C.name : nom)}" alt="" width="${sz}" height="${sz}" style="object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 6px rgba(227,32,58,.5))">`;
- const h = hash(nom.replace(/ \(.*\)$/, "")), [c1, c2] = LCOL[h % LCOL.length], [c3] = LCOL[(h >>> 4) % LCOL.length], sh = SHIELD[(h >>> 8) % SHIELD.length], gl = GLYPH[(h >>> 12) % GLYPH.length], id = "lg" + h + sz;
- return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" style="vertical-align:middle;flex:none"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#000"/></linearGradient></defs><path d="${sh}" fill="url(#${id})" stroke="${c1}" stroke-width="5"/><path d="${sh}" fill="none" stroke="${c3 === c1 ? "#fff" : c3}" stroke-width="1.5" opacity=".6" transform="translate(50 50) scale(.86) translate(-50 -50)"/><path d="${gl}" fill="${c1}" fill-rule="evenodd" transform="translate(50 50) scale(.62) translate(-50 -50)"/></svg>`; }
+ const base = nom.replace(/ \(.*\)$/, ""), h = hash(base), [c1, c2] = LCOL[h % LCOL.length], c3 = LCOL[(h >>> 4) % LCOL.length][0], sh = SHIELD[(h >>> 8) % SHIELD.length], gl = GLYPH[(h >>> 12) % GLYPH.length], id = "lg" + h + sz, sty = (h >>> 16) % 3;
+ const ini = base.split(/\s+/).filter(w => w.length > 2 || /^[A-Z]/.test(w)).map(w => w[0]).join("").slice(0, 3).toUpperCase() || base.slice(0, 2).toUpperCase(), acc = c3 === c1 ? "#ffffff" : c3;
+ const split = sty === 0 ? `<path d="M0 0 L100 0 L0 100 Z" fill="${c1}" opacity=".22"/>` : sty === 1 ? `<rect x="0" y="0" width="50" height="100" fill="${c1}" opacity=".18"/>` : `<path d="M0 30 L100 0 L100 22 L0 52 Z" fill="${acc}" opacity=".25"/>`;
+ return `<svg viewBox="0 0 100 100" width="${sz}" height="${sz}" style="vertical-align:middle;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#05060a"/></linearGradient><linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${c1}"/><stop offset="1" stop-color="${c1}"/></linearGradient><clipPath id="${id}c"><path d="${sh}"/></clipPath></defs>
+ <path d="${sh}" fill="url(#${id})"/><g clip-path="url(#${id}c)">${split}<rect x="0" y="70" width="100" height="30" fill="#000" opacity=".35"/></g>
+ <path d="${sh}" fill="none" stroke="${c1}" stroke-width="5"/><path d="${sh}" fill="none" stroke="${acc}" stroke-width="1.6" opacity=".7" transform="translate(50 50) scale(.86) translate(-50 -50)"/>
+ <path d="${gl}" fill="url(#${id}m)" fill-rule="evenodd" transform="translate(50 44) scale(.5) translate(-50 -50)"/>
+ ${sz >= 22 ? `<text x="50" y="${sh === SHIELD[3] ? 84 : 86}" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="900" font-size="${ini.length > 2 ? 15 : 18}" fill="#fff" letter-spacing="1">${ini}</text>` : ""}</svg>`; }
 const TN = (t, sz = 20) => `<span style="display:inline-flex;align-items:center;gap:6px">${teamLogo(t, sz)}${t.nom}</span>`;
 // ---------- fans, réseaux, interviews, rivalités ----------
 const fans = () => C.fans == null ? 150 : C.fans;
@@ -949,15 +956,19 @@ function checkObjective(){ const L = C.league, O = L.obj; if (!O) return; const 
 function firedChoose(){ const ti = Math.max(0, C.tier - (C.tier ? 1 : 0)), opts = TIERS[ti].teams.slice().sort((a, b) => a[1] - b[1]).slice(0, 3);
  modal(`<h3>👔 Tu es viré de ${C.name}</h3><p style="margin:8px 0 12px">Deux objectifs ratés d'affilée… Trois clubs plus modestes te proposent un poste. Tu gardes ton palmarès, ta vitrine et la moitié de tes crédits.</p><div style="display:grid;gap:8px">${opts.map(([n, o], i) => `<button class="btn alt" data-fc="${i}" style="justify-content:flex-start;display:flex;gap:10px;align-items:center">${teamLogo({nom: n}, 30)} <b>${n}</b> · ${TIERS[ti].ico} ${TIERS[ti].nom} · note ${o}</button>`).join("")}</div>`);
  $$("[data-fc]").forEach(b => b.onclick = () => { const [n, o] = opts[+b.dataset.fc], pl = fictPlayers(n, o, ti);
+  if (C.world) { const old = C.name; C.world.tiers[ti] = C.world.tiers[ti].filter(x => x.nom !== n); C.world.tiers[C.tier].push({nom: old, base: 85}); }
   Object.assign(C, {name: n, tier: ti, nextTier: null, exclude: n, custom: (C.custom || []).concat(pl), credits: Math.round(C.credits / 2), fans: Math.round(fans() / 3), strikes: 0, fired: false, gearLv: {}, base: 0, kit: null, kitS: null, sponsor: null, spon2: {}, academy: [], rivals: {}, compo: {}, mastery: {}, cohesion: 0});
   addCustom(pl); C.squad = pl.slice(0, 7).map((p, i) => ({id: p.id, form: 0, starter: i < 5, k: 0, d: 0, a: 0, m: 0, mvp: 0, age: 19 + Math.floor(Math.random() * 9)}));
   newLeague(); C.league.news.push(`✍️ Nouveau départ : tu prends les commandes de ${n} !`); closeModal(); save(); TAB = "accueil"; drawGame(); }); }
 // ---------- Coupe de France (en parallèle de la saison, BO1, 16 équipes des 3 divisions) ----------
+// équipes amateurs déjà affrontées par la Fraté (noms d'équipe seulement, joueurs inventés)
+const AMATEURS = [["Sinaxium", 81], ["WSX", 79], ["Lunaris", 78], ["123 Mix", 76], ["SH Kage", 80], ["NXRS", 77], ["El Tismo", 75]];
 const CUPAT = [3, 7, 11, 15], CUPR = ["8e de finale", "Quart de finale", "Demi-finale", "Finale"];
 function cupInit(){ const L = C.league, loc = localIdx().filter(i => i !== 0), others = [];
  TIERS.forEach((Tt, ti) => { if (ti === C.tier) return; Tt.teams.filter(([n]) => n !== C.exclude).forEach(([n, o]) => others.push(addFor(n, o + (ti - C.tier) * .5, ROSTERS[n] || ["A", "B", "C", "D", "E"], "Coupe"))); });
- const pool = [0, ...loc, ...others.sort(() => Math.random() - .5)].slice(0, 16).sort(() => Math.random() - .5);
- L.cup = {teams: pool, ri: 0, due: false, out: false, champion: null, hist: []}; L.news.push("🏆 Tirage de la Coupe de France : 16 équipes des 3 divisions, matchs secs en BO1 !"); }
+ const ama = AMATEURS.slice().sort(() => Math.random() - .5).slice(0, 5).map(([n, o]) => addFor(n, o + C.tier * .3, [0, 1, 2, 3, 4].map(() => { const x = pick(SYL) + pick(SYL); return x[0].toUpperCase() + x.slice(1); }), "Amateur"));
+ const pool = [0, ...loc.sort(() => Math.random() - .5).slice(0, 5), ...ama, ...others.sort(() => Math.random() - .5)].slice(0, 16).sort(() => Math.random() - .5);
+ L.cup = {teams: pool, ri: 0, due: false, out: false, champion: null, hist: []}; L.news.push("🏆 Tirage de la Coupe de France : 16 équipes des 3 divisions et de la scène amateur, matchs secs en BO1 !"); }
 function cupPairs(){ const t = C.league.cup.teams, p = []; for (let i = 0; i < t.length; i += 2) p.push([t[i], t[i + 1]]); return p; }
 function cupRound(myWin){ const L = C.league, cup = L.cup, win = [];
  cupPairs().forEach(([a, b]) => { let w; if (a === 0 || b === 0) w = myWin ? 0 : (a === 0 ? b : a); else { const o = sim(tOvr(T(a)), tOvr(T(b))); w = o.a > o.b ? a : b; } cup.hist.push(`${CUPR[cup.ri]} : ${T(a).nom} – ${T(b).nom} → ${T(w).nom}`); win.push(w); });
@@ -1077,6 +1088,31 @@ function bracketHTML(br){ if (!br || !br.de) return ""; const S = br.series.map(
  const row = (title, groups) => `<div style="margin-top:8px"><div class="small" style="font-weight:800;letter-spacing:.06em;margin-bottom:4px">${title}</div><div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:4px">${groups.map(g => `<div style="display:flex;flex-direction:column;justify-content:space-around;gap:6px"><div class="small" style="text-align:center">${g.key.replace(/^(Upper|Lower) · /, "")}</div>${g.list.map(box).join("")}</div>`).join("")}</div></div>`;
  const gf = S.filter(s => /Grande finale/.test(s.lab));
  return `<div class="panel" style="margin-top:16px"><h3>🗂️ ${br.nom} · tableau</h3>${row("⬆️ UPPER BRACKET", col(/^Upper/))}${row("⬇️ LOWER BRACKET", col(/^Lower/))}${row("🏆 GRANDE FINALE (BO5)", [{key: "Grande finale", list: gf}])}</div>`; }
+// ---------- monde persistant : les 3 divisions vivent toutes, montées/descentes pour tout le monde ----------
+function frateAI(){ const teams = [...new Set(POOL.filter(p => !p.pro && !p.fict && !["libre", "academy", "pret"].includes(p.team) && !/^f-/.test(p.team || "")).map(p => p.team))];
+ return teams.map(id => { const ps = POOL.filter(p => p.team === id).sort((a, b) => b.base - a.base); return {nom: ps[0].tname, base: ps.slice(0, 5).reduce((x, p) => x + p.base, 0) / Math.min(5, ps.length), frate: id}; }).filter(t => t.nom !== C.name); }
+function worldInit(){ if (C.world) return; const tiers = TIERS.map((T, ti) => T.teams.filter(([n]) => n !== C.exclude).map(([n, o]) => ({nom: n, base: o})));
+ tiers.forEach((l, ti) => { if (ti !== C.tier && l.length < 8) l.push({nom: FILL[ti][0], base: FILL[ti][1]}); });
+ const fr = frateAI(); fr.forEach(f => { const t0 = tiers[0]; t0.sort((a, b) => a.base - b.base); if (!f.frate) return; const out = t0.shift(); tiers[0].push(f); });
+ tiers.forEach((l, ti) => { const need = ti === C.tier ? 7 : 8; while (l.length > need) l.sort((a, b) => a.base - b.base).shift(); while (l.length < need) l.push({nom: FILL[ti][0] + " " + (l.length + 1), base: FILL[ti][1]}); });
+ C.world = {tiers, tables: {}}; }
+function aiRoster(t){ if (t.frate) { const ps = POOL.filter(p => p.team === t.frate && !C.squad.some(s => s.id === p.id)).sort((a, b) => b.base - a.base).slice(0, 5); const r = ps.map(p => ({nom: p.nom, role: p.role, ovr: p.base})); return r.length >= 5 ? r : r.concat(mkRoster(t.nom, t.base).slice(r.length)); } return mkRoster(t.nom, t.base); }
+function worldTables(){ const W = C.world; W.tables = {}; W.tiers.forEach((l, ti) => { if (ti === C.tier) return; const teams = l.map((t, i) => ({nom: t.nom, base: t.base, frate: t.frate, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0})), n = teams.length, rounds = []; let arr = teams.map(t => t.i);
+  for (let r = 0; r < n - 1; r++) { const day = []; for (let k = 0; k < n / 2; k++) day.push([arr[k], arr[n - 1 - k]]); rounds.push(day); arr = [arr[0], arr[n - 1], ...arr.slice(1, n - 1)]; }
+  W.tables[ti] = {teams, days: [...rounds, ...rounds.map(d => d.map(([a, b]) => [b, a]))], day: 0}; }); }
+function worldStep(){ const W = C.world; if (!W || !W.tables) return; Object.values(W.tables).forEach(tb => { if (tb.day >= tb.days.length) return; tb.days[tb.day].forEach(([a, b]) => { const A = tb.teams[a], B = tb.teams[b], o = sim(A.base + diffB() * .5, B.base + diffB() * .5); A.j++; B.j++; A.rp += o.a; A.rc += o.b; B.rp += o.b; B.rc += o.a; if (o.a > o.b) { A.v++; B.d++; A.pts += 3; } else { B.v++; A.d++; B.pts += 3; } }); tb.day++; }); }
+const wSorted = tb => tb.teams.slice().sort((a, b) => b.pts - a.pts || (b.rp - b.rc) - (a.rp - a.rc));
+function worldSeasonEnd(){ const W = C.world; if (!W) return; while (Object.values(W.tables).some(tb => tb.day < tb.days.length)) worldStep();
+ const L = C.league, userRank = localIdx().sort((a, b) => (T(b).tot || 0) - (T(a).tot || 0)).map(i => T(i)), userTier = C.tier, next = C.nextTier == null ? userTier : C.nextTier, moves = [];
+ const rankOf = ti => ti === userTier ? userRank.filter(t => !t.me).map(t => W.tiers[ti].find(x => x.nom === t.nom)).filter(Boolean) : wSorted(W.tables[ti]).map(t => W.tiers[ti].find(x => x.nom === t.nom)).filter(Boolean);
+ for (let lo = 0; lo < 2; lo++) { const hi = lo + 1, upUser = userTier === lo && next === hi, downUser = userTier === hi && next === lo;
+  const upAI = upUser ? null : rankOf(lo)[0], downAI = downUser ? null : rankOf(hi)[rankOf(hi).length - 1];
+  if (upAI) moves.push([upAI, lo, hi]); if (downAI) moves.push([downAI, hi, lo]); }
+ moves.forEach(([t, from, to]) => { W.tiers[from] = W.tiers[from].filter(x => x !== t); W.tiers[to].push(t); L.news.push(`${to > from ? "⬆️" : "⬇️"} ${t.nom} ${to > from ? "monte en" : "descend en"} ${TIERS[to].nom}.`); if (t.frate) tweet(`${t.nom} ${to > from ? "monte en " + TIERS[to].nom + " 🔥 la famille Fraté grandit" : "redescend en " + TIERS[to].nom + " 😔"}`, 900); });
+ W.tiers.forEach(l => l.forEach(t => { t.base += rnd(-1.2, 1.4); })); }
+function vWorld(){ const W = C.world; if (!W) return `<p class="small">Le classement des autres divisions apparaîtra à la prochaine saison.</p>`;
+ return [2, 1, 0].map(ti => { if (ti === C.tier) return `<div class="panel" style="margin-top:14px;border-color:var(--gold)"><h3>${TIERS[ti].ico} ${TIERS[ti].nom} · ta division</h3><p class="small">Voir le classement détaillé en haut de la page.</p></div>`;
+  const tb = W.tables[ti]; if (!tb) return ""; return `<div class="panel" style="margin-top:14px"><h3>${TIERS[ti].ico} ${TIERS[ti].nom} <span class="small">· journée ${Math.min(tb.day, tb.days.length)}/${tb.days.length}</span></h3><table><tr><th>#</th><th>Équipe</th><th>J</th><th>V-D</th><th>Rounds</th><th>Pts</th></tr>${wSorted(tb).map((t, i, a) => `<tr${t.frate ? ' class="me"' : ""}><td>${i + 1}${ti < 2 && i === 0 ? " ⬆️" : ""}${ti > 0 && i === a.length - 1 ? " ⬇️" : ""}</td><td>${TN(t)}${t.frate ? ' <span class="small" style="color:var(--gold)">Fraté</span>' : ""}</td><td>${t.j}</td><td>${t.v}-${t.d}</td><td>${t.rp - t.rc > 0 ? "+" : ""}${t.rp - t.rc}</td><td><b>${t.pts}</b></td></tr>`).join("")}</table></div>`; }).join(""); }
 // ---------- circuit façon VCT : étapes de la saison ----------
 const CITIES = ["Bangkok", "Toronto", "Madrid", "Shanghai", "Tokyo", "Berlin", "Londres", "Séoul", "São Paulo", "Reykjavik", "Paris", "Los Angeles", "Istanbul", "Singapour", "Copenhague", "Mexico", "Sydney", "Rome"];
 const city = () => { C.lastCities = C.lastCities || []; const c = pick(CITIES.filter(x => !C.lastCities.includes(x))); C.lastCities = C.lastCities.concat(c).slice(-8); return c; };
@@ -1146,7 +1182,7 @@ function seasonEnd(){ const L = C.league; if (L.cup && L.cup.champion == null) {
  C.palmares.push({s: C.season, txt: `${tierOf().ico} ${tierOf().nom} · ` + (L.ach.length ? L.ach.join(" · ") : `${place}e`) + (up ? " · ⬆️ montée" : down ? " · ⬇️ descente" : "")});
  const b = store.get("best") || {titres: 0, place: 9}; store.set("best", {titres: b.titres + (L.brs || []).filter(x => x.champion === 0).length, place: Math.min(b.place, place)});
  sponsorEnd(place, poWon, (L.brs || []).some(x => x.k === "intl" && x.series.some(s => s.a === 0 || s.b === 0)));
- checkObjective(); checkPromisesSeason(); const RC = seasonRecap(); qEv({t: `🧾 Bilan de la saison ${C.season}`, d: recapHTML(RC), o: [["Voir la suite", () => "Rendez-vous la saison prochaine ! Ton bilan est gardé dans l'onglet Stats."]]}); setTimeout(showEv, 2500);
+ worldSeasonEnd(); checkObjective(); checkPromisesSeason(); const RC = seasonRecap(); qEv({t: `🧾 Bilan de la saison ${C.season}`, d: recapHTML(RC), o: [["Voir la suite", () => "Rendez-vous la saison prochaine ! Ton bilan est gardé dans l'onglet Stats."]]}); setTimeout(showEv, 2500);
  if (up) celebrate({ico: trophySVG("asc", 150), title: "MONTÉE !", sub: `${C.name} jouera en ${TIERS[C.tier + 1].ico} ${TIERS[C.tier + 1].nom} la saison prochaine`, big: true, blue: true}); }
 // trophées dessinés pour le jeu (rendu métal, reflet animé, plaque gravée)
 function trophySVG(kind, sz = 150, plate){
@@ -1394,7 +1430,7 @@ function afterMatch(){
  M.mvp.s.mvp++; const gain = win ? GAIN_V : GAIN_D; C.credits += gain;
  ups.forEach(u => C.league.news.push(u)); if (ups.length) celebrate({ico: "📈", title: "PROGRESSION", sub: ups.map(u => u.replace("📈 ", "")).join("<br>"), blue: true});
  C.mastery = C.mastery || {}; if (win) C.mastery[M.m.map] = Math.min(3, (C.mastery[M.m.map] || 0) + .25); C.trained = false; C.scout = null;
- L.mc = (L.mc || 0) + 1; checkPromisesMatch();
+ L.mc = (L.mc || 0) + 1; checkPromisesMatch(); if (!M.m.cup) worldStep();
  if (M.m.cup) { L.news.push(`${win ? "✅" : "❌"} Coupe de France · ${CUPR[L.cup.ri]} : ${C.name} ${a}-${b} ${opp.nom}`); if (win) cupRound(true); else { L.news.push(`😔 ${C.name} est éliminé de la Coupe de France.`); cupAfterLoss(); } L.cup.m = null; }
  else if (L.phase === "ligue") {
   const m = M.m; record(m, M.meA ? a : b, M.meA ? b : a);
