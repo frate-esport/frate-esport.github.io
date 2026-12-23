@@ -211,7 +211,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
 </head>
 <body>
 <div class="wrap">
-<header><img src="../../logo.png" alt=""><h1>Fraté <span>Manager</span> <sup style="font-size:12px;background:var(--gold);color:#000;padding:2px 8px;border-radius:999px;vertical-align:super;font-weight:900;letter-spacing:.05em">BETA</sup></h1><div class="r"><a href="#" id="hSaves">💾 Sauvegardes</a><a href="#" id="hReset" class="hide">Recommencer à zéro</a><a href="../">← Jeux Fraté</a></div></header>
+<header><img src="../../logo.png" alt=""><h1>Fraté <span>Manager</span> <sup style="font-size:12px;background:var(--gold);color:#000;padding:2px 8px;border-radius:999px;vertical-align:super;font-weight:900;letter-spacing:.05em">BETA</sup></h1><div class="r"><a href="#" id="hMus">🎵 Musique</a><a href="#" id="hSaves">💾 Sauvegardes</a><a href="#" id="hReset" class="hide">Recommencer à zéro</a><a href="../">← Jeux Fraté</a></div></header>
 
 <section id="vStart"><div class="panel">
  <h2>Deviens le manager de la Fraté 🧠</h2>
@@ -387,6 +387,7 @@ function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value 
 $("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); applyWprog(); if (C.world && !C.amaFix) { C.amaFix = true; amaNow(); } C.league.teams.forEach(t => { if (t.roster && t.roster.every(r => /^[A-E]$/.test(r.nom))) { const nn = genNames(t.nom); t.roster.forEach((r, k) => r.nom = nn[k]); } }); C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); });
  [C.league.br, C.league.po, C.league.wo, C.league.grp].forEach(b => { if (b && b.cur) { const i = b.series.findIndex(x => x.label === b.cur.label); if (i >= 0) b.series[i] = b.cur; } });
  if (!C.league.plan) { newLeague(); C.league.news.push("🔄 Mise à jour : le circuit passe au format VCT (Kickoff, Masters, Champions…). Ta saison repart au début, tu gardes tes joueurs et tes crédits."); save(); } go(); };
+$("#hMus").onclick = e => { e.preventDefault(); musModal(); };
 $("#hSaves").onclick = e => { e.preventDefault(); savesModal(); };
 $("#hReset").onclick = e => { e.preventDefault(); confirmBox("Effacer ta carrière et recommencer ?", () => { store.del("career"); C = null; refreshStart(); $("#hReset").classList.add("hide"); show("vStart"); }); };
 
@@ -2364,6 +2365,20 @@ function hallRound(w){ if (!HALL.live) return; w ? hallCheer(1) : hallGroan(); }
 function hallStop(){ clearInterval(HALL.chantT); rStop(RA.bed); RA.bed = null; const ac = HALL.ac; if (ac) HALL.nodes.forEach(n => { try { n.g.gain.linearRampToValueAtTime(0, ac.currentTime + 1); setTimeout(() => n.s.stop(), 1200); } catch (e) {} }); HALL.nodes = []; HALL.live = false; }
 let QUICK = false;
 function quickSim(nm){ if (!nm.m.map) nm.m.map = nm.m.mapList ? nm.m.mapList[nm.m.maps.length] : pick(C.league.pool || MAPS); QUICK = true; try { startMatch(nm); } finally { QUICK = false; } clearTimeout(M.tmo); M.paused = false; const o = document.querySelector(".intro"); if (o) o.remove(); hallStop(); while (!done13(M.sa, M.sb) && M.n < 40) playRound(true); M.pending = null; finish(); window.scrollTo(0, 0); }
+// ---- musique d'intro personnelle : fichier choisi sur l'appareil du joueur, gardé dans son navigateur (jamais envoyé sur le site) ----
+const MDB = {get(){ return new Promise(r => { try { const q = indexedDB.open("frateManager", 1); q.onupgradeneeded = () => q.result.createObjectStore("f"); q.onsuccess = () => { const t = q.result.transaction("f").objectStore("f").get("intro"); t.onsuccess = () => r(t.result || null); t.onerror = () => r(null); }; q.onerror = () => r(null); } catch (e) { r(null); } }); },
+ set(v){ return new Promise(r => { try { const q = indexedDB.open("frateManager", 1); q.onupgradeneeded = () => q.result.createObjectStore("f"); q.onsuccess = () => { const tx = q.result.transaction("f", "readwrite"); v ? tx.objectStore("f").put(v, "intro") : tx.objectStore("f").delete("intro"); tx.oncomplete = () => r(true); tx.onerror = () => r(false); }; q.onerror = () => r(false); } catch (e) { r(false); } }); }};
+let MYMUS = null; MDB.get().then(v => { MYMUS = v; });
+function musModal(){ modal(`<h3>🎵 Musique d'intro</h3><p class="small" style="margin:6px 0 12px">Choisis un fichier audio sur ton appareil (mp3, m4a, ogg…). Il est joué pendant l'intro des grands matchs. Il reste <b>dans ton navigateur</b> : il n'est jamais envoyé sur le site ni partagé.</p>
+ <p>${MYMUS ? `Actuelle : <b>${esc(MYMUS.name)}</b>` : "Actuelle : musique originale du jeu"}</p><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><label class="btn">📂 Choisir un fichier<input type="file" id="musF" accept="audio/*" style="display:none"></label>${MYMUS ? `<button class="btn alt" id="musT">▶ Écouter</button><button class="btn alt" id="musX">Revenir à la musique du jeu</button>` : ""}<button class="btn alt" id="musC">Fermer</button></div>
+ <p class="small" style="margin-top:10px">Départ dans la chanson (secondes) : <input type="number" id="musS" min="0" max="600" value="${MYMUS ? MYMUS.start || 0 : 0}" style="width:80px"></p>`);
+ $("#musC").onclick = closeModal; let prev = null;
+ $("#musF").onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 25e6) return toast("Fichier trop lourd (25 Mo max)."); MYMUS = {name: f.name, blob: f, start: +$("#musS").value || 0}; MDB.set(MYMUS).then(ok => { toast(ok ? "🎵 Musique d'intro enregistrée" : "Impossible d'enregistrer sur cet appareil"); musModal(); }); };
+ $("#musS").onchange = () => { if (MYMUS) { MYMUS.start = +$("#musS").value || 0; MDB.set(MYMUS); } };
+ if ($("#musT")) $("#musT").onclick = () => { if (prev) { prev.pause(); prev = null; return; } prev = new Audio(URL.createObjectURL(MYMUS.blob)); prev.currentTime = MYMUS.start || 0; prev.play(); setTimeout(() => prev && prev.pause(), 10000); };
+ if ($("#musX")) $("#musX").onclick = () => { MYMUS = null; MDB.set(null).then(() => { toast("Musique du jeu rétablie"); musModal(); }); }; }
+function playMyIntro(){ if (!MYMUS || !MYMUS.blob) return false; try { const a = new Audio(URL.createObjectURL(MYMUS.blob)); a.currentTime = MYMUS.start || 0; a.volume = .85; a.play().catch(() => {}); HALL.myMus = a;
+ setTimeout(() => { const dn = setInterval(() => { a.volume = Math.max(0, a.volume - .04); if (a.volume <= .02) { clearInterval(dn); a.pause(); } }, 120); }, 9500); return true; } catch (e) { return false; } }
 function introShow(ev){ if (QUICK || !M || (M.m.maps && M.m.maps.length)) return; M.paused = true; const lb = (M.m.label || "").split(" · map")[0].replace(ev + " · ", ""), kind = /Champions|Worlds/.test(ev) ? "VCT CHAMPIONS" : /Masters/.test(ev) ? "VCT MASTERS" : "FINALE";
  const team = (logo, nom, list, col, side) => `<div class="it ${side}" style="--c:${col}"><div class="itl">${logo}</div><b>${esc(nom)}</b><div class="itp">${list.map(n => `<span>${esc(n)}</span>`).join("")}</div></div>`;
  const o = document.createElement("div"); o.className = "intro"; o.innerHTML = `<div class="ibg"></div><div class="isp"></div><div class="ititle"><span>${kind}</span><b>${esc(ev.toUpperCase())}</b><i>${esc(lb)}</i></div>
@@ -2371,7 +2386,7 @@ function introShow(ev){ if (QUICK || !M || (M.m.maps && M.m.maps.length)) return
   <div class="ivs">VS</div><div class="icd"><span>3</span><span>2</span><span>1</span><span class="go">GO !</span></div><div class="ipyro">${Array.from({length: 26}, (_, i) => `<i style="left:${(i * 3.9 + Math.random() * 3).toFixed(1)}%;animation-delay:${(3.8 + Math.random() * .6).toFixed(2)}s;--h:${Math.round(rnd(30, 70))}vh"></i>`).join("")}</div><button class="btn sm alt iskip">Passer ⏭</button>`;
  document.body.appendChild(o); const tm = [];
  const end = () => { tm.forEach(clearTimeout); o.classList.add("out"); setTimeout(() => o.remove(), 500); if (!M || M.done) return; M.paused = false; drawCtrl(); clearTimeout(M.tmo); M.tmo = setTimeout(step, 600); };
- o.querySelector(".iskip").onclick = end; introMusic(); tm.push(setTimeout(() => hallCheer(.6), 300), setTimeout(() => hallCheer(.9), 1900), setTimeout(() => { hallCheer(1.4); hallWhistle(); hallWhistle(); }, 3800), setTimeout(hallChant, 5000), setTimeout(() => hallCheer(1.2), 7400), setTimeout(end, 8300)); }
+ o.querySelector(".iskip").onclick = end; if (HALL.on && !playMyIntro()) introMusic(); tm.push(setTimeout(() => hallCheer(.6), 300), setTimeout(() => hallCheer(.9), 1900), setTimeout(() => { hallCheer(1.4); hallWhistle(); hallWhistle(); }, 3800), setTimeout(hallChant, 5000), setTimeout(() => hallCheer(1.2), 7400), setTimeout(end, 8300)); }
 function hallBtn(){ if (!$("#vMatch .mv").classList.contains("stage")) return; $("#mCtrl").insertAdjacentHTML("beforeend", `<button class="chip ${HALL.on ? "on" : ""}" id="cHall">${HALL.on ? "🔊" : "🔇"} Ambiance</button>`); $("#cHall").onclick = () => { HALL.on = !HALL.on; store.set("hallSound", HALL.on); HALL.on ? hallAudio() : hallStop(); drawCtrl(); }; }
 // ---------- Worlds : les 2 finalistes des playoffs VCT EMEA affrontent les meilleures équipes des autres régions ----------
 const REGIONS = {Americas: [["Ironclad", 93, ["Rivet", "Bolt", "Anvilx", "Steel", "Gauge"]], ["Coyote Kings", 92, ["Mesa", "Howlr", "Dusty", "Cactus", "Ranger"]], ["Neon Syndicate", 94, ["Glitch", "Volt", "Chrome", "Wired", "Pixl"]]],
