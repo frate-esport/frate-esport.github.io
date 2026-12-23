@@ -98,7 +98,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
 
 <section id="vStart"><div class="panel">
  <h2>Deviens le manager de la Fraté 🧠</h2>
- <p class="sub">Recrute les vrais joueurs du club avec <b>130 crédits</b> et grimpe le <b>Circuit Fraté</b> : <b>Division Amateur</b>, puis <b>Challengers</b>, puis <b>Élite</b>. Chaque saison : ligue aller-retour à 8 équipes (14 journées), playoffs en BO3, montées et descentes. Gère ton effectif et le mercato, suis chaque round sur la map. Carrière sauvegardée sur cet appareil.</p><p class="small" style="margin:-8px 0 14px">🧪 Version Beta : le jeu évolue, des bugs sont possibles. Dis-nous ce que tu en penses sur le Discord !</p>
+ <p class="sub">Recrute les vrais joueurs du club avec <b>130 crédits</b> (ou prends une équipe existante) et grimpe les divisions : <b>Premier Invitationnel</b>, puis <b>VCL</b>, puis <b>VCT EMEA</b>. Chaque saison : ligue aller-retour à 8 équipes, playoffs en BO3, montées et descentes. En VCT, les 2 finalistes des playoffs vont aux <b>Worlds</b> contre les meilleures équipes des autres régions (Americas, Pacific, China). Carrière sauvegardée sur cet appareil.</p><p class="small" style="margin:-8px 0 14px">🧪 Version Beta : le jeu évolue, des bugs sont possibles. Dis-nous ce que tu en penses sur le Discord !</p>
  <div class="row"><input type="text" id="tName" maxlength="24" value="Fraté All-Stars" aria-label="Nom de ton équipe"><button class="btn" id="bNew">Recruter mes joueurs →</button><button class="btn blue" id="bPick">Prendre une équipe existante →</button><button class="btn alt hide" id="bCont">Continuer ma carrière</button></div>
  <p class="small" id="sBest" style="margin-top:12px"></p>
 </div></section>
@@ -136,7 +136,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div class="ctrl" id="mCtrl"></div>
 </div></section>
 </div>
-<p class="small" style="text-align:center;margin:10px 0 30px;opacity:.7">Fraté Manager (Beta) est un jeu de fans gratuit. Il n’est ni approuvé ni sponsorisé par Riot Games. Valorant et les noms des maps appartiennent à Riot Games. Équipes et joueurs pros du jeu inventés.</p>
+<p class="small" style="text-align:center;margin:10px 0 30px;opacity:.7">Fraté Manager (Beta) est un jeu de fans gratuit. Il n’est ni approuvé ni sponsorisé par Riot Games. Valorant, les noms des maps, VCT, VCL et Premier appartiennent à Riot Games. Équipes et joueurs pros du jeu inventés.</p>
 <div class="modal hide" id="modal"><div class="panel" id="mdBody"></div></div>
 
 <script>
@@ -187,9 +187,9 @@ const teamOvr = () => { const st = starters(); if (!st.length) return 0; return 
 // ---------- ligue ----------
 // Circuit Fraté : 3 divisions (inspiré des circuits pro, version amateur). Top 2 de la ligue = montée, dernier = descente.
 const TIERS = [
- {nom: "Division Amateur", ico: "🟢", teams: [["Lyon Vanguard", 74], ["Nantes Corsairs", 76], ["Lille Brume", 77], ["Bordeaux Rift", 79], ["Toulouse Pulse", 81], ["Marseille Tempest", 83], ["Paris Nocturne", 85]]},
- {nom: "Challengers", ico: "🔵", teams: [["Nova Ignite", 80], ["Kage Squad", 82], ["Luna Wolves", 84], ["Ember Rush", 85], ["Vortex Five", 87], ["Zenith Gaming", 88], ["Apex Legion", 90]]},
- {nom: "Élite", ico: "🟣", teams: [["Aurora Esports", 87], ["Crimson Order", 89], ["Titan Forge", 90], ["Obsidian Crown", 91], ["Polar Strike", 92], ["Helix Prime", 94], ["Nexus Dynasty", 96]]}];
+ {nom: "Premier Invitationnel", ico: "🟢", teams: [["Lyon Vanguard", 74], ["Nantes Corsairs", 76], ["Lille Brume", 77], ["Bordeaux Rift", 79], ["Toulouse Pulse", 81], ["Marseille Tempest", 83], ["Paris Nocturne", 85]]},
+ {nom: "VCL", ico: "🔵", teams: [["Nova Ignite", 80], ["Kage Squad", 82], ["Luna Wolves", 84], ["Ember Rush", 85], ["Vortex Five", 87], ["Zenith Gaming", 88], ["Apex Legion", 90]]},
+ {nom: "VCT EMEA", ico: "🟣", teams: [["Aurora Esports", 87], ["Crimson Order", 89], ["Titan Forge", 90], ["Obsidian Crown", 91], ["Polar Strike", 92], ["Helix Prime", 94], ["Nexus Dynasty", 96]]}];
 Object.assign(ROSTERS, {"Lyon Vanguard": ["Gasp", "Lumen", "Tikka", "Brizz", "Rhony"], "Nantes Corsairs": ["Korsa", "Mael", "Brest0", "Sardo", "Lune"], "Lille Brume": ["Brumz", "Nordik", "Fritt", "Velours", "Grisou"], "Bordeaux Rift": ["Merlot", "Garonn", "Dune", "Cepe", "Riftz"], "Toulouse Pulse": ["Cassou", "Rozé", "Pulsar", "Capi", "Occi"], "Marseille Tempest": ["Mistral", "Calanq", "Phocé", "Vélo", "Bouill"], "Paris Nocturne": ["Noct", "Seine", "Lutèce", "Opéra", "Bastil"],
  "Aurora Esports": ["Boreal", "Dawn", "Lyra", "Solé", "Nimbus"], "Crimson Order": ["Scarlet", "Rubis", "Cardinal", "Embr", "Vermil"], "Titan Forge": ["Anvil", "Forger", "Bronzo", "Hammr", "Kiln"], "Obsidian Crown": ["Onyx", "Regent", "Basalt", "Crownz", "Shard"], "Polar Strike": ["Frost", "Tundra", "Glace", "Yeti", "Aurore"], "Helix Prime": ["Helix", "Codon", "Spiral", "Nucleo", "Gene"], "Nexus Dynasty": ["Nexus", "Dynast", "Emper", "Ming", "Zenit"]});
 const tierOf = () => TIERS[C.tier ?? 1];
@@ -206,7 +206,7 @@ function newLeague(){
 }
 const T = i => C.league.teams[i];
 const tOvr = t => t.me ? teamOvr() : t.base;
-const sorted = () => C.league.teams.slice().sort((a, b) => b.pts - a.pts || (b.rp - b.rc) - (a.rp - a.rc) || b.rp - a.rp);
+const sorted = () => C.league.teams.filter(t => !t.worlds).sort((a, b) => b.pts - a.pts || (b.rp - b.rc) - (a.rp - a.rc) || b.rp - a.rp);
 const done13 = (a, b) => (a >= 13 || b >= 13) && Math.abs(a - b) >= 2; // premier à 13 ; à partir de 12-12, prolongations : 2 rounds d'écart
 const pRound = (oA, oB, ta) => 1 / (1 + Math.exp(-((oA + ta.a - oB) + rnd(-6, 6) * ta.v) / 13));
 const dayForm = () => rnd(-6, 6); // forme du jour : chaque équipe peut être dans un bon ou un mauvais soir
@@ -276,13 +276,14 @@ let TAB = "accueil", pre = {tact: "equilibre"}, MF = "";
 function go(){ $("#hReset").classList.remove("hide"); show("vGame"); drawGame(); }
 function drawGame(){
  const L = C.league, me = L.teams[0], place = sorted().indexOf(me) + 1;
- $("#gKpi").innerHTML = `<span class="kpi"><small>Équipe</small><b>${C.name}</b></span><span class="kpi"><small>Crédits</small><b style="color:var(--gold)">${C.credits}</b></span><span class="kpi"><small>Division</small><b>${tierOf().ico} ${tierOf().nom}</b></span><span class="kpi"><small>Saison</small><b>${C.season}</b></span><span class="kpi"><small>${L.phase === "ligue" ? "Journée" : "Phase"}</small><b>${L.phase === "ligue" ? (L.day + 1) + "/" + L.days.length : L.phase === "playoffs" ? "Playoffs" : "Terminée"}</b></span><span class="kpi"><small>Classement</small><b>${place}e</b></span><span class="kpi"><small>Note du 5</small><b>${Math.round(teamOvr())}</b></span>`;
+ $("#gKpi").innerHTML = `<span class="kpi"><small>Équipe</small><b>${C.name}</b></span><span class="kpi"><small>Crédits</small><b style="color:var(--gold)">${C.credits}</b></span><span class="kpi"><small>Division</small><b>${tierOf().ico} ${tierOf().nom}</b></span><span class="kpi"><small>Saison</small><b>${C.season}</b></span><span class="kpi"><small>${L.phase === "ligue" ? "Journée" : "Phase"}</small><b>${L.phase === "ligue" ? (L.day + 1) + "/" + L.days.length : L.phase === "playoffs" ? "Playoffs" : L.phase === "worlds" ? "🌍 Worlds" : "Terminée"}</b></span><span class="kpi"><small>Classement</small><b>${place}e</b></span><span class="kpi"><small>Note du 5</small><b>${Math.round(teamOvr())}</b></span>`;
  $("#gTabs").innerHTML = [["accueil", "🏠 Accueil"], ["effectif", "👥 Effectif"], ["mercato", "🔁 Mercato"], ["calendrier", "📅 Calendrier"], ["classement", "🏆 Classement"], ["stats", "📊 Stats"]].map(([k, n]) => `<button class="tab ${TAB === k ? "on" : ""}" data-t="${k}">${n}</button>`).join("");
  $$("[data-t]").forEach(b => b.onclick = () => { TAB = b.dataset.t; drawGame(); });
  ({accueil: vAccueil, effectif: vEffectif, mercato: vMercato, calendrier: vCal, classement: vClass, stats: vStats})[TAB]();
 }
 function nextMatch(){ const L = C.league;
  if (L.phase === "ligue") { const m = L.days[L.day].find(x => x.a === 0 || x.b === 0); return {m, label: `Journée ${L.day + 1}`, opp: T(m.a === 0 ? m.b : m.a)}; }
+ if (L.phase === "worlds" && L.wo.cur) { const s = L.wo.cur; return {m: s, label: `${s.label} · map ${s.maps.length + 1} (BO3 ${s.a === 0 ? s.wa : s.wb}-${s.a === 0 ? s.wb : s.wa})`, opp: T(s.a === 0 ? s.b : s.a)}; }
  if (L.phase === "playoffs" && L.po.cur) { const s = L.po.cur; return {m: s, label: `${s.label} · map ${s.maps.length + 1} (BO3 ${s.a === 0 ? s.wa : s.wb}-${s.a === 0 ? s.wb : s.wa})`, opp: T(s.a === 0 ? s.b : s.a)}; }
  return null; }
 const formHTML = f => f.slice(-5).map(r => `<b class="${r === "V" ? "up" : "dn"}">${r}</b>`).join(" ") || "–";
@@ -306,8 +307,8 @@ function vAccueil(){
  if ($("#bShare")) $("#bShare").onclick = share;
 }
 function endPanel(){ const L = C.league, me = L.teams[0], place = sorted().indexOf(me) + 1, champ = L.po ? L.po.champion : null, won = champ === 0;
- return `<div class="panel" style="text-align:center"><div class="trophy">${won ? "🏆" : L.po && L.po.finalist ? "🥈" : "📋"}</div><h2>${won ? "Champion de la saison " + C.season + " !" : `Saison ${C.season} terminée`}</h2>
- <p class="sub">${champ != null ? `Champion : <b>${T(champ).nom}</b>. ` : ""}Ligue : ${place}e avec ${me.pts} pts (${me.v}V-${me.d}D).</p>
+ return `<div class="panel" style="text-align:center"><div class="trophy">${L.wo && L.wo.champion === 0 ? "🌍" : won ? "🏆" : L.po && L.po.finalist ? "🥈" : "📋"}</div><h2>${won ? "Champion de la saison " + C.season + " !" : `Saison ${C.season} terminée`}</h2>
+ <p class="sub">${champ != null ? `Champion ${tierOf().nom} : <b>${T(champ).nom}</b>. ` : ""}Ligue : ${place}e avec ${me.pts} pts (${me.v}V-${me.d}D).${L.wo ? `<br>🌍 Worlds : champion du monde <b>${T(L.wo.champion).nom}</b>.` : ""}</p>
  <p class="small">${C.nextTier > C.tier ? `⬆️ Montée en <b>${TIERS[C.nextTier].nom}</b> !` : C.nextTier < C.tier ? `⬇️ Descente en <b>${TIERS[C.nextTier].nom}</b>.` : `Tu restes en <b>${tierOf().nom}</b>.`} Tes joueurs gardent leur forme et tes crédits sont conservés.</p>
  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="bNext">Saison ${C.season + 1} →</button><button class="btn alt" id="bShare">Copier mon bilan</button></div><p class="small" id="shTxt"></p></div>`; }
 function share(){ const me = C.league.teams[0], pl = C.palmares[C.palmares.length - 1]; const t = `🧠 Fraté Manager · saison ${C.season} : ${pl ? pl.txt : ""} avec ${C.name} (${me.v}V-${me.d}D)\nMon 5 : ${starters().map(s => s.id).join(", ")}\nhttps://frate-esport.github.io/jeux/manager/`;
@@ -334,8 +335,9 @@ function vMercato(){
 }
 function vCal(){
  const L = C.league;
+ const wo = L.wo ? `<div class="panel" style="margin-bottom:14px;border-color:var(--gold)"><h3>🌍 Worlds</h3><div class="list">${L.wo.series.map(s => `<div><span>${s.label.replace("Worlds · ", "")} : ${T(s.a).nom} – ${T(s.b).nom}</span><span>${s.wa}-${s.wb}${s.done ? " ✔" : ""}</span></div>`).join("")}</div></div>` : "";
  const po = L.po ? `<div class="panel" style="margin-bottom:14px"><h3>🏆 Playoffs</h3><div class="list">${L.po.series.map(s => `<div><span>${s.label} : ${T(s.a).nom} – ${T(s.b).nom}</span><span>${s.wa}-${s.wb}${s.done ? " ✔" : ""}</span></div>`).join("")}</div></div>` : "";
- $("#gBody").innerHTML = `<h2>Calendrier</h2>${po}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.days.map((d, i) => `<div class="panel" style="${i === L.day && L.phase === "ligue" ? "border-color:var(--gold)" : ""}"><b>Journée ${i + 1}</b> · ${i < 7 ? "aller" : "retour"}<div class="list" style="margin-top:6px">${d.map(m => `<div${m.a === 0 || m.b === 0 ? ' style="color:var(--gold);font-weight:700"' : ""}><span>${T(m.a).nom} – ${T(m.b).nom}</span><span>${m.res ? m.res.join(" - ") : m.map}</span></div>`).join("")}</div></div>`).join("")}</div>`;
+ $("#gBody").innerHTML = `<h2>Calendrier</h2>${wo}${po}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.days.map((d, i) => `<div class="panel" style="${i === L.day && L.phase === "ligue" ? "border-color:var(--gold)" : ""}"><b>Journée ${i + 1}</b> · ${i < 7 ? "aller" : "retour"}<div class="list" style="margin-top:6px">${d.map(m => `<div${m.a === 0 || m.b === 0 ? ' style="color:var(--gold);font-weight:700"' : ""}><span>${T(m.a).nom} – ${T(m.b).nom}</span><span>${m.res ? m.res.join(" - ") : m.map}</span></div>`).join("")}</div></div>`).join("")}</div>`;
 }
 const tableHTML = () => `<table><tr><th>#</th><th>Équipe</th><th>J</th><th>V-D</th><th>Rounds</th><th>Forme</th><th>Pts</th></tr>` + sorted().map((t, i) => `<tr class="${t.me ? "me " : ""}${i < 4 ? "po" : ""}"><td>${i + 1}</td><td>${t.nom}</td><td>${t.j}</td><td>${t.v}-${t.d}</td><td>${t.rp - t.rc > 0 ? "+" : ""}${t.rp - t.rc}</td><td>${formHTML(t.form)}</td><td><b>${t.pts}</b></td></tr>`).join("") + `</table>`;
 function vClass(){ $("#gBody").innerHTML = `<div class="panel"><h2>Classement · ${tierOf().ico} ${tierOf().nom}</h2><p class="sub">Les 4 premiers (barre verte) vont en playoffs. ${C.tier < 2 ? "Le top 2 monte." : ""} ${C.tier > 0 ? "Le dernier descend." : ""}</p>${tableHTML()}</div>
@@ -593,6 +595,7 @@ function askTactic(rn, txt){ M.paused = true; M.waiting = true;
  drawCtrl(); }
 // un round : le résultat est tiré au moment où il se joue (tactique, temps mort et forme comptent)
 function playRound(silent){
+ if (done13(M.sa, M.sb)) return;
  const boost = M.boost > 0 ? 3 : 0; if (M.boost > 0) M.boost--;
  const su = roundSetup(); M.last = su;
  const w = Math.random() < pRound(teamOvr() + boost + M.df + su.mod, tOvr(M.opp), M.tact); w ? M.sa++ : M.sb++; M.n++; economy(w);
@@ -622,6 +625,7 @@ function playRound(silent){
 }
 function step(){
  if (!M || M.paused || M.done) return;
+ if (done13(M.sa, M.sb) || M.n >= 40) { clearTimeout(M.tmo); M.tmo = setTimeout(finish, M.pending ? SPEEDS[M.speed][1] : 300); return; } // match déjà fini : on ne rejoue jamais un round de plus
  playRound(false);
  const D = SPEEDS[M.speed][1], after = SPEEDS[M.speed][2];
  if (done13(M.sa, M.sb) || M.n >= 40) { M.tmo = setTimeout(finish, D + after); return; }
@@ -649,12 +653,49 @@ function afterMatch(){
   L.news.push(`${win ? "✅" : "❌"} J${L.day + 1} : ${C.name} ${a}-${b} ${opp.nom} · MVP ${M.mvp.p.nom} · +${gain} crédits`);
   const lead = sorted()[0]; if (!lead.me) L.news.push(`📊 ${lead.nom} mène la ligue avec ${lead.pts} pts.`);
   L.day++; if (L.day >= L.days.length) { L.day = L.days.length - 1; startPlayoffs(); }
+ } else if (L.phase === "worlds") {
+  const s = L.wo.cur; s.maps.push(M.meA ? [a, b] : [b, a]); (M.meA ? a > b : b > a) ? s.wa++ : s.wb++;
+  L.news.push(`${win ? "✅" : "❌"} ${s.label}, map ${s.maps.length} : ${C.name} ${a}-${b} ${opp.nom}`);
+  s.map = pick(MAPS); advanceWorlds();
  } else if (L.phase === "playoffs") {
   const s = L.po.cur; s.maps.push(M.meA ? [a, b] : [b, a]); (M.meA ? a > b : b > a) ? s.wa++ : s.wb++;
   L.news.push(`${win ? "✅" : "❌"} ${s.label}, map ${s.maps.length} : ${C.name} ${a}-${b} ${opp.nom}`);
   s.map = pick(MAPS); advancePlayoffs();
  }
  cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; go();
+}
+// ---------- Worlds : les 2 finalistes des playoffs VCT EMEA affrontent les meilleures équipes des autres régions ----------
+const REGIONS = {Americas: [["Ironclad", 93, ["Rivet", "Bolt", "Anvilx", "Steel", "Gauge"]], ["Coyote Kings", 92, ["Mesa", "Howlr", "Dusty", "Cactus", "Ranger"]], ["Neon Syndicate", 94, ["Glitch", "Volt", "Chrome", "Wired", "Pixl"]]],
+ Pacific: [["Kitsune Ronin", 94, ["Kaze", "Hikari", "Tsuki", "Sora", "Ryo"]], ["Monsoon", 92, ["Rain", "Delta", "Tide", "Gust", "Mist"]], ["Typhoon Seven", 93, ["Eye", "Swell", "Surge", "Reef", "Coral"]]],
+ China: [["Crimson Lantern", 93, ["Lantern", "Ember", "Silk", "Jinx", "Mochi"]], ["Silk Road", 92, ["Caravan", "Dune", "Oasis", "Spice", "Sable2"]], ["Jade Dynasty", 95, ["Jade", "Lotus", "Peony", "Bamboo", "Koi"]]]};
+function startWorlds(emea){
+ const L = C.league, add = (nom, base, names, reg) => { const t = {nom, base, worlds: true, reg, roster: names.map((n, k) => ({nom: n, role: ROLES5[k], ovr: Math.round(base + OFF5[k])})), i: L.teams.length, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}; L.teams.push(t); return t.i; };
+ const seeds = {EMEA: emea};
+ Object.entries(REGIONS).forEach(([reg, list]) => { const two = list.slice().sort(() => Math.random() - .5).slice(0, 2); seeds[reg] = two.map(([n, b, r]) => add(n + " (" + reg + ")", b + (C.season - 1) * .5, r, reg)); });
+ const qf = [[seeds.EMEA[0], seeds.Pacific[1]], [seeds.Americas[0], seeds.China[1]], [seeds.Pacific[0], seeds.EMEA[1]], [seeds.China[0], seeds.Americas[1]]];
+ L.phase = "worlds"; L.wo = {series: qf.map(([a, b], k) => ({label: "Worlds · Quart de finale " + (k + 1), a, b, wa: 0, wb: 0, maps: [], map: pick(MAPS), r: 0})), cur: null, champion: null, best: "Quart de finale"};
+ L.news.push(`🌍 ${C.name} est qualifié pour les WORLDS ! 8 équipes : 2 par région (EMEA, Americas, Pacific, China).`);
+ advanceWorlds();
+}
+function advanceWorlds(){
+ const L = C.league, wo = L.wo;
+ for (const s of wo.series) {
+  if (s.done) continue;
+  if (s.wa >= 2 || s.wb >= 2) { finishSeries(s); continue; }
+  if (s.a === 0 || s.b === 0) { wo.cur = s; return; }
+  while (s.wa < 2 && s.wb < 2) { const o = sim(tOvr(T(s.a)), tOvr(T(s.b))); o.a > o.b ? s.wa++ : s.wb++; s.maps.push([o.a, o.b]); }
+  finishSeries(s);
+ }
+ wo.cur = null;
+ const round = Math.max(...wo.series.map(x => x.r)), last = wo.series.filter(x => x.r === round);
+ if (last.length > 1) { const nx = []; for (let k = 0; k < last.length; k += 2) nx.push({label: last.length === 4 ? "Worlds · Demi-finale " + (k / 2 + 1) : "Worlds · Grande finale", a: last[k].winner, b: last[k + 1].winner, wa: 0, wb: 0, maps: [], map: pick(MAPS), r: round + 1}); wo.series.push(...nx); return advanceWorlds(); }
+ const fin = last[0]; wo.champion = fin.winner;
+ const mine = wo.series.filter(x => x.a === 0 || x.b === 0), lastMine = mine[mine.length - 1], won = fin.winner === 0;
+ const stage = won ? "🌍 Champion du monde !" : lastMine.r === 2 ? "🥈 Finaliste des Worlds" : lastMine.r === 1 ? "Demi-finaliste des Worlds" : "Quart de finaliste des Worlds";
+ L.news.push(won ? `🌍🏆 ${C.name} est CHAMPION DU MONDE ! (+80 crédits)` : `🌍 ${T(fin.winner).nom} remporte les Worlds. ${C.name} : ${stage.replace(/^\S+ /, "")}.`);
+ const pal = C.palmares[C.palmares.length - 1]; if (pal) pal.txt += " · " + stage;
+ C.credits += won ? 80 : lastMine.r === 2 ? 40 : lastMine.r === 1 ? 20 : 10;
+ L.phase = "fin";
 }
 // ---------- playoffs ----------
 const finishSeries = s => { s.done = true; s.winner = s.wa > s.wb ? s.a : s.b; s.loser = s.wa > s.wb ? s.b : s.a; C.league.news.push(`🏁 ${s.label} : ${T(s.winner).nom} bat ${T(s.loser).nom} ${Math.max(s.wa, s.wb)}-${Math.min(s.wa, s.wb)}`); };
@@ -684,6 +725,7 @@ function advancePlayoffs(){
  C.palmares.push({s: C.season, txt: `${tierOf().ico} ${tierOf().nom} · ` + (won ? "🏆 Champion" : po.finalist ? "🥈 Finaliste" : semi ? "Demi-finaliste" : `${place}e de la ligue`) + (up ? " · ⬆️ montée" : down ? " · ⬇️ descente" : "")});
  const b = store.get("best") || {titres: 0, place: 9}; store.set("best", {titres: b.titres + (won ? 1 : 0), place: Math.min(b.place, won ? 1 : place)});
  C.credits += won ? 40 : po.finalist ? 20 : 0;
+ if (C.tier === 2 && (won || po.finalist)) startWorlds([fin.winner, fin.loser]);
 }
 function newSeason(){ C.season++; if (C.nextTier != null) { C.tier = C.nextTier; C.nextTier = null; } newLeague(); save(); TAB = "accueil"; drawGame(); }
 </script>
