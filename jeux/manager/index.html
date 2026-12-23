@@ -133,6 +133,9 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
 .prow.dead{opacity:.45}
 @media(max-width:820px){.sbx{grid-template-columns:1fr}.prow,.prow.b{grid-template-columns:54px 32px 18px 56px 28px 1fr 56px;font-size:12px}.prow.b{direction:rtl}.prow.b>*{direction:ltr}}
 .ico svg{animation:tSwing 4s ease-in-out infinite;transform-style:preserve-3d}@keyframes tSwing{0%,100%{transform:perspective(600px) rotateY(-22deg)}50%{transform:perspective(600px) rotateY(22deg)}}
+.tob{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(5,6,12,.78);backdrop-filter:blur(3px);border-radius:14px;text-align:center;padding:16px;animation:cIn .25s}
+.tob.hide{display:none}.tob .tb{width:100%;padding:12px 10px;font-weight:900;font-size:clamp(22px,4vw,36px);letter-spacing:.06em;background:linear-gradient(90deg,transparent,#1f4fd6 20%,#2f6bff 50%,#1f4fd6 80%,transparent);animation:tbIn .5s cubic-bezier(.2,1.4,.4,1)}
+.tob .tb.red{background:linear-gradient(90deg,transparent,#c5162e 20%,#e3203a 50%,#c5162e 80%,transparent)}.tob p{max-width:420px}@keyframes tbIn{from{transform:scaleX(0);opacity:0}}
 </style>
 </head>
 <body>
@@ -172,7 +175,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div class="score" style="display:none"><div class="t" id="mA"></div><div class="s" id="mS">0 - 0</div><div class="t" id="mB"></div></div><div id="mBar" style="display:none"></div>
  <div class="hud"><div class="hA"><span class="hl" id="hLogoA"></span><b id="hNameA"></b><span class="hs" id="hSa">0</span></div><div class="hC"><small id="hRnd">MANCHE 1</small><b id="hPh">PISTOL</b></div><div class="hB"><span class="hs" id="hSb">0</span><b id="hNameB"></b><span class="hl" id="hLogoB"></span></div></div>
  <div class="hstrip" id="hStrip"></div>
- <div class="mapwrap"><canvas id="mMap" width="1000" height="920"></canvas><div class="maplg"><span><i style="background:#3ddc84"></i>Ton équipe</span><span><i style="background:#ff4d63"></i>Adversaires</span><span id="mSide"></span></div></div>
+ <div class="mapwrap"><canvas id="mMap" width="1000" height="920"></canvas><div class="tob hide" id="mTO"></div><div class="maplg"><span><i style="background:#3ddc84"></i>Ton équipe</span><span><i style="background:#ff4d63"></i>Adversaires</span><span id="mSide"></span></div></div>
  <div class="coach" id="mCoach"></div>
  <div class="moment" id="mMom"></div>
  <div class="lineup" id="mLine"></div>
@@ -307,6 +310,7 @@ let D = {sel: [], filter: ""};
 $("#bNew").onclick = () => store.get("career") ? confirmBox("Une carrière est déjà sauvegardée. La remplacer ?", startDraft) : startDraft();
 function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value || "Fraté All-Stars").trim(), credits: BUDGET, squad: [], season: 1, tier: 0, league: null, palmares: []}; drawDraft(); show("vDraft"); }
 $("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); });
+ [C.league.br, C.league.po, C.league.wo].forEach(b => { if (b && b.cur) { const i = b.series.findIndex(x => x.label === b.cur.label); if (i >= 0) b.series[i] = b.cur; } });
  if (!C.league.plan) { newLeague(); C.league.news.push("🔄 Mise à jour : le circuit passe au format VCT (Kickoff, Masters, Champions…). Ta saison repart au début, tu gardes tes joueurs et tes crédits."); save(); } go(); };
 $("#hReset").onclick = e => { e.preventDefault(); confirmBox("Effacer ta carrière et recommencer ?", () => { store.del("career"); C = null; refreshStart(); $("#hReset").classList.add("hide"); show("vStart"); }); };
 
@@ -932,7 +936,7 @@ function startBr(st, seeds){ const L = C.league, n = seeds.length, rn = n === 8 
  L.phase = "br"; advanceBr(); }
 const NEED = s => s.bo === 5 ? 3 : 2;
 function advanceBr(){ const L = C.league, br = L.br;
- for (const s of br.series) { if (s.done) continue; if (s.wa >= NEED(s) || s.wb >= NEED(s)) { finishSeries(s); continue; } if (s.a === 0 || s.b === 0) { br.cur = s; return; }
+ for (const s of br.series) { if (br.cur && br.cur !== s && br.cur.label === s.label) { Object.assign(s, br.cur); br.cur = s; } if (s.done) continue; if (s.wa >= NEED(s) || s.wb >= NEED(s)) { finishSeries(s); continue; } if (s.a === 0 || s.b === 0) { br.cur = s; return; }
   while (s.wa < NEED(s) && s.wb < NEED(s)) { const o = sim(tOvr(T(s.a)), tOvr(T(s.b))); o.a > o.b ? s.wa++ : s.wb++; s.maps.push([o.a, o.b]); } finishSeries(s); }
  br.cur = null; const round = Math.max(...br.series.map(x => x.r)), last = br.series.filter(x => x.r === round);
  if (last.length > 1) { for (let k = 0; k < last.length; k += 2) br.series.push({label: `${br.nom} · ${br.rn[round + 1]}${last.length > 2 ? " " + (k / 2 + 1) : ""}`, a: last[k].winner, b: last[k + 1].winner, wa: 0, wb: 0, maps: [], map: pick(MAPS), r: round + 1, bo: br.rn[round + 1] === "Finale" ? 5 : 3}); return advanceBr(); }
@@ -1084,7 +1088,7 @@ function startMatch(nm){
  const tact = TACT[pre.tact], line = starters().map(s => ({s, p: P(s.id), k: 0, d: 0, a: 0}));
  M = {mm: mapMod(nm.m.map, nm.opp) + compoMod(nm.m.map) - (isRival(nm.opp.nom) ? 1 : 0), df: dayForm() - dayForm(), nm, m: nm.m, opp: nm.opp, meA: nm.m.a === 0, tact, line, sa: 0, sb: 0, n: 0, speed: 1, paused: false, timeouts: 2, half: false, boost: 0, tmo: null, done: false, money: {us: 800, them: 800}, lossUs: 0, lossThem: 0, c: {buy: "auto", atk: "auto", def: "auto", stepMode: false}, last: null};
  $("#mInfo").textContent = `${nm.label} · ${nm.m.map}`;
- $("#mA").innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${teamLogo({me: true}, 64)}<span>${C.name}</span></div>`; $("#mB").innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${teamLogo(nm.opp, 64)}<span>${nm.opp.nom}</span></div>`; $("#mS").textContent = "0 - 0"; $("#mBar").innerHTML = ""; hudInit(); $("#mHist").innerHTML = "";
+ $("#mA").innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${teamLogo({me: true}, 64)}<span>${C.name}</span></div>`; $("#mB").innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${teamLogo(nm.opp, 64)}<span>${nm.opp.nom}</span></div>`; $("#mS").textContent = "0 - 0"; $("#mBar").innerHTML = ""; hudInit(); $("#mTO").classList.add("hide"); $("#mHist").innerHTML = "";
  moment("", `Avant-match · ${nm.m.map}`, `Tactique ${tact.nom}. Les joueurs se connectent…`);
  drawLine(); drawCtrl(); show("vMatch"); mapInit(); drawCoach();
  M.tmo = setTimeout(step, 1800);
@@ -1107,13 +1111,17 @@ function drawCtrl(){
  <button class="btn sm alt" id="cPause">${M.paused ? "▶ Reprendre" : "⏸ Pause"}</button><button class="btn sm alt" id="cTO" ${M.timeouts ? "" : "disabled"}>📢 Temps mort (${M.timeouts})</button><button class="btn sm alt" id="cEnd">Aller au résultat ⏩</button>`;
  $$("[data-sp]").forEach(b => b.onclick = () => { M.speed = +b.dataset.sp; drawCtrl(); });
  $("#cPause").onclick = () => { if (M.waiting) return; M.paused = !M.paused; drawCtrl(); if (!M.paused) { clearTimeout(M.tmo); M.tmo = setTimeout(step, 300); } };
- $("#cTO").onclick = () => { if (M.waiting || !M.timeouts) return; M.timeouts--; clearTimeout(M.tmo); M.boost = 3; askTactic("Temps mort", "Tu recadres l'équipe. Le prochain round sera mieux préparé. Quelle tactique pour la suite ?"); };
+ $("#cTO").onclick = () => { if (M.waiting || !M.timeouts) return; M.timeouts--; clearTimeout(M.tmo); M.boost = 3; askTactic("Temps mort", "Le round en cours se termine, puis tu reprends avec un bonus. Change de tactique si tu veux :", true); };
  $("#cEnd").onclick = () => { clearTimeout(M.tmo); clearTimeout(M.revealT); if (M.pending) M.pending.reveal(); M.waiting = false; while (!done13(M.sa, M.sb) && M.n < 40) playRound(true); finish(); };
 }
-function askTactic(rn, txt){ M.paused = true; M.waiting = true;
- moment("h", rn, txt, `<div class="opts" style="justify-content:center;margin-top:8px">${Object.entries(TACT).map(([k, t]) => `<button class="chip ${M.tact === t ? "on" : ""}" data-tt="${k}">${t.nom}</button>`).join("")}</div>`);
- $$("[data-tt]").forEach(b => b.onclick = () => { M.tact = TACT[b.dataset.tt]; M.paused = false; M.waiting = false; drawCtrl(); M.tmo = setTimeout(step, 700); });
- drawCtrl(); }
+function askTactic(rn, txt, to){ M.paused = true; M.waiting = true; clearTimeout(M.tmo);
+ const box = $("#mTO"); box.classList.remove("hide");
+ box.innerHTML = `<div class="tb">${to ? "📢 TEMPS MORT" : "⏸ " + rn.toUpperCase()}</div><b style="font-size:18px">${to ? `${C.name} · ${M.sa} - ${M.sb}` : `${C.name} ${M.sa} - ${M.sb} ${M.opp.nom}`}</b><p class="small">${txt}</p>
+ <div class="opts" style="justify-content:center">${Object.entries(TACT).map(([k, t]) => `<button class="chip ${M.tact === t ? "on" : ""}" data-tt="${k}">${t.nom}</button>`).join("")}</div><button class="btn" id="toGo">▶ Reprendre le match</button>`;
+ if (to) moment("h", "📢 Temps mort de " + C.name, "Le coach recadre l'équipe : le prochain round sera mieux préparé.");
+ const resume = () => { box.classList.add("hide"); box.innerHTML = ""; M.paused = false; M.waiting = false; drawCtrl(); clearTimeout(M.tmo); M.tmo = setTimeout(step, 600); };
+ $$("[data-tt]").forEach(b => b.onclick = () => { M.tact = TACT[b.dataset.tt]; $$("[data-tt]").forEach(x => x.classList.toggle("on", x === b)); });
+ $("#toGo").onclick = resume; drawCtrl(); }
 // un round : le résultat est tiré au moment où il se joue (tactique, temps mort et forme comptent)
 function playRound(silent){
  if (done13(M.sa, M.sb)) return;
@@ -1147,6 +1155,7 @@ function playRound(silent){
 }
 function step(){
  if (!M || M.paused || M.done) return;
+ if (M.pending) { clearTimeout(M.revealT); M.pending.reveal(); }
  if (done13(M.sa, M.sb) || M.n >= 40) { clearTimeout(M.tmo); M.tmo = setTimeout(finish, M.pending ? SPEEDS[M.speed][1] : 300); return; } // match déjà fini : on ne rejoue jamais un round de plus
  playRound(false);
  const D = SPEEDS[M.speed][1], after = SPEEDS[M.speed][2];
@@ -1157,7 +1166,7 @@ function step(){
  M.tmo = setTimeout(step, D + after);
 }
 function finish(){
- if (!M || M.done) return; clearTimeout(M.revealT); if (M.pending) M.pending.reveal(); M.done = true; clearTimeout(M.tmo);
+ if (!M || M.done) return; clearTimeout(M.revealT); if (M.pending) M.pending.reveal(); M.done = true; clearTimeout(M.tmo); $("#mTO").classList.add("hide"); M.paused = false; M.waiting = false;
  const win = M.sa > M.sb;
  M.mvp = M.line.slice().sort((x, y) => (y.k + y.a / 2 - y.d / 2) - (x.k + x.a / 2 - x.d / 2))[0];
  if (win) { const ser = M.m.wa != null; celebrate({ico: "🏆", title: "VICTOIRE", sub: `${C.name} ${M.sa}-${M.sb} ${M.opp.nom}${M.m.map ? " · " + M.m.map : ""} · MVP ${M.mvp.p.nom}${ser ? "" : ""}`}); }
