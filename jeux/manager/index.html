@@ -784,8 +784,10 @@ function socialAfter(win, a, b, opp, big){ const mvp = M.mvp.p.nom, riv = isRiva
  if (win) tweet(pick([`${mvp} en feu ce soir 🔥 ${a}-${b} contre ${opp.nom}`, `${C.name} qui gagne ${a}-${b}, on est là 💪`, `Le MVP ${mvp}, ce joueur est trop chaud`, `Calme et carré, ${C.name} déroule (${a}-${b})`, riv ? `ON A BATTU ${opp.nom.toUpperCase()} 😤🔥` : `GG ${opp.nom}, mais ${C.name} était au-dessus`]));
  else tweet(pick([`Dur ce ${a}-${b}… on reste derrière ${C.name} ❤️`, `Faut parler de l'éco de ${C.name}, c'était pas ça 😬`, `${opp.nom} a été meilleur ce soir, respect`, riv ? `Perdre contre ${opp.nom} ça fait mal 😭` : `Prochain match on se rattrape !`]), Math.round(rnd(10, 120))); }
 function interviewEv(win, a, b, opp, big){ const mvp = M.mvp, flop = M.line.slice().sort((x, y) => (x.k - x.d) - (y.k - y.d))[0], riv = isRival(opp.nom);
- const q = win ? (riv ? `Vous venez de battre votre rival ${opp.nom} ${a}-${b}. Un message pour eux ?` : big ? `Victoire ${a}-${b} dans un match décisif ! Votre secret ?` : `Belle victoire ${a}-${b} contre ${opp.nom}. Votre réaction ?`)
-  : (riv ? `Défaite ${a}-${b} contre votre rival ${opp.nom}. Ça pique ?` : `Défaite ${a}-${b}. ${flop.p.nom} a eu du mal ce soir, vous le soutenez ?`);
+ const star = C.squad.filter(x => P(x.id)).sort((x, y) => ovrOf(y) - ovrOf(x))[0], starN = star ? P(star.id).nom : mvp.p.nom;
+ const Q = win ? [riv ? `Vous venez de battre votre rival ${opp.nom} ${a}-${b}. Un message pour eux ?` : null, big ? `Victoire ${a}-${b} dans un match décisif ! Votre secret ?` : null, `Belle victoire ${a}-${b} contre ${opp.nom}. Votre réaction ?`, `${mvp.p.nom} a été énorme ce soir. C'est le meilleur joueur de la ligue ?`, `On dit que ${C.name} est favori pour le titre. Vous assumez ?`, `Une rumeur dit qu'un gros club veut ${starN}. Il reste chez vous ?`].filter(Boolean)
+  : [riv ? `Défaite ${a}-${b} contre votre rival ${opp.nom}. Ça pique ?` : null, `Défaite ${a}-${b}. Qu'est-ce qui n'a pas marché ce soir ?`, `${flop.p.nom} a eu du mal ce soir, vous le soutenez ?`, `Les fans commencent à s'inquiéter. Un message pour eux ?`, `Le président met la pression. Votre poste est menacé ?`].filter(Boolean);
+ const q = riv || big ? Q[0] : pick(Q), rumor = /rumeur/.test(q);
  const fin = r => { tweet(r.tw, r.l); return r.txt; };
  const effH = () => { starters().forEach(s => { if (Math.random() < .4) s.form = Math.min(3, s.form + 1); }); addFans(10); }, effT = () => { addFans(riv ? 70 : 40); addHeat(opp.nom, 2); C.cohesion = Math.max(-2, (C.cohesion || 0) - (Math.random() < .3 ? 1 : 0)); }, effS = s => { s.form = Math.min(3, s.form + 1); C.cohesion = Math.min(3, (C.cohesion || 0) + (Math.random() < .3 ? 1 : 0)); addFans(15); };
  const free = txt => { const t = txt.toLowerCase(), esc = txt.replace(/</g, "&lt;").slice(0, 180), cnt = l => l.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0);
@@ -795,10 +797,16 @@ function interviewEv(win, a, b, opp, big){ const mvp = M.mvp, flop = M.line.slic
   if (who) { const sq = C.squad.find(x => x.id === who.id); effS(sq); tweet(`« ${esc} » ❤️ le soutien de ${C.name} pour ${who.nom}`, 400); return `${who.nom} a entendu ton message : il reprend confiance (+forme).`; }
   if (hu) { effH(); tweet(`« ${esc} » 👏 interview très classe de ${C.name}`, 250); return "Réponse appréciée par le vestiaire et les fans. Petit boost de forme."; }
   addFans(5); tweet(`« ${esc} » — le manager de ${C.name} en interview`, 80); return "Réponse neutre : pas de vagues."; };
- return {t: "🎤 Interview d'après-match", d: `<i>« ${q} »</i>`, free, o: [
+ const O = [
   ["🙏 Rester humble", () => { effH(); return fin({tw: `Interview très classe de ${C.name}, respect 👏`, txt: "Le vestiaire apprécie. Petit boost de forme pour certains joueurs.", l: 150}); }],
-  [riv || win ? "😏 Chambrer l'adversaire" : "😤 Accuser les serveurs et le ping", () => { effT(); return fin({tw: `${C.name} qui allume ${opp.nom} en interview 😭🔥 ça va être chaud le prochain match`, txt: `Buzz garanti : beaucoup de nouveaux fans, mais ${opp.nom} va s'en souvenir…`, l: 900}); }],
-  [`💪 Mettre en avant ${win ? mvp.p.nom : flop.p.nom}`, () => { const s = (win ? mvp : flop).s; s.form = Math.min(3, s.form + (win ? 1 : 2)); C.cohesion = Math.min(3, (C.cohesion || 0) + (Math.random() < .3 ? 1 : 0)); addFans(15); return fin({tw: `Le soutien de ${C.name} pour ${(win ? mvp : flop).p.nom} ❤️ ça c'est une équipe`, txt: `${(win ? mvp : flop).p.nom} reprend confiance (+forme).`, l: 300}); }]]}; }
+  [riv || win ? "😏 Chambrer l'adversaire" : "😤 Accuser les serveurs et le ping", () => { effT(); return fin({tw: win || riv ? `${C.name} qui allume ${opp.nom} en interview 😭🔥 ça va être chaud le prochain match` : `${C.name} accuse le ping 😭 les excuses sont prêtes`, txt: win || riv ? `Buzz garanti : beaucoup de nouveaux fans, mais ${opp.nom} va s'en souvenir…` : `Ça fait rire les réseaux… et ${opp.nom} n'apprécie pas trop.`, l: 900}); }],
+  [`💪 Mettre en avant ${win ? mvp.p.nom : flop.p.nom}`, () => { const x = win ? mvp : flop; effS(x.s); if (!win) x.s.form = Math.min(3, x.s.form + 1); return fin({tw: `Le soutien de ${C.name} pour ${x.p.nom} ❤️ ça c'est une équipe`, txt: `${x.p.nom} reprend confiance (+forme).`, l: 300}); }],
+  ["🙌 Remercier les fans", () => { addFans(30); C.credits += 3; return fin({tw: `${C.name} qui pense à ses fans ❤️ on vous suit partout`, txt: "Les fans adorent : +30 fans et un petit pic de ventes de merch (+3 cr).", l: 500}); }],
+  win ? ["😎 « On vise le titre, point. »", () => { addFans(45); C.hype = 2; starters().forEach(x => { if (Math.random() < .5) x.form = Math.min(3, x.form + 1); }); return fin({tw: `${C.name} annonce viser le titre 😳 grosse confiance`, txt: "L'équipe est gonflée à bloc… mais si vous perdez les prochains matchs, les fans vont s'en souvenir.", l: 700}); }]
+      : ["📢 Recadrer l'équipe en public", () => { const ok = Math.random() < .55; starters().forEach(x => x.form = Math.max(-3, Math.min(3, x.form + (ok ? 1 : -1)))); if (!ok) C.cohesion = Math.max(-2, (C.cohesion || 0) - 1); return fin({tw: `${C.name} qui recadre ses joueurs devant les caméras 😬`, txt: ok ? "Électrochoc réussi : les titulaires se réveillent (+forme)." : "Ça passe mal dans le vestiaire : forme et cohésion en baisse…", l: 600}); }],
+  ["🤐 Langue de bois", () => fin({tw: `Interview langue de bois de ${C.name}, on a rien appris 😴`, txt: "« On prend match après match. » Pas de vagues, pas d'effet.", l: 40})]];
+ if (rumor && star) O.splice(0, 2, [`🔒 « ${starN} reste, point final. »`, () => { star.form = Math.min(3, star.form + 1); return fin({tw: `${C.name} ferme la porte pour ${starN} 🔒`, txt: `${starN} apprécie la confiance (+forme).`, l: 400}); }], ["🤷 « Tout est possible… »", () => { addFans(20); if (Math.random() < .5) star.form = Math.max(-3, star.form - 1); return fin({tw: `${C.name} n'exclut pas un départ de ${starN} 👀 le mercato va chauffer`, txt: `Les rumeurs s'emballent et ${starN} est un peu déstabilisé.`, l: 800}); }]);
+ return {t: "🎤 Interview d'après-match", d: `<i>« ${q} »</i>`, free, o: O}; }
 // ---------- mercato vivant : négociation ----------
 function negotiate(p, base, onDeal){ let ask = base, round = 0, offer = Math.round(base * .85); const ban = (C.negoBan || {})[p.id];
  if (ban === C.league.day + "-" + C.season) return toast(`${p.nom} ne veut plus négocier avant le prochain match.`);
@@ -1265,6 +1273,7 @@ function afterMatch(){
  C.credits = C.credits - sal + spg + s2 + mg + tk - upk; if (PRIXF[C.merchP || "normal"].fans) addFans(PRIXF[C.merchP || "normal"].fans); if (tk && PRIXF[C.ticketP || "normal"].fans) addFans(PRIXF[C.ticketP || "normal"].fans);
  if (hasGear("kine")) C.squad.forEach(s => s.nrj = Math.min(100, nrj(s) + 5));
  const big = L.phase === "br" && L.br && L.br.cur && (/Finale/.test(L.br.cur.label) || L.br.k === "intl"), riv = isRival(opp.nom);
+ if (C.hype) { if (!win) { addFans(-40); tweet(`Il voulait le titre et il perd ${a}-${b} 😭 ${C.name}`, 600); C.hype = 0; } else C.hype--; }
  if (!win) addHeat(opp.nom, L.phase === "br" ? 2 : 1); else if (riv) { C.credits += 8; celebrate({ico: "🔥", title: "RIVAL BATTU", sub: `${C.name} ${a}-${b} ${opp.nom} · +8 crédits`, blue: false}); }
  socialAfter(win, a, b, opp, big);
  const ups = [], fd = FOOD[C.food || "base"]; if (fd.prix) C.credits -= fd.prix;
@@ -1298,7 +1307,8 @@ function afterMatch(){
  }
  C.credits = Math.max(0, C.credits); ledgerAdd(LI, cr0);
  if (L.cup && !L.cup.out && L.cup.champion == null && L.cup.ri < 4 && (L.mc || 0) >= CUPAT[L.cup.ri] && !M.m.cup) L.cup.due = true;
- const midSeries = M.m.wa != null && !M.m.done; // pas d'interview ni d'événement entre deux maps d'un BO
+ const curS = (L.phase === "br" && L.br && L.br.cur) || (L.phase === "playoffs" && L.po && L.po.cur) || (L.phase === "worlds" && L.wo && L.wo.cur) || null;
+ const midSeries = M.m.wa != null && !!curS && curS.label === M.m.label; // pas d'interview ni d'événement entre deux maps d'un BO
  const iv = !midSeries && (big || riv || Math.random() < .55) ? interviewEv(win, a, b, opp, big) : null, sev = !midSeries && L.phase !== "fin" ? seasonEvents() : null;
  autoLineup(); cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; go();
  if (iv) qEv(iv); if (sev) qEv(sev); if (!iv && !sev && !midSeries && L.phase !== "fin") { const off = mercatoLife(); if (off) qEv(off); else rollEvent(); }
