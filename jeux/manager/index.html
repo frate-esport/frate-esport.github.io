@@ -183,7 +183,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div class="ctrl" id="mCtrl"></div>
 </div></section>
 </div>
-<p class="small" style="text-align:center;margin:10px 0 30px;opacity:.7">Fraté Manager (Beta) est un jeu de fans gratuit. Il n’est ni approuvé ni sponsorisé par Riot Games. Valorant, les noms des maps, VCT, VCL et Premier appartiennent à Riot Games. Équipes et joueurs pros du jeu inventés.</p>
+<p class="small" style="text-align:center;margin:10px 0 30px;opacity:.7">Fraté Manager (Beta) est un jeu de fans gratuit. Il n’est ni approuvé ni sponsorisé par Riot Games. Valorant, les noms des maps et des armes, VCT, VCL et Premier appartiennent à Riot Games. Équipes et joueurs pros du jeu inventés.</p>
 <div class="modal hide" id="modal"><div class="panel" id="mdBody"></div></div>
 
 <script>
@@ -311,7 +311,7 @@ let D = {sel: [], filter: ""};
 $("#bNew").onclick = () => store.get("career") ? confirmBox("Une carrière est déjà sauvegardée. La remplacer ?", startDraft) : startDraft();
 function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value || "Fraté All-Stars").trim(), credits: BUDGET, squad: [], season: 1, tier: 0, league: null, palmares: []}; drawDraft(); show("vDraft"); }
 $("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); });
- [C.league.br, C.league.po, C.league.wo].forEach(b => { if (b && b.cur) { const i = b.series.findIndex(x => x.label === b.cur.label); if (i >= 0) b.series[i] = b.cur; } });
+ [C.league.br, C.league.po, C.league.wo, C.league.grp].forEach(b => { if (b && b.cur) { const i = b.series.findIndex(x => x.label === b.cur.label); if (i >= 0) b.series[i] = b.cur; } });
  if (!C.league.plan) { newLeague(); C.league.news.push("🔄 Mise à jour : le circuit passe au format VCT (Kickoff, Masters, Champions…). Ta saison repart au début, tu gardes tes joueurs et tes crédits."); save(); } go(); };
 $("#hReset").onclick = e => { e.preventDefault(); confirmBox("Effacer ta carrière et recommencer ?", () => { store.del("career"); C = null; refreshStart(); $("#hReset").classList.add("hide"); show("vStart"); }); };
 
@@ -365,7 +365,7 @@ let DEFI = new URLSearchParams(location.search).get("defi") || "";
 function go(){ $("#hReset").classList.remove("hide"); show("vGame"); drawGame(); }
 function drawGame(){
  const L = C.league, me = L.teams[0], place = sorted().indexOf(me) + 1;
- $("#gKpi").innerHTML = `<span class="kpi"><small>Équipe</small><b>${C.name}</b></span><span class="kpi"><small>Crédits</small><b style="color:var(--gold)">${C.credits}</b></span><span class="kpi"><small>Division</small><b>${tierOf().ico} ${tierOf().nom}</b></span><span class="kpi"><small>Saison</small><b>${C.season}</b></span><span class="kpi"><small>Fans</small><b>📣 ${fmtK(fans())}</b></span><span class="kpi"><small>Moral</small><b>${moralIco()} ${moral()}</b></span><span class="kpi"><small>${L.phase === "ligue" ? (L.plan ? L.plan[L.si].nom : "Journée") : "Phase"}</small><b>${L.phase === "ligue" ? (L.day + 1) + "/" + L.days.length : L.phase === "br" ? L.br.nom : L.phase === "playoffs" ? "Playoffs" : L.phase === "worlds" ? "🌍 Worlds" : "Terminée"}</b></span><span class="kpi"><small>Classement</small><b>${place}e</b></span><span class="kpi"><small>Note du 5</small><b>${Math.round(teamOvr())}</b></span>`;
+ $("#gKpi").innerHTML = `<span class="kpi"><small>Équipe</small><b>${C.name}</b></span><span class="kpi"><small>Crédits</small><b style="color:var(--gold)">${C.credits}</b></span><span class="kpi"><small>Division</small><b>${tierOf().ico} ${tierOf().nom}</b></span><span class="kpi"><small>Saison</small><b>${C.season}</b></span><span class="kpi"><small>Fans</small><b>📣 ${fmtK(fans())}</b></span><span class="kpi"><small>Moral</small><b>${moralIco()} ${moral()}</b></span><span class="kpi"><small>${L.phase === "ligue" ? (L.plan ? L.plan[L.si].nom : "Journée") : "Phase"}</small><b>${L.phase === "ligue" ? (L.day + 1) + "/" + L.days.length : L.phase === "grp" ? L.grp.nom : L.phase === "br" ? L.br.nom : L.phase === "playoffs" ? "Playoffs" : L.phase === "worlds" ? "🌍 Worlds" : "Terminée"}</b></span><span class="kpi"><small>Classement</small><b>${place}e</b></span><span class="kpi"><small>Note du 5</small><b>${Math.round(teamOvr())}</b></span>`;
  $("#gTabs").innerHTML = [["accueil", "🏠 Accueil"], ["effectif", "👥 Effectif"], ["mercato", "🔁 Mercato"], ["calendrier", "📅 Calendrier"], ["classement", "🏆 Classement"], ["entrainement", "🏋️ Entraînement"], ["materiel", "🛒 Matériel"], ["club", "🏢 Club"], ["finances", "💰 Finances"], ["defi", "⚔️ Défi"], ["stats", "📊 Stats"]].map(([k, n]) => `<button class="tab ${TAB === k ? "on" : ""}" data-t="${k}">${n}</button>`).join("");
  $$("[data-t]").forEach(b => b.onclick = () => { TAB = b.dataset.t; drawGame(); });
  ({finances: vFin, club: vClub, defi: () => vDefi(DEFI), entrainement: vTrain, materiel: vShop, accueil: vAccueil, effectif: vEffectif, mercato: vMercato, calendrier: vCal, classement: vClass, stats: vStats})[TAB]();
@@ -373,6 +373,7 @@ function drawGame(){
 function nextMatch(){ const L = C.league;
  if (L.phase === "ligue") { const m = L.days[L.day].find(x => x.a === 0 || x.b === 0); return {m, label: `Journée ${L.day + 1}`, opp: T(m.a === 0 ? m.b : m.a)}; }
  if (L.cup && L.cup.due && !L.cup.out && L.phase !== "fin") { const pr = cupPairs().find(x => x.includes(0)); if (pr) { const o = pr[0] === 0 ? pr[1] : pr[0]; L.cup.m = L.cup.m && L.cup.m.ri === L.cup.ri ? L.cup.m : {a: 0, b: o, res: null, map: pick(L.pool), cup: true, ri: L.cup.ri}; return {m: L.cup.m, label: `🏆 Coupe de France · ${CUPR[L.cup.ri]}`, opp: T(o)}; } }
+ if (L.phase === "grp" && L.grp && L.grp.cur) { const s = L.grp.cur; return {m: s, label: `${s.label} · map ${s.maps.length + 1} (BO3 ${s.a === 0 ? s.wa : s.wb}-${s.a === 0 ? s.wb : s.wa})`, opp: T(s.a === 0 ? s.b : s.a)}; }
  if (L.phase === "br" && L.br && L.br.cur) { const s = L.br.cur; return {m: s, label: `${s.label} · map ${s.maps.length + 1} (BO${s.bo || 3} ${s.a === 0 ? s.wa : s.wb}-${s.a === 0 ? s.wb : s.wa})`, opp: T(s.a === 0 ? s.b : s.a)}; }
  if (L.phase === "worlds" && L.wo.cur) { const s = L.wo.cur; return {m: s, label: `${s.label} · map ${s.maps.length + 1} (BO3 ${s.a === 0 ? s.wa : s.wb}-${s.a === 0 ? s.wb : s.wa})`, opp: T(s.a === 0 ? s.b : s.a)}; }
  if (L.phase === "playoffs" && L.po.cur) { const s = L.po.cur; return {m: s, label: `${s.label} · map ${s.maps.length + 1} (BO3 ${s.a === 0 ? s.wa : s.wb}-${s.a === 0 ? s.wb : s.wa})`, opp: T(s.a === 0 ? s.b : s.a)}; }
@@ -391,6 +392,7 @@ function vAccueil(){
   <div class="row" style="margin-top:14px"><button class="btn" id="bPlay" ${ok ? "" : "disabled"}>Jouer le match ▶</button><button class="btn alt" data-goto="effectif">Effectif</button><button class="btn alt" data-goto="mercato">Mercato</button></div></div>`; }
  else left = L.plan ? endPanel2() : endPanel();
  if (L.phase === "br" && L.br && L.br.de) left = `<div>${left}${bracketHTML(L.br)}</div>`;
+ if (L.phase === "grp" && L.grp) left = `<div>${left}${grpHTML(L.grp)}</div>`;
  $("#gBody").innerHTML = `<div class="two">${left}<div><div class="panel"><h3>📰 Fil d'actu</h3><div class="news">${L.news.slice(-8).reverse().map(n => `<div>${n}</div>`).join("")}</div></div>
   <div class="panel" style="margin-top:16px"><h3>📱 Réseaux · ${fmtK(fans())} fans <span class="small">(merch +${merchGain()} cr/match)</span></h3><div class="news">${(C.feed || []).slice(-5).reverse().map(f => `<div><b style="color:#6f9bff">@${f.u}</b> ${f.t} <span class="small">♥ ${fmtK(f.l)}</span></div>`).join("") || `<div class="small">Joue ton premier match pour faire parler de toi !</div>`}</div></div>
   <div class="panel" style="margin-top:16px"><h3>Top 5</h3><div class="list">${sorted().slice(0, 5).map((t, i) => `<div><span>${i + 1}. ${t.me ? `<b style="color:var(--gold)">${TN(t, 18)}</b>` : TN(t, 18)}</span><b>${t.pts} pts</b></div>`).join("")}</div></div></div></div>`;
@@ -600,7 +602,8 @@ function simRound(su, edge){
  const pl = plan(su, 0, 0, true), L = M.lay, g = buildGrid(), atkUs = su.atkUs, T = pl.target;
  const ourR = M.line.map(l => ovrOf(l.s) + (l.p.aim - l.p.base) * .3 + (l.p.clutch - l.p.base) * .2), ourAvg = ourR.reduce((a, b) => a + b, 0) / ourR.length;
  const thR = (M.ol || []).map(o => (M.opp.roster && M.opp.roster.find(r => r.nom === o.nom) || {ovr: tOvr(M.opp)}).ovr), thAvg = thR.length ? thR.reduce((a, b) => a + b, 0) / thR.length : 0;
- const mk = (d, k, side) => { const us = side === "atk" ? atkUs : !atkUs; return {side, us, k, role: d.role, wp: pathify(g, d.wp), alive: true, die: null, kills: 0, r: us ? (ourR[k] || ourAvg) - ourAvg : (thR[k] || thAvg) - thAvg}; };
+ const cpR = compoOf(M.m.map), wOf = (us, k) => { if (us) { const l = M.line[k]; return l ? WPN(su.ub, cpR[l.s.id] || prefRole(l.p), l.p.nom, M.n + 1) : "VANDAL"; } const o = (M.ol || [])[k]; return o ? WPN(su.tb, ROLES.includes(o.role) ? o.role : "Duelliste", o.nom, M.n + 1) : "VANDAL"; };
+ const mk = (d, k, side) => { const us = side === "atk" ? atkUs : !atkUs; return {side, us, k, wpn: wOf(us, k), role: d.role, wp: pathify(g, d.wp), alive: true, die: null, kills: 0, r: us ? (ourR[k] || ourAvg) - ourAvg : (thR[k] || thAvg) - thAvg}; };
  const A = pl.atk.map((d, k) => mk(d, k, "atk")), D = pl.def.map((d, k) => mk(d, k, "def")), ALL = [...A, ...D];
  const smokes = [], sp = (p, t0) => smokes.push({x: p.x + rnd(-.01, .01), y: p.y + rnd(-.01, .01), r: .042, t0, t1: t0 + .3});
  if (su.ub !== "eco" || su.tb !== "eco") { const ch = [pen(T.def), T.link && T.link.length > 1 ? pen(T.link) : null].filter(Boolean); ch.forEach(p => sp(p, Math.max(.05, pl.commit - .03))); }
@@ -614,11 +617,12 @@ function simRound(su, edge){
    if (Math.random() < .1 && dist > .14) continue; // pas toujours d'engagement immédiat
    const mates = (arr, me, p) => arr.filter(x => x !== me && x.alive && pos.get(x) && Math.hypot(pos.get(x).x - p.x, pos.get(x).y - p.y) < .08).length;
    let lg = (a.r - d.r) * .5 + (a.us ? edge : -edge) * .55;
+   const wb = x => x.wpn === "OPERATOR" ? (dist > .18 ? 2.5 : dist < .1 ? -1.5 : .5) : /SPECTRE|STINGER/.test(x.wpn) ? (dist < .1 ? 1 : -1) : x.wpn === "SHORTY" ? (dist < .06 ? 2 : -3) : 0; lg += wb(a) - wb(d);
    const moving = t < pl.commit + .25; if (moving) lg -= 3.4; // le défenseur tient l'angle
    if (t >= pl.commit && t <= pl.commit + .1) lg += 1.8; // utilitaires d'entrée (flash)
    lg += (mates(A, a, pa) - mates(D, d, pd)) * 1.2; if (planted && t > plantT) lg += .6; // post-plant : l'attaque tient le spike
    const pA = 1 / (1 + Math.exp(-lg / 5)), aw = Math.random() < pA, win = aw ? a : d, lose = aw ? d : a;
-   lose.alive = false; lose.die = t + .006; win.kills++; kills.push({t: t + .006, k: win, v: lose, from: pos.get(win), to: pos.get(lose)}); if (!first) first = {k: win, v: lose}; busy.add(a); busy.add(d); } }
+   lose.alive = false; lose.die = t + .006; win.kills++; kills.push({t: t + .006, w: win.wpn, k: win, v: lose, from: pos.get(win), to: pos.get(lose)}); if (!first) first = {k: win, v: lose}; busy.add(a); busy.add(d); } }
   const aA = A.filter(x => x.alive), aD = D.filter(x => x.alive);
   if (!planted && t >= pl.commit && t < .8) { const c = aA.find(x => { const p = pos.get(x); return p && Math.hypot(p.x - T.site.x, p.y - T.site.y) < .06; }); if (c) { planted = true; plantT = t + .03; } }
   if (!aA.length) { endT = t + .01; atkWin = false; } else if (!aD.length) { endT = t + .01; atkWin = true; } else if (planted && t >= plantT + .3) { endT = t; atkWin = true; } else if (!planted && t >= .85) { endT = t; atkWin = false; }
@@ -1176,6 +1180,49 @@ function worldSeasonEnd(){ const W = C.world; if (!W) return; while (Object.valu
 function vWorld(){ const W = C.world; if (!W) return `<p class="small">Le classement des autres divisions apparaîtra à la prochaine saison.</p>`;
  return [2, 1, 0].map(ti => { if (ti === C.tier) return `<div class="panel" style="margin-top:14px;border-color:var(--gold)"><h3>${TIERS[ti].ico} ${TIERS[ti].nom} · ta division</h3><p class="small">Voir le classement détaillé en haut de la page.</p></div>`;
   const tb = W.tables[ti]; if (!tb) return ""; return `<div class="panel" style="margin-top:14px"><h3>${TIERS[ti].ico} ${TIERS[ti].nom} <span class="small">· journée ${Math.min(tb.day, tb.days.length)}/${tb.days.length}</span></h3><table><tr><th>#</th><th>Équipe</th><th>J</th><th>V-D</th><th>Rounds</th><th>Pts</th></tr>${wSorted(tb).map((t, i, a) => `<tr${t.frate ? ' class="me"' : ""}><td>${i + 1}${ti < 2 && i === 0 ? " ⬆️" : ""}${ti > 0 && i === a.length - 1 ? " ⬇️" : ""}</td><td>${TN(t)}${t.frate ? ' <span class="small" style="color:var(--gold)">Fraté</span>' : ""}</td><td>${t.j}</td><td>${t.v}-${t.d}</td><td>${t.rp - t.rc > 0 ? "+" : ""}${t.rp - t.rc}</td><td><b>${t.pts}</b></td></tr>`).join("")}</table></div>`; }).join(""); }
+// ---------- Masters : phase suisse puis playoffs · Champions : groupes puis playoffs ----------
+const REG4 = {Americas: ["Canyon Raiders", 91, ["Mesa2", "Grit", "Rattle", "Dust", "Trail"]], Pacific: ["Sakura Storm", 91, ["Hana", "Kumo", "Yuki", "Ren", "Aki"]], China: ["Golden Phoenix", 92, ["Feng", "Huo", "Yun", "Lei", "Shan"]]};
+function foreignAll(){ const L = C.league; foreign(); Object.entries(REG4).forEach(([reg, [n, b, r]]) => { if (!L.foreign[reg].some(i => T(i).nom.startsWith(n))) L.foreign[reg].push(addFor(n + " (" + reg + ")", b + (C.season - 1) * .5, r, reg)); });
+ return Object.fromEntries(Object.entries(L.foreign).map(([reg, ids]) => [reg, ids.slice().sort((a, b) => tOvr(T(b)) - tOvr(T(a)))])); }
+const GSL = [["Ouverture 1", 0, 3], ["Ouverture 2", 1, 2], ["Match des vainqueurs", "w0", "w1"], ["Match des perdants", "l0", "l1"], ["Match décisif", "l2", "w3"]];
+function startIntl(st){ const L = C.league, F = foreignAll(), loc = localIdx(), q = (L.qual || []).filter(i => i != null).slice(0, 3);
+ const byTot = loc.filter(i => !q.includes(i)).sort((a, b) => (T(b).tot || 0) - (T(a).tot || 0)); while (q.length < 4) q.push(byTot.shift());
+ if (st.t === "masters") { const E = q.slice(0, 3), seeds = [E[0], F.Americas[0], F.Pacific[0], F.China[0]], swiss = [E[1], E[2], F.Americas[1], F.Americas[2], F.Pacific[1], F.Pacific[2], F.China[1], F.China[2]];
+  L.news.push(E.includes(0) ? `✈️ ${C.name} part aux ${st.nom} ! 12 équipes : ${E[0] === 0 ? "tu es tête de série, directement en playoffs" : "tu commences par la phase suisse (2 victoires = qualifié, 2 défaites = éliminé)"}.` : `🌐 ${st.nom} : ${E.map(i => T(i).nom).join(", ")} représentent l'EMEA.`);
+  const sw = swiss.sort(() => Math.random() - .5); L.grp = {type: "swiss", nom: st.nom, st, direct: seeds, rec: Object.fromEntries(swiss.map(i => [i, [0, 0]])), round: 1, series: [], cur: null, qual: [], out: []};
+  for (let k = 0; k < 8; k += 2) L.grp.series.push(grpS(`${st.nom} · Phase suisse R1 · match ${k / 2 + 1}`, sw[k], sw[k + 1], 1));
+ } else { const groups = ["A", "B", "C", "D"], pots = [[q[0], F.Americas[0], F.Pacific[0], F.China[0]], [q[1], F.Americas[1], F.Pacific[1], F.China[1]], [q[2], F.Americas[2], F.Pacific[2], F.China[2]], [q[3], F.Americas[3], F.Pacific[3], F.China[3]]].map(p => p.sort(() => Math.random() - .5));
+  L.news.push(q.includes(0) ? `✈️ ${C.name} est qualifié pour les ${st.nom} ! 16 équipes, 4 groupes de 4 (double élimination, les 2 premiers passent).` : `🌍 ${st.nom} : ${q.map(i => T(i).nom).join(", ")} représentent l'EMEA.`);
+  L.grp = {type: "gsl", nom: st.nom, st, series: [], cur: null, groups: groups.map((g, gi) => ({g, teams: pots.map(p => p[gi])}))};
+  const order = []; L.grp.groups.forEach((G, gi) => GSL.forEach(([lab, A, B], si) => order.push({si, s: {label: `${st.nom} · Groupe ${G.g} · ${lab}`, g: gi, a: typeof A === "number" ? G.teams[A] : null, b: typeof B === "number" ? G.teams[B] : null, srcA: typeof A === "string" ? A : null, srcB: typeof B === "string" ? B : null, wa: 0, wb: 0, maps: [], map: pick(MAPS), bo: 3, r: si, gi: si}})));
+  L.grp.series = order.sort((x, y) => x.si - y.si).map(x => x.s); }
+ L.phase = "grp"; advanceGrp(); }
+const grpS = (label, a, b, r) => ({label, a, b, wa: 0, wb: 0, maps: [], map: pick(MAPS), bo: 3, r});
+function advanceGrp(){ const L = C.league, G = L.grp;
+ const src = (s, r) => { const x = G.series.find(y => y.g === s.g && y.gi === +r.slice(1)); return x && x.done ? (r[0] === "w" ? x.winner : x.loser) : null; };
+ for (const s of G.series) { if (G.cur && G.cur !== s && G.cur.label === s.label) { Object.assign(s, G.cur); G.cur = s; } if (s.done) continue;
+  if (s.a == null && s.srcA) s.a = src(s, s.srcA); if (s.b == null && s.srcB) s.b = src(s, s.srcB); if (s.a == null || s.b == null) continue;
+  if (s.wa >= 2 || s.wb >= 2) { finishSeries(s); grpRes(s); continue; } if (s.a === 0 || s.b === 0) { G.cur = s; return; }
+  while (s.wa < 2 && s.wb < 2) { const o = sim(tOvr(T(s.a)), tOvr(T(s.b))); o.a > o.b ? s.wa++ : s.wb++; s.maps.push([o.a, o.b]); } finishSeries(s); grpRes(s); }
+ G.cur = null;
+ if (G.type === "swiss") { const R = G.rec, alive = Object.keys(R).map(Number).filter(i => R[i][0] < 2 && R[i][1] < 2);
+  if (alive.length) { G.round++; const pools = {}; alive.forEach(i => { const k = R[i].join("-"); (pools[k] = pools[k] || []).push(i); }); let m = 1;
+   Object.entries(pools).forEach(([k, l]) => { l.sort(() => Math.random() - .5); for (let j = 0; j + 1 < l.length; j += 2) G.series.push(grpS(`${G.nom} · Phase suisse R${G.round} (${k}) · match ${m++}`, l[j], l[j + 1], G.round)); });
+   return advanceGrp(); }
+  const qual = Object.keys(R).map(Number).filter(i => R[i][0] >= 2).sort((a, b) => R[a][1] - R[b][1]); return endGrp([G.direct[0], qual[3], G.direct[1], qual[2], G.direct[2], qual[1], G.direct[3], qual[0]]); }
+ const top = G.groups.map((x, gi) => { const s = G.series.filter(y => y.g === gi); return [s.find(y => y.gi === 2).winner, s.find(y => y.gi === 4).winner]; });
+ endGrp([top[0][0], top[1][1], top[2][0], top[3][1], top[1][0], top[0][1], top[3][0], top[2][1]]); }
+function grpRes(s){ const G = C.league.grp; if (G.type === "swiss") { G.rec[s.winner][0]++; G.rec[s.loser][1]++; } }
+function endGrp(seeds){ const L = C.league, G = L.grp, mine = G.series.some(s => s.a === 0 || s.b === 0), passed = seeds.includes(0);
+ L.brs = (L.brs || []).concat({nom: `${G.nom} · ${G.type === "swiss" ? "phase suisse" : "phase de groupes"}`, k: "grp", series: G.series, champion: null});
+ if (mine && !passed) { const g = G.st.t === "champions" ? 15 : 10; C.credits += g; L.ach.push(`${G.nom} : éliminé en ${G.type === "swiss" ? "phase suisse" : "phase de groupes"}`); L.news.push(`😔 ${C.name} est éliminé des ${G.nom} en ${G.type === "swiss" ? "phase suisse" : "phase de groupes"} (+${g} cr).`); }
+ else if (mine) { L.news.push(`✅ ${C.name} se qualifie pour les playoffs des ${G.nom} !`); tweet(`${C.name} en playoffs des ${G.nom} 🔥`, 900); }
+ const st = G.st; L.grp = null; startBr(st, seeds); }
+function grpHTML(G){ if (!G) return ""; const box = s => `<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border-radius:6px;background:#0d0e15;margin:3px 0;font-size:12px;${G.cur && G.cur.label === s.label ? "border:1px solid var(--gold)" : s.a === 0 || s.b === 0 ? "border:1px solid rgba(255,201,77,.35)" : ""}"><span>${s.a != null ? TN(T(s.a), 14) : "?"} – ${s.b != null ? TN(T(s.b), 14) : "?"}</span><b>${s.a != null && s.b != null && (s.done || s.wa || s.wb) ? s.wa + "-" + s.wb : ""}</b></div>`;
+ if (G.type === "swiss") { const R = G.rec; return `<div class="panel" style="margin-top:16px"><h3>🌐 ${G.nom} · phase suisse</h3><p class="small">2 victoires = qualifié en playoffs · 2 défaites = éliminé. Têtes de série déjà qualifiées : ${G.direct.map(i => TN(T(i), 14)).join(" · ")}</p>
+  <div class="list" style="margin:8px 0">${Object.keys(R).map(Number).sort((a, b) => (R[b][0] - R[b][1]) - (R[a][0] - R[a][1])).map(i => `<div${i === 0 ? ' style="color:var(--gold)"' : ""}><span>${TN(T(i), 16)}</span><b style="color:${R[i][0] >= 2 ? "var(--green)" : R[i][1] >= 2 ? "var(--bad)" : "#fff"}">${R[i][0]}-${R[i][1]}${R[i][0] >= 2 ? " ✅" : R[i][1] >= 2 ? " ❌" : ""}</b></div>`).join("")}</div>
+  ${[...new Set(G.series.map(s => s.r))].map(r => `<div class="small" style="margin-top:6px;font-weight:800">Round ${r}</div>${G.series.filter(s => s.r === r).map(box).join("")}`).join("")}</div>`; }
+ return `<div class="panel" style="margin-top:16px"><h3>🌍 ${G.nom} · phase de groupes</h3><p class="small">4 groupes de 4 en double élimination : les 2 premiers de chaque groupe vont en playoffs.</p><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:8px">${G.groups.map((x, gi) => `<div><b>Groupe ${x.g}</b>${G.series.filter(s => s.g === gi).map(s => `<div class="small" style="margin-top:4px">${s.label.split(" · ").pop()}</div>${box(s)}`).join("")}</div>`).join("")}</div></div>`; }
 // ---------- circuit façon VCT : étapes de la saison ----------
 const CITIES = ["Bangkok", "Toronto", "Madrid", "Shanghai", "Tokyo", "Berlin", "Londres", "Séoul", "São Paulo", "Reykjavik", "Paris", "Los Angeles", "Istanbul", "Singapour", "Copenhague", "Mexico", "Sydney", "Rome"];
 const city = () => { C.lastCities = C.lastCities || []; const c = pick(CITIES.filter(x => !C.lastCities.includes(x))); C.lastCities = C.lastCities.concat(c).slice(-8); return c; };
@@ -1184,7 +1231,7 @@ function planFor(tier){
  if (tier === 1) return [{k: "ligue", nom: "Split 1"}, {k: "po", nom: "Split 1 · Playoffs"}, {k: "ligue", nom: "Split 2"}, {k: "po", nom: "Split 2 · Playoffs"}, {k: "asc", nom: "VCT Ascension"}];
  return [{k: "ligue", nom: "Saison régulière", double: true}, {k: "po", nom: "Playoffs"}];
 }
-const PLANTXT = ["14 journées puis playoffs (top 4, double élimination). Le top 2 ou le champion monte en VCL.", "Split 1 et Split 2 (ligue + playoffs en double élimination). Gagne un split ou finis dans le top 2 du cumul pour aller à l'Ascension : le vainqueur monte en VCT. Le dernier du cumul descend.", "Kickoff, Masters, Stage 1, Masters, Stage 2 puis Champions. Tous les tournois sont en double élimination (upper et lower bracket, grande finale en BO5). Les 2 finalistes du Kickoff et de chaque playoff vont au tournoi international suivant. Le dernier du cumul descend."];
+const PLANTXT = ["14 journées puis playoffs (top 4, double élimination). Le top 2 ou le champion monte en VCL.", "Split 1 et Split 2 (ligue + playoffs en double élimination). Gagne un split ou finis dans le top 2 du cumul pour aller à l'Ascension : le vainqueur monte en VCT. Le dernier du cumul descend.", "Kickoff, Masters, Stage 1, Masters, Stage 2 puis Champions. Le top 3 du Kickoff et de chaque playoff va au tournoi international suivant (le top 4 pour les Champions). Masters : 12 équipes, phase suisse puis playoffs. Champions : 16 équipes, 4 groupes puis playoffs. Tous les playoffs sont en double élimination, grande finale en BO5. Le dernier du cumul descend."];
 function roundRobin(idx, double){ const n = idx.length, rounds = []; let arr = idx.slice();
  for (let r = 0; r < n - 1; r++) { const day = []; for (let k = 0; k < n / 2; k++) { const a = arr[k], b = arr[n - 1 - k]; day.push(r % 2 ? [b, a] : [a, b]); } rounds.push(day); arr = [arr[0], arr[n - 1], ...arr.slice(1, n - 1)]; }
  const pool = C.league.pool; return (double ? [...rounds, ...rounds.map(d => d.map(([a, b]) => [b, a]))] : rounds).map(d => d.map(([a, b]) => ({a, b, res: null, map: pick(pool)}))); }
@@ -1193,8 +1240,7 @@ function nextStage(){ const L = C.league; L.si++; const st = L.plan[L.si]; if (!
  if (st.k === "ligue") { L.teams.forEach(t => { if (!t.worlds) Object.assign(t, {j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}); }); L.days = roundRobin(localIdx(), st.double); L.day = 0; L.phase = "ligue"; L.dense = L.days.map((_, i) => i).filter(i => i > 0).sort(() => Math.random() - .5).slice(0, Math.max(2, Math.round(L.days.length / 4))); L.news.push(`📅 Début du ${st.nom} : ${L.days.length} journées.`); return; }
  if (st.k === "po") { const t = sorted().slice(0, 4).map(x => x.i); L.news.push(t.includes(0) ? `🎟️ ${C.name} est qualifié pour les ${st.nom} !` : `😔 ${C.name} n'est pas dans le top 4 : pas de playoffs.`); return startBr(st, [t[0], t[3], t[1], t[2]]); }
  if (st.k === "br8") { const t = localIdx().sort((a, b) => tOvr(T(b)) - tOvr(T(a))); return startBr(st, [t[0], t[7], t[3], t[4], t[1], t[6], t[2], t[5]]); }
- if (st.k === "intl") { const q = (L.qual || localIdx().slice(1, 3)).slice(0, 2), f = foreign(); L.news.push(q.includes(0) ? `✈️ ${C.name} part aux ${st.nom} ! 8 équipes, 2 par région.` : `🌐 ${st.nom} : ${T(q[0]).nom} et ${T(q[1]).nom} représentent l'EMEA.`);
-  return startBr(st, [q[0], f.Pacific[1], f.Americas[0], f.China[1], f.Pacific[0], q[1], f.China[0], f.Americas[1]]); }
+ if (st.k === "intl") return startIntl(st);
  if (st.k === "asc") { const tot = localIdx().sort((a, b) => (T(b).tot || 0) - (T(a).tot || 0)), me = L.splitWon || tot.indexOf(0) < 2, others = ascTeams();
   const ours = me ? 0 : tot.find(i => i !== 0); L.news.push(me ? `🚀 ${C.name} est qualifié pour la VCT Ascension ! Le vainqueur monte en VCT.` : `😔 ${C.name} n'est pas qualifié pour l'Ascension.`);
   return startBr(st, [ours, others[6], others[2], others[3], others[0], others[5], others[1], others[4]]); }
@@ -1236,7 +1282,7 @@ function endBr(){ const L = C.league, br = L.br, won = br.champion === 0, fin = 
  if (won) { const kind = br.k === "intl" ? br.t : br.k, title = {champions: "CHAMPIONS DU MONDE", masters: "VAINQUEUR DES MASTERS", asc: "ASCENSION !", br8: "KICKOFF REMPORTÉ", po: "CHAMPIONS !"}[kind];
   C.trophies = (C.trophies || []).concat({k: kind, nom: br.nom, s: C.season}); celebrate({ico: trophySVG(kind, 170, `${C.name} · S${C.season}`), title, sub: `${C.name} remporte ${br.nom} · +${R[0]} crédits`, big: true, blue: kind === "masters" || kind === "asc"}); }
  if (br.k === "po" && won) L.splitWon = true; if (br.k === "asc" && won) L.ascWon = true;
- if (br.k === "po" || br.k === "br8") L.qual = [br.champion, br.finalist];
+ if (br.k === "po" || br.k === "br8") { const lf = br.series.find(x => /Lower · Finale$/.test(x.label)); L.qual = [br.champion, br.finalist, lf ? lf.loser : null]; }
  L.br = null; nextStage(); }
 function seasonEnd(){ const L = C.league; if (L.cup && L.cup.champion == null) { if (!L.cup.out && L.cup.teams.includes(0)) L.cup.out = true; while (L.cup.teams.length > 1) cupRound(false); } L.phase = "fin"; const tot = localIdx().sort((a, b) => (T(b).tot || 0) - (T(a).tot || 0) || (T(b).rp - T(b).rc) - (T(a).rp - T(a).rc)), place = tot.indexOf(0) + 1;
  const poWon = (L.brs || []).some(b => b.k === "po" && b.champion === 0), up = C.tier === 0 ? (place <= 2 || poWon) : C.tier === 1 ? !!L.ascWon : false, down = !up && C.tier > 0 && place === tot.length;
@@ -1293,7 +1339,7 @@ function vCal2(){ const L = C.league, brHTML = b => `<div class="panel" style="m
  const tl = L.plan.map((st, i) => `<div style="flex:1;min-width:110px;padding:10px;border-radius:12px;text-align:center;background:${i < L.si ? "rgba(61,220,132,.12)" : i === L.si ? "linear-gradient(135deg,rgba(227,32,58,.35),rgba(123,43,255,.35))" : "rgba(255,255,255,.04)"};border:1px solid ${i === L.si ? "var(--gold)" : st.k === "intl" ? (st.t === "champions" ? "rgba(255,201,77,.5)" : "rgba(123,60,255,.6)") : "rgba(255,255,255,.08)"}"><div style="font-size:22px">${st.k === "intl" ? (st.t === "champions" ? "🌍" : "🌐") : st.k === "ligue" ? "📅" : st.k === "asc" ? "🚀" : st.k === "br8" ? "⚡" : "🏆"}</div><b style="font-size:13px">${st.nom}</b><div class="small">${i < L.si ? "✔ terminé" : i === L.si ? "▶ en cours" : "à venir"}</div></div>`).join("");
  $("#gBody").innerHTML = `<h2>Calendrier · saison ${C.season}</h2><p class="sub">${PLANTXT[C.tier]}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0 18px">${tl}</div>
  ${L.cup ? `<div class="panel" style="margin-bottom:14px;border-color:#2f6bff"><h3>🏆 Coupe de France${L.cup.champion != null ? ` · vainqueur <b style="color:var(--gold)">${T(L.cup.champion).nom}</b>` : L.cup.out ? " · éliminé" : ` · prochain tour : ${CUPR[L.cup.ri]} (après ton ${CUPAT[L.cup.ri]}e match de la saison)`}</h3><div class="list">${L.cup.hist.filter(h => / – /.test(h)).slice(-15).reverse().map(h => `<div${h.includes(C.name) ? ' style="color:var(--gold)"' : ""}><span>${h}</span></div>`).join("") || `<div class="small">Les 8es de finale arrivent bientôt.</div>`}</div></div>` : ""}
- ${L.br ? brHTML(L.br) : ""}${(L.brs || []).slice().reverse().map(brHTML).join("")}
+ ${L.grp ? grpHTML(L.grp) : ""}${L.br ? brHTML(L.br) : ""}${(L.brs || []).slice().reverse().map(brHTML).join("")}
  ${L.plan[L.si] && L.plan[L.si].k === "ligue" || L.days.length ? `<h3 style="margin:8px 0">📅 ${L.plan[Math.max(0, L.phase === "ligue" ? L.si : L.plan.map(s => s.k).lastIndexOf("ligue", L.si))].nom}</h3><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.days.map((d, i) => `<div class="panel" style="${i === L.day && L.phase === "ligue" ? "border-color:var(--gold)" : ""}"><b>Journée ${i + 1}</b><div class="list" style="margin-top:6px">${d.map(m => `<div${m.a === 0 || m.b === 0 ? ' style="color:var(--gold)"' : ""}><span>${TN(T(m.a), 16)} – ${TN(T(m.b), 16)}</span><span>${m.res ? m.res.join("-") : m.map}</span></div>`).join("")}</div></div>`).join("")}</div>` : ""}`; }
 // ---------- célébrations (victoire, série, titre, montée, worlds) ----------
 const CQ = [];
@@ -1321,6 +1367,7 @@ function nextCele(){ const o = CQ.shift(); if (!o) return; const big = o.big;
 // ---------- pick & ban ----------
 function openVeto(nm){
  if (EVQ || EVQS.length) return showEv();
+ if (nm.m.cup && !(C.league.cup && C.league.cup.due && !C.league.cup.out)) { const f = nextMatch(); if (!f) return; nm = f; }
  const m = nm.m, opp = nm.opp, series = m.wa != null, pool = (C.league.pool || MAPS).slice();
  if (series && m.mapList) { m.map = m.mapList[m.maps.length]; return startMatch(nm); }
  const seq = series ? (m.bo === 5 ? [["ban", 0], ["ban", 1], ["pick", 0], ["pick", 1], ["pick", 0], ["pick", 1]] : [["ban", 0], ["ban", 1], ["pick", 0], ["pick", 1], ["ban", 0], ["ban", 1]]) : [["ban", 0], ["ban", 1], ["ban", 0], ["ban", 1], ["ban", 0], ["ban", 1]];
@@ -1391,10 +1438,15 @@ function hudScore(sa, sb, n, w){ if (!M) return; if (w != null) M.rh[n - 1] = w;
  const nx = n + 1, ot = nx > 24; $("#hRnd").textContent = (ot ? "PROLONGATIONS · " : "") + "MANCHE " + nx; $("#hPh").textContent = done13(sa, sb) ? "TERMINÉ" : nx === 1 || nx === 13 ? "PISTOL" : usAttack(nx) ? "⚔️ ATTAQUE" : "🛡️ DÉFENSE";
  const tot = Math.max(24, M.rh.length), cell = (k, on) => `<i class="${on ? "on" : ""}${k === 12 || (k > 24 && k % 2 === 0 && false) ? " half" : ""}">${String(k + 1).padStart(2, "0")}</i>`;
  $("#hStrip").innerHTML = `<span class="tn" style="color:#6f9bff">${C.name.replace(/^Fraté /, "").slice(0, 4).toUpperCase()}</span><div class="cells a">${Array.from({length: tot}, (_, k) => cell(k, M.rh[k] === true)).join("")}</div><span class="tn" style="color:#ff6b7d">${M.opp.nom.slice(0, 3).toUpperCase()}</span><div class="cells b">${Array.from({length: tot}, (_, k) => cell(k, M.rh[k] === false)).join("")}</div>`; }
-const WPN = (buy, role) => buy === "full" ? (role === "Sentinelle" || role === "Duelliste" && Math.random() < .2 ? "SNIPER" : "FUSIL") : buy === "force" ? "SMG" : "PISTOLET";
+// armes du jeu : choix stable par joueur et par round (selon l'achat et le rôle)
+const WPN = (buy, role, nom, n) => { const h = hash((nom || "") + (n != null ? n : M ? M.n : 0) + buy), pk = a => a[h % a.length];
+ if (buy === "full") return role === "Sentinelle" && h % 3 === 0 || role === "Duelliste" && h % 7 === 0 ? "OPERATOR" : pk(["VANDAL", "VANDAL", "PHANTOM", "PHANTOM", "VANDAL"]);
+ if (buy === "force") return pk(["SPECTRE", "SPECTRE", "BULLDOG", "MARSHAL", "STINGER", "GUARDIAN"]);
+ if (buy === "pistol") return pk(["GHOST", "CLASSIC", "SHERIFF", "FRENZY", "GHOST"]);
+ return pk(["SHERIFF", "CLASSIC", "GHOST", "SHORTY", "CLASSIC"]); };
 const drawLine = () => { const su = M.last || {ub: "pistol", tb: "pistol"}, cp = compoOf(M.m.map), rnds = M.n || 0, ult = x => (x.k + x.d + Math.floor(rnds / 2)) % 8;
- const us = M.line.map(l => { const r = cp[l.s.id] || prefRole(l.p), u = ult(l); return `<div class="prow ${M.done && l === M.mvp ? "mvp" : ""}"><span class="cr">${M.money.us}</span><span class="ult ${u >= 7 ? "full" : ""}">${u}/7</span><span>${su.ub === "full" || su.ub === "force" ? "🛡️" : ""}</span><span class="wp">${WPN(su.ub, r)}</span><span class="ag" title="${r}">${RICO[r] || "🎯"}</span><span class="nm" style="color:${l.p.col}">${l.p.nom}${M.done && l === M.mvp ? " ⭐" : ""}</span><span class="kda">${l.k}/${l.d}/${l.a}</span></div>`; }).join("");
- const them = M.ol.map(o => { const r = ROLES.includes(o.role) ? o.role : "Duelliste", u = ult(o); return `<div class="prow b"><span class="kda">${o.k}/${o.d}/${o.a}</span><span class="nm">${o.nom}</span><span class="ag">${RICO[r] || "🎯"}</span><span class="wp">${WPN(su.tb, r)}</span><span>${su.tb === "full" || su.tb === "force" ? "🛡️" : ""}</span><span class="ult ${u >= 7 ? "full" : ""}">${u}/7</span><span class="cr">${M.money.them}</span></div>`; }).join("");
+ const us = M.line.map(l => { const r = cp[l.s.id] || prefRole(l.p), u = ult(l); return `<div class="prow ${M.done && l === M.mvp ? "mvp" : ""}"><span class="cr">${M.money.us}</span><span class="ult ${u >= 7 ? "full" : ""}">${u}/7</span><span>${su.ub === "full" || su.ub === "force" ? "🛡️" : ""}</span><span class="wp">${WPN(su.ub, r, l.p.nom)}</span><span class="ag" title="${r}">${RICO[r] || "🎯"}</span><span class="nm" style="color:${l.p.col}">${l.p.nom}${M.done && l === M.mvp ? " ⭐" : ""}</span><span class="kda">${l.k}/${l.d}/${l.a}</span></div>`; }).join("");
+ const them = M.ol.map(o => { const r = ROLES.includes(o.role) ? o.role : "Duelliste", u = ult(o); return `<div class="prow b"><span class="kda">${o.k}/${o.d}/${o.a}</span><span class="nm">${o.nom}</span><span class="ag">${RICO[r] || "🎯"}</span><span class="wp">${WPN(su.tb, r, o.nom)}</span><span>${su.tb === "full" || su.tb === "force" ? "🛡️" : ""}</span><span class="ult ${u >= 7 ? "full" : ""}">${u}/7</span><span class="cr">${M.money.them}</span></div>`; }).join("");
  $("#mLine").innerHTML = `<div class="sbx"><div><div class="sbh a">${teamLogo({me: true}, 26)}<b>${C.name}</b><small>Éco ¤ ${M.money.us * 5}</small></div>${us}</div><div><div class="sbh b">${teamLogo(M.opp, 26)}<b>${M.opp.nom}</b><small>Éco ¤ ${M.money.them * 5}</small></div>${them}</div></div>`; };
 function drawCtrl(){
  if (M.done) { $("#mCtrl").innerHTML = `<button class="btn" id="cBack">Retour au menu →</button>`; $("#cBack").onclick = afterMatch; return; }
@@ -1429,11 +1481,11 @@ function playRound(silent){
  let txt, cls = w ? "w" : "l";
  if (top && top[1] >= 5) { txt = `💥 ACE de ${top[0]} !`; cls = "h"; }
  else if (w && top && top[1] === 4) { txt = `🔥 4K de ${top[0]} !`; cls = "h"; }
- else { const fb = R.first, nmA = a => a.us ? (L[a.k] ? L[a.k].p.nom : "?") : (M.ol[a.k] ? M.ol[a.k].nom : "?"), mine = (R.atkWin ? R.A : R.D), alive = mine.filter(a => a.alive);
+ else { const fb = R.first ? {...R.first, k: Object.assign(R.first.k, {}), } : null, nmA = a => a.us ? (L[a.k] ? L[a.k].p.nom : "?") : (M.ol[a.k] ? M.ol[a.k].nom : "?"), mine = (R.atkWin ? R.A : R.D), alive = mine.filter(a => a.alive);
   const clutch = (() => { const side = w ? (atkUsNow => atkUsNow)(su.atkUs) : null; const ours = (su.atkUs ? R.A : R.D), theirs = (su.atkUs ? R.D : R.A); let solo = null; for (const e of R.kills) { const oa = ours.filter(a => a.die == null || a.die > e.t), ta = theirs.filter(a => a.die == null || a.die > e.t); if (oa.length === 1 && ta.length >= 2 && !solo) solo = {a: oa[0], n: ta.length}; } return w && solo && solo.a.alive ? solo : null; })();
   if (clutch) { txt = `🧠 Clutch 1v${clutch.n} de ${nmA(clutch.a)} !`; cls = "h"; }
-  else if (w) txt = R.atkWin === su.atkUs && R.planted && su.atkUs ? `💣 Spike posé sur ${R.target.k} et défendu${fb ? ` · first blood ${nmA(fb.k)}` : ""}` : su.atkUs ? `✅ Exécution sur ${R.target.k} : ${kills} kills${fb && fb.k.us ? `, ouverture de ${nmA(fb.k)}` : ""}` : (R.planted ? `🛡️ Retake réussi sur ${R.target.k}, spike défusé !` : `🛡️ Défense solide sur ${R.target.k}${fb && fb.k.us ? ` · first blood ${nmA(fb.k)}` : ""}`);
-  else txt = !su.atkUs && R.planted ? `💥 Spike explosé sur ${R.target.k}` : su.atkUs && !R.planted && alive.length === 0 ? `❌ L'attaque sur ${R.target.k} est repoussée${fb && !fb.k.us ? ` (first blood ${nmA(fb.k)})` : ""}` : su.atkUs && !R.planted ? "⏱️ Temps écoulé : pas de plant" : `❌ ${M.opp.nom} prend ${R.target.k}${fb && !fb.k.us ? ` · first blood ${nmA(fb.k)}` : ""}`; }
+  else if (w) txt = R.atkWin === su.atkUs && R.planted && su.atkUs ? `💣 Spike posé sur ${R.target.k} et défendu${fb ? ` · first blood ${nmA(fb.k)} (${(fb.k.wpn || "").toLowerCase()})` : ""}` : su.atkUs ? `✅ Exécution sur ${R.target.k} : ${kills} kills${fb && fb.k.us ? `, ouverture de ${nmA(fb.k)}` : ""}` : (R.planted ? `🛡️ Retake réussi sur ${R.target.k}, spike défusé !` : `🛡️ Défense solide sur ${R.target.k}${fb && fb.k.us ? ` · first blood ${nmA(fb.k)} (${(fb.k.wpn || "").toLowerCase()})` : ""}`);
+  else txt = !su.atkUs && R.planted ? `💥 Spike explosé sur ${R.target.k}` : su.atkUs && !R.planted && alive.length === 0 ? `❌ L'attaque sur ${R.target.k} est repoussée${fb && !fb.k.us ? ` (first blood ${nmA(fb.k)})` : ""}` : su.atkUs && !R.planted ? "⏱️ Temps écoulé : pas de plant" : `❌ ${M.opp.nom} prend ${R.target.k}${fb && !fb.k.us ? ` · first blood ${nmA(fb.k)} (${(fb.k.wpn || "").toLowerCase()})` : ""}`; }
  if (boost && w) txt = "📢 " + txt.replace(/^\S+ /, "") + " (après le temps mort)";
  if (M.sv && M.sv.k === "crash" && !M.crashed && M.n >= 4 && Math.random() < .2) { M.crashed = true; txt = "⚠️ Crash serveur ! Pause technique, tout le monde se reconnecte… " + txt; cls = "h"; M.sv.ms = Math.round(rnd(60, 110)); }
  const sa = M.sa, sb = M.sb, n = M.n; let tag = "";
@@ -1494,13 +1546,17 @@ function afterMatch(){
  ups.forEach(u => C.league.news.push(u)); if (ups.length) celebrate({ico: "📈", title: "PROGRESSION", sub: ups.map(u => u.replace("📈 ", "")).join("<br>"), blue: true});
  C.mastery = C.mastery || {}; if (win) C.mastery[M.m.map] = Math.min(3, (C.mastery[M.m.map] || 0) + .25); C.trained = false; C.scout = null;
  L.mc = (L.mc || 0) + 1; checkPromisesMatch(); if (!M.m.cup) worldStep();
- if (M.m.cup) { L.news.push(`${win ? "✅" : "❌"} Coupe de France · ${CUPR[L.cup.ri]} : ${C.name} ${a}-${b} ${opp.nom}`); if (win) cupRound(true); else { L.news.push(`😔 ${C.name} est éliminé de la Coupe de France.`); cupAfterLoss(); } L.cup.m = null; }
+ if (M.m.cup && !(L.cup && L.cup.champion == null && !L.cup.out && cupPairs().some(x => x.includes(0)))) { L.cup.m = null; }
+ else if (M.m.cup) { L.news.push(`${win ? "✅" : "❌"} Coupe de France · ${CUPR[L.cup.ri]} : ${C.name} ${a}-${b} ${opp.nom}`); if (win) cupRound(true); else { L.news.push(`😔 ${C.name} est éliminé de la Coupe de France.`); cupAfterLoss(); } L.cup.m = null; }
  else if (L.phase === "ligue") {
   const m = M.m; record(m, M.meA ? a : b, M.meA ? b : a);
   L.days[L.day].filter(x => x !== m).forEach(x => { const o = sim(tOvr(T(x.a)), tOvr(T(x.b))); record(x, o.a, o.b); });
   L.news.push(`${win ? "✅" : "❌"} J${L.day + 1} : ${C.name} ${a}-${b} ${opp.nom} · MVP ${M.mvp.p.nom} · +${gain} cr${spg ? ` · sponsor +${spg}` : ""} · salaires −${sal}`);
   const lead = sorted()[0]; if (!lead.me) L.news.push(`📊 ${lead.nom} mène la ligue avec ${lead.pts} pts.`);
   L.day++; if (L.day >= L.days.length) { L.day = L.days.length - 1; if (L.plan) { L.teams.forEach(t => { if (!t.worlds) t.tot = (t.tot || 0) + t.pts; }); nextStage(); } else startPlayoffs(); }
+ } else if (L.phase === "grp") {
+  const s = L.grp.cur; s.maps.push(M.meA ? [a, b] : [b, a]); (M.meA ? a > b : b > a) ? s.wa++ : s.wb++;
+  L.news.push(`${win ? "✅" : "❌"} ${s.label}, map ${s.maps.length} : ${C.name} ${a}-${b} ${opp.nom}`); s.map = pick(MAPS); advanceGrp();
  } else if (L.phase === "br") {
   const s = L.br.cur; s.maps.push(M.meA ? [a, b] : [b, a]); (M.meA ? a > b : b > a) ? s.wa++ : s.wb++;
   L.news.push(`${win ? "✅" : "❌"} ${s.label}, map ${s.maps.length} : ${C.name} ${a}-${b} ${opp.nom}`);
@@ -1516,7 +1572,7 @@ function afterMatch(){
  }
  if (C.credits < 0) { addMoral(-12); L.news.push("💸 Caisse vide : les salaires sont payés en retard, le moral chute !"); tweet(`Il paraît que ${C.name} a du mal à payer ses joueurs… 😬`, 500); } C.credits = Math.max(0, C.credits); ledgerAdd(LI, cr0);
  if (L.cup && !L.cup.out && L.cup.champion == null && L.cup.ri < 4 && (L.mc || 0) >= CUPAT[L.cup.ri] && !M.m.cup) L.cup.due = true;
- const curS = (L.phase === "br" && L.br && L.br.cur) || (L.phase === "playoffs" && L.po && L.po.cur) || (L.phase === "worlds" && L.wo && L.wo.cur) || null;
+ const curS = (L.phase === "grp" && L.grp && L.grp.cur) || (L.phase === "br" && L.br && L.br.cur) || (L.phase === "playoffs" && L.po && L.po.cur) || (L.phase === "worlds" && L.wo && L.wo.cur) || null;
  const midSeries = M.m.wa != null && !!curS && curS.label === M.m.label; // pas d'interview ni d'événement entre deux maps d'un BO
  const iv = !midSeries && (big || riv || Math.random() < .55) ? interviewEv(win, a, b, opp, big) : null, sev = !midSeries && L.phase !== "fin" ? seasonEvents() : null;
  autoLineup(); cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; go();
