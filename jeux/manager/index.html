@@ -255,11 +255,13 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div class="ctrl" id="mCtrl"></div>
 </div></section>
 </div>
-<p class="small" style="text-align:center;margin:10px 0 30px;opacity:.7">Fraté Manager (Beta) est un jeu de fans gratuit. Il n’est ni approuvé ni sponsorisé par Riot Games. Valorant, les noms des maps et des armes, VCT, VCL et Premier appartiennent à Riot Games. Équipes et joueurs pros du jeu inventés. Sons de foule : bibliothèque sonore Google (CC BY 4.0).</p>
+<p class="small" style="text-align:center;margin:10px 0 30px;opacity:.7">Fraté Manager (Beta) est un jeu de fans gratuit. Il n’est ni approuvé ni sponsorisé par Riot Games. Valorant, les noms des maps et des armes, VCT, VCL et Premier appartiennent à Riot Games. Équipes et joueurs pros du jeu inventés.</p>
 <div class="modal hide" id="modal"><div class="panel" id="mdBody"></div></div>
 
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const BUGS = []; const SAFE = (f, ...a) => { try { return f(...a); } catch (e) { BUGS.push((f.name || "?") + " : " + e.message); console.error(e); setTimeout(() => { try { toast("⚠️ Bug évité (" + (f.name || "?") + " : " + e.message + "). Envoie une capture à la Fraté !"); } catch (x) {} }, 600); return null; } };
+window.addEventListener("error", e => { BUGS.push(e.message); try { toast("⚠️ Petit bug : " + e.message + " (envoie une capture à la Fraté)"); } catch (x) {} });
 const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math.random() * a.length)], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const store = { get(k){ try { return JSON.parse(localStorage.getItem("frateManager2:" + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem("frateManager2:" + k, JSON.stringify(v)); } catch(e){} }, del(k){ try { localStorage.removeItem("frateManager2:" + k); } catch(e){} } };
@@ -1534,7 +1536,7 @@ function seasonEnd(){ const L = C.league; if (L.cup && L.cup.champion == null) {
  C.palmares.push({s: C.season, txt: `${tierOf().ico} ${tierOf().nom} · ` + (L.ach.length ? L.ach.join(" · ") : `${place}e`) + (up ? " · ⬆️ montée" : down ? " · ⬇️ descente" : "")});
  const b = store.get("best") || {titres: 0, place: 9}; store.set("best", {titres: b.titres + (L.brs || []).filter(x => x.champion === 0).length, place: Math.min(b.place, place)});
  sponsorEnd(place, poWon, (L.brs || []).some(x => x.k === "intl" && x.series.some(s => s.a === 0 || s.b === 0)));
- worldSeasonEnd(); checkObjective(); checkPromisesSeason(); mgrSeasonEnd(place, up); const RC = seasonRecap(); qEv({t: `🧾 Bilan de la saison ${C.season}`, d: recapHTML(RC), o: [["Voir la suite", () => "Rendez-vous la saison prochaine ! Ton bilan est gardé dans l'onglet Stats."]]}); setTimeout(showEv, 2500);
+ worldSeasonEnd(); checkObjective(); checkPromisesSeason(); SAFE(mgrSeasonEnd, place, up); const RC = seasonRecap(); qEv({t: `🧾 Bilan de la saison ${C.season}`, d: recapHTML(RC), o: [["Voir la suite", () => "Rendez-vous la saison prochaine ! Ton bilan est gardé dans l'onglet Stats."]]}); setTimeout(showEv, 2500);
  if (up) celebrate({ico: trophySVG("asc", 150), title: "MONTÉE !", sub: `${C.name} jouera en ${nextLbl(1).ico} ${nextLbl(1).nom} la saison prochaine`, big: true, blue: true}); }
 // trophées dessinés pour le jeu (rendu métal, reflet animé, plaque gravée)
 function trophySVG(kind, sz = 150, plate){
@@ -1699,7 +1701,7 @@ function startMatch(nm){
 }
 const moment = (cls, rn, ev, extra = "") => { $("#mMom").className = "moment " + cls; $("#mMom").innerHTML = `<span class="rn">${rn}</span><span class="ev">${ev}</span>${extra}`; };
 function hudInit(){ const nm = M.nm; M.rh = []; M.ol = (M.opp.roster && M.opp.roster.length ? M.opp.roster : [0, 1, 2, 3, 4].map(k => ({nom: M.opp.nom.split(" ")[0] + (k + 1), role: ROLES5[k]}))).slice(0, 5).map(r => ({nom: r.nom, role: r.role || "Flex", k: 0, d: 0, a: 0}));
- $("#hLogoA").innerHTML = teamLogo({me: true}, 46); $("#hLogoB").innerHTML = teamLogo(M.opp, 46); $("#hNameA").textContent = C.name; $("#hNameB").textContent = M.opp.nom; hudScore(0, 0, 0); hallStart(); }
+ $("#hLogoA").innerHTML = teamLogo({me: true}, 46); $("#hLogoB").innerHTML = teamLogo(M.opp, 46); $("#hNameA").textContent = C.name; $("#hNameB").textContent = M.opp.nom; hudScore(0, 0, 0); SAFE(hallStart); }
 function hudScore(sa, sb, n, w){ if (!M) return; if (w != null) M.rh[n - 1] = w; $("#hSa").textContent = sa; $("#hSb").textContent = sb;
  const nx = n + 1, ot = nx > 24; $("#hRnd").textContent = (ot ? "PROLONGATIONS · " : "") + "MANCHE " + nx; $("#hPh").textContent = done13(sa, sb) ? "TERMINÉ" : nx === 1 || nx === 13 ? "PISTOL" : usAttack(nx) ? "⚔️ ATTAQUE" : "🛡️ DÉFENSE";
  const tot = Math.max(24, M.rh.length), cell = (k, on) => `<i class="${on ? "on" : ""}${k === 12 || (k > 24 && k % 2 === 0 && false) ? " half" : ""}">${String(k + 1).padStart(2, "0")}</i>`;
@@ -1718,7 +1720,7 @@ function drawCtrl(){
  if (M.done) { const m = M.m, ser = m.wa != null && !m.cup, me = m.a === 0, win = M.sa > M.sb, mw = (me ? m.wa : m.wb) + (win ? 1 : 0), ow = (me ? m.wb : m.wa) + (win ? 0 : 1), more = ser && mw < NEED(m) && ow < NEED(m);
   $("#mCtrl").innerHTML = more ? `<span class="small" style="font-weight:800">Série : ${mw} - ${ow}</span><button class="btn" id="cNext">Map suivante ▶</button><button class="btn sm alt" id="cBack">Menu</button>` : `<button class="btn" id="cBack">Retour au menu →</button>`;
   if (M.hl && M.hl.length) { $("#mCtrl").insertAdjacentHTML("beforeend", `<button class="btn sm alt" id="cHl">🎬 Moments forts (${M.hl.length})</button>`); $("#cHl").onclick = hlPlay; }
-  $("#cBack").onclick = afterMatch; if ($("#cNext")) $("#cNext").onclick = () => { const lab = m.label; NOGO = true; try { afterMatch(); } finally { NOGO = false; } const nm = nextMatch(); if (nm && nm.m.label === lab && nm.m.mapList) { nm.m.map = nm.m.mapList[nm.m.maps.length]; window.scrollTo(0, 0); startMatch(nm); } else if (nm && nm.m.label === lab) quickSim(nm); else go(); }; return; }
+  $("#cBack").onclick = afterMatch; if ($("#cNext")) $("#cNext").onclick = () => { const lab = m.label; NOGO = true; try { afterMatch(); } catch (e) { BUGS.push("afterMatch : " + e.message); console.error(e); setTimeout(() => toast("⚠️ Bug évité (fin de map : " + e.message + "). Envoie une capture à la Fraté !"), 600); } finally { NOGO = false; } if (M) { cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); } let nm = null; try { nm = nextMatch(); } catch (e) {} try { if (nm && nm.m.label === lab && nm.m.mapList) { nm.m.map = nm.m.mapList[nm.m.maps.length]; window.scrollTo(0, 0); startMatch(nm); } else if (nm && nm.m.label === lab) quickSim(nm); else go(); } catch (e) { BUGS.push("map suivante : " + e.message); console.error(e); go(); } if (EVQ || EVQS.length) setTimeout(showEv, 400); }; return; }
  $("#mCtrl").innerHTML = `${SPEEDS.map(([n], k) => `<button class="chip ${M.speed === k ? "on" : ""}" data-sp="${k}">${n}</button>`).join("")}
  <button class="btn sm alt" id="cPause">${M.paused ? "▶ Reprendre" : "⏸ Pause"}</button><button class="btn sm alt" id="cTO" ${M.timeouts ? "" : "disabled"}>📢 Temps mort (${M.timeouts})</button><button class="btn sm alt" id="cEnd">Aller au résultat ⏩</button><button class="chip ${M.camOn !== false ? "on" : ""}" id="cCam">🎥 Caméra auto</button>`;
  $("#cCam").onclick = () => { M.camOn = M.camOn === false; drawCtrl(); }; hallBtn();
@@ -1791,7 +1793,7 @@ function finish(){
  drawCoach(); moment(win ? "w" : "l", "Fin du match", `${win ? "🏆 Victoire" : "Défaite"} ${M.sa}-${M.sb} · MVP ${M.mvp.p.nom}`);
  drawLine(); drawCtrl(); $("#mLine").insertAdjacentHTML("afterbegin", analysisHTML());
 }
-function afterMatch(){ hallStop();
+function afterMatch(){ SAFE(hallStop);
  const L = C.league, a = M.sa, b = M.sb, win = a > b, opp = M.opp;
  if (M.m.pracc) { const L2 = C.league; M.line.forEach(l => { addXp(l.s, 12 + 3 * (l.k - l.d)); l.s.nrj = Math.max(5, nrj(l.s) - 6); }); C.mastery = C.mastery || {}; C.mastery[M.m.map] = Math.min(3, (C.mastery[M.m.map] || 0) + .35); addMoral(win ? 2 : 0);
   L2.pre.done = true; L2.pre.last = `${win ? "victoire" : "défaite"} ${a}-${b} contre ${opp.nom} sur ${M.m.map}`; L2.news.push(`🎮 Pracc : ${C.name} ${a}-${b} ${opp.nom} (${M.m.map}) · xp et maîtrise de la map en plus.`);
@@ -1821,7 +1823,7 @@ function afterMatch(){ hallStop();
  M.mvp.s.mvp++; const gain = win ? GAIN_V : GAIN_D; C.credits += gain;
  ups.forEach(u => C.league.news.push(u)); if (ups.length) celebrate({ico: "📈", title: "PROGRESSION", sub: ups.map(u => u.replace("📈 ", "")).join("<br>"), blue: true});
  C.mastery = C.mastery || {}; if (win) C.mastery[M.m.map] = Math.min(3, (C.mastery[M.m.map] || 0) + .25); C.trained = false; C.slots = maxSlots(); C.posted = false; C.scout = null;
- L.mc = (L.mc || 0) + 1; mgrAfter(win, a, b, opp); checkPromisesMatch(); if (!M.m.cup) worldStep();
+ L.mc = (L.mc || 0) + 1; SAFE(mgrAfter, win, a, b, opp); checkPromisesMatch(); if (!M.m.cup) worldStep();
  if (M.m.cup && !(L.cup && L.cup.champion == null && !L.cup.out && cupPairs().some(x => x.includes(0)))) { L.cup.m = null; }
  else if (M.m.cup) { L.news.push(`${win ? "✅" : "❌"} Coupe de France · ${CUPR[L.cup.ri]} : ${C.name} ${a}-${b} ${opp.nom}`); if (win) cupRound(true); else { L.news.push(`😔 ${C.name} est éliminé de la Coupe de France.`); cupAfterLoss(); } L.cup.m = null; }
  else if (L.phase === "ligue") {
@@ -1846,14 +1848,14 @@ function afterMatch(){ hallStop();
   L.news.push(`${win ? "✅" : "❌"} ${s.label}, map ${s.maps.length} : ${C.name} ${a}-${b} ${opp.nom}`);
   s.map = pick(MAPS); advancePlayoffs();
  }
- debtAfter(LI); ledgerAdd(LI, cr0);
+ SAFE(debtAfter, LI); ledgerAdd(LI, cr0);
  if (L.cup && !L.cup.out && L.cup.champion == null && L.cup.ri < 4 && (L.mc || 0) >= CUPAT[L.cup.ri] && !M.m.cup) L.cup.due = true;
  const curS = (L.phase === "grp" && L.grp && L.grp.cur) || (L.phase === "br" && L.br && L.br.cur) || (L.phase === "playoffs" && L.po && L.po.cur) || (L.phase === "worlds" && L.wo && L.wo.cur) || null;
  const midSeries = M.m.wa != null && !!curS && curS.label === M.m.label; // pas d'interview ni d'événement entre deux maps d'un BO
  const iv = !midSeries && (big || riv || Math.random() < .55) ? interviewEv(win, a, b, opp, big) : null, sev = !midSeries && L.phase !== "fin" ? seasonEvents() : null;
  autoLineup(); cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; if (!NOGO) go();
  if (iv) qEv(iv); if (sev) qEv(sev); if (!midSeries && L.mc % 5 === 0 && L.phase !== "fin") qEv(fanVote()); const ad = !midSeries && L.phase !== "fin" ? imageOffer() : null; if (ad) qEv(ad); if (!iv && !sev && !midSeries && L.phase !== "fin") { const off = mercatoLife(); if (off) qEv(off); else rollEvent(); }
- if (!midSeries && L.phase !== "fin") mgrEvents(); else qEv(firedEv());
+ if (!midSeries && L.phase !== "fin") SAFE(mgrEvents); else qEv(SAFE(firedEv));
  if (EVQ || EVQS.length) setTimeout(showEv, CQ.length || $("#cele") ? 4500 : 400);
 }
 // =================== EUROS ET DÉCOUVERT ===================
@@ -2356,13 +2358,13 @@ function introMusic(){ const ac = hallAC(); if (!ac || !HALL.on) return; const t
  [0, 1, 2].forEach(i => tom(t0 + 5.2 + i * .8, 150, .6)); kick(t0 + 7.5, 1.3); hit(t0 + 7.5, 2500, .7, 1.6, "highpass"); }
 function sPlay(buf, v, rate = 1, at = 0){ const ac = HALL.ac; if (!ac || !buf || !HALL.live) return null; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = buf; s.playbackRate.value = rate * (.96 + Math.random() * .08); g.gain.value = v; s.connect(g); g.connect(ac.destination); s.start(ac.currentTime + at); return {s, g}; }
 function hallAudio(){ if (QUICK || !HALL.on || HALL.live) return; const ac = hallAC(); if (!ac) return; HALL.live = true;
- hallRender().then(() => { if (!HALL.live || !SND.ready) return; const b = sPlay(SND.bed, 0, 1); if (!b) return; b.s.loop = true; b.g.gain.linearRampToValueAtTime(RA.ok === false ? .22 : .08, ac.currentTime + 2); HALL.nodes.push(b); });
- RA.bed = MYCROWD.length ? rPlay(myCrowdURL(), .3, 0, true) : rPlay(REAL.bed, .35, 0, true);
+ if (false) hallRender().then(() => { if (!HALL.live || !SND.ready) return; const b = sPlay(SND.bed, 0, 1); if (!b) return; b.s.loop = true; b.g.gain.linearRampToValueAtTime(RA.ok === false ? .22 : .08, ac.currentTime + 2); HALL.nodes.push(b); });
+ RA.bed = MYCROWD.length ? rPlay(myCrowdURL(), .3, 0, true) : null;
  clearInterval(HALL.chantT); HALL.chantT = setInterval(() => { if (!M || M.done || M.paused || !HALL.live) return; if (Math.random() < .45) hallChant(); }, 11000); }
-function hallCheer(k){ if (MYCROWD.length) { rPlay(myCrowdURL(), Math.min(1, .55 + .35 * k), k >= .9 ? 4000 : 2200, false, true); return; } if (RA.ok !== false) { rPlay(pick(k >= .9 ? REAL.cheer : REAL.kill), Math.min(1, .45 + .35 * k), k >= .9 ? 3800 : 1800); if (k > .9) hallWhistle(); return; } sPlay(SND.cheer, Math.min(.85, .6 * k), .95 + Math.random() * .1); if (k > .9) { hallWhistle(); if (Math.random() < .6) hallWhistle(); } }
-function hallGroan(k = 1){ sPlay(SND.groan, .5 * k); }
-function hallChant(){ if (!SND.ready || RA.ok !== false) return; [0, .5, 1.05, 1.27, 1.5].forEach(d => sPlay(SND.clap, .45, 1, d)); sPlay(SND.fra, .4, 1, 1.85); sPlay(SND.te, .4, 1, 2.2); }
-function hallWhistle(){ const ac = HALL.ac; if (!ac || !HALL.live) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + Math.random() * .4, f = rnd(1800, 2600); o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.25, t + .25); o.frequency.linearRampToValueAtTime(f * .9, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.012, t + .05); g.gain.exponentialRampToValueAtTime(.0005, t + .7); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .8); }
+function hallCheer(k){ if (MYCROWD.length) rPlay(myCrowdURL(), Math.min(1, .55 + .35 * k), k >= .9 ? 4000 : 2200, false, true); return; if (RA.ok !== false) { rPlay(pick(k >= .9 ? REAL.cheer : REAL.kill), Math.min(1, .45 + .35 * k), k >= .9 ? 3800 : 1800); if (k > .9) hallWhistle(); return; } sPlay(SND.cheer, Math.min(.85, .6 * k), .95 + Math.random() * .1); if (k > .9) { hallWhistle(); if (Math.random() < .6) hallWhistle(); } }
+function hallGroan(k = 1){ return; sPlay(SND.groan, .5 * k); }
+function hallChant(){ return; if (!SND.ready || RA.ok !== false) return; [0, .5, 1.05, 1.27, 1.5].forEach(d => sPlay(SND.clap, .45, 1, d)); sPlay(SND.fra, .4, 1, 1.85); sPlay(SND.te, .4, 1, 2.2); }
+function hallWhistle(){ return; const ac = HALL.ac; if (!ac || !HALL.live) return; const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + Math.random() * .4, f = rnd(1800, 2600); o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.25, t + .25); o.frequency.linearRampToValueAtTime(f * .9, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.012, t + .05); g.gain.exponentialRampToValueAtTime(.0005, t + .7); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .8); }
 function hallKill(e){ if (!HALL.live) return; e.k.us ? hallCheer(.7) : (Math.random() < .6 ? hallGroan(.45) : 0); const c = $("#mStage"); if (c && e.k.us) { c.classList.remove("jump"); void c.offsetWidth; c.classList.add("jump"); } }
 function hallRound(w){ if (!HALL.live) return; w ? hallCheer(1) : hallGroan(); }
 function hallStop(){ clearInterval(HALL.chantT); rStop(RA.bed); RA.bed = null; const ac = HALL.ac; if (ac) HALL.nodes.forEach(n => { try { n.g.gain.linearRampToValueAtTime(0, ac.currentTime + 1); setTimeout(() => n.s.stop(), 1200); } catch (e) {} }); HALL.nodes = []; HALL.live = false; }
@@ -2465,7 +2467,7 @@ function newSeason(){ C.season++; C.conf = Math.round((conf() + 60) / 2); L_dl()
  if (C.job) { const j = C.job; C.job = null; evolveWorld(); loansReturn(); agingSeason(); rebalanceSeason(); switchClub(j.n, j.o, j.ti, "job"); return; }
  if (C.fired) { evolveWorld(); newLeague(); loansReturn(); agingSeason(); rebalanceSeason(); save(); drawGame(); return firedChoose(); } if (C.nextTier != null) { C.tier = C.nextTier; C.nextTier = null; } if (C.pdivNext != null) { C.pdiv = C.pdivNext; C.pdivNext = null; } evolveWorld(); newLeague(); loansReturn(); agingSeason(); rebalanceSeason();
  C.academy = (C.academy || []).slice(-2); for (let i = 0; i < 1 + gLv("academie"); i++) { const y = youth(); C.academy.push(y.id); C.league.news.push(`🌱 Nouveau jeune au centre de formation : ${y.nom} (potentiel ${y.pot}).`); }
- C.squad.forEach(s => { s.ct = ctOf(s) - 1; s.inj = 0; }); mgr2NewSeason(); C.league.pre = {w: 0, done: false}; C.slots = maxSlots(); C.league.news.push("🤝 Nouvelle saison : pense à signer tes sponsors (onglet Finances) et à sortir un nouveau maillot (onglet Club).");
+ C.squad.forEach(s => { s.ct = ctOf(s) - 1; s.inj = 0; }); SAFE(mgr2NewSeason); C.league.pre = {w: 0, done: false}; C.slots = maxSlots(); C.league.news.push("🤝 Nouvelle saison : pense à signer tes sponsors (onglet Finances) et à sortir un nouveau maillot (onglet Club).");
  save(); TAB = "accueil"; drawGame(); askRenew(); if (EVQS.length || EVQ) setTimeout(showEv, 600); }
 function askRenew(){ const s = C.squad.find(x => ctOf(x) <= 0); if (!s) return; const p = P(s.id), cost = Math.max(5, Math.round(valueOf(p, prog(s)) * .3));
  modal(`<h3>✍️ Fin de contrat : ${p.nom}</h3><p style="margin:8px 0 14px">${p.nom} (${ovrOf(s)}) arrive en fin de contrat. Prolonger 2 saisons coûte <b style="color:var(--gold)">${cost} crédits</b> (tu en as ${eur(C.credits)}).</p><div class="row"><button class="btn" id="rnY" ${avail() >= cost ? "" : "disabled"}>Prolonger</button><button class="btn alt" id="rnN">Le laisser partir</button></div>`);
