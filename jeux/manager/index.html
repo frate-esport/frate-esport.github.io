@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Fraté Manager : dirige ton équipe, du mercato aux playoffs</title>
+<title>Fraté Manager (Beta) : dirige ton équipe, du mercato aux playoffs</title>
 <meta name="description" content="Fraté Manager : recrute les joueurs de Fraté Esport, gère ton effectif et le mercato, joue une ligue aller-retour et les playoffs.">
 <link rel="icon" type="image/png" href="../../logo.png">
 <style>
@@ -93,11 +93,11 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
 </head>
 <body>
 <div class="wrap">
-<header><img src="../../logo.png" alt=""><h1>Fraté <span>Manager</span></h1><div class="r"><a href="#" id="hReset" class="hide">Recommencer à zéro</a><a href="../">← Jeux Fraté</a></div></header>
+<header><img src="../../logo.png" alt=""><h1>Fraté <span>Manager</span> <sup style="font-size:12px;background:var(--gold);color:#000;padding:2px 8px;border-radius:999px;vertical-align:super;font-weight:900;letter-spacing:.05em">BETA</sup></h1><div class="r"><a href="#" id="hReset" class="hide">Recommencer à zéro</a><a href="../">← Jeux Fraté</a></div></header>
 
 <section id="vStart"><div class="panel">
  <h2>Deviens le manager de la Fraté 🧠</h2>
- <p class="sub">Recrute les vrais joueurs du club avec <b>130 crédits</b>, gère ton effectif et le <b>mercato</b> entre les journées, joue une <b>ligue aller-retour à 8 équipes</b> (14 journées) puis les <b>playoffs</b> en BO3. Tes victoires rapportent des crédits, la forme des joueurs évolue match après match. Ta carrière est sauvegardée sur cet appareil.</p>
+ <p class="sub">Recrute les vrais joueurs du club avec <b>130 crédits</b> et grimpe le <b>Circuit Fraté</b> : <b>Division Amateur</b>, puis <b>Challengers</b>, puis <b>Élite</b>. Chaque saison : ligue aller-retour à 8 équipes (14 journées), playoffs en BO3, montées et descentes. Gère ton effectif et le mercato, suis chaque round sur la map. Carrière sauvegardée sur cet appareil.</p><p class="small" style="margin:-8px 0 14px">🧪 Version Beta : le jeu évolue, des bugs sont possibles. Dis-nous ce que tu en penses sur le Discord !</p>
  <div class="row"><input type="text" id="tName" maxlength="24" value="Fraté All-Stars" aria-label="Nom de ton équipe"><button class="btn" id="bNew">Nouvelle carrière →</button><button class="btn alt hide" id="bCont">Continuer ma carrière</button></div>
  <p class="small" id="sBest" style="margin-top:12px"></p>
 </div></section>
@@ -127,6 +127,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div class="ctrl" id="mCtrl"></div>
 </div></section>
 </div>
+<p class="small" style="text-align:center;margin:10px 0 30px;opacity:.7">Fraté Manager (Beta) est un jeu de fans gratuit. Il n’est ni approuvé ni sponsorisé par Riot Games. Valorant et les noms des maps appartiennent à Riot Games. Équipes et joueurs pros du jeu inventés.</p>
 <div class="modal hide" id="modal"><div class="panel" id="mdBody"></div></div>
 
 <script>
@@ -174,13 +175,22 @@ function chem(list){ let c = 0; for (let i = 0; i < list.length; i++) for (let j
 const teamOvr = () => { const st = starters(); if (!st.length) return 0; return st.reduce((s, x) => s + ovrOf(x), 0) / st.length + chem(st); };
 
 // ---------- ligue ----------
+// Circuit Fraté : 3 divisions (inspiré des circuits pro, version amateur). Top 2 de la ligue = montée, dernier = descente.
+const TIERS = [
+ {nom: "Division Amateur", ico: "🟢", teams: [["Lyon Vanguard", 74], ["Nantes Corsairs", 76], ["Lille Brume", 77], ["Bordeaux Rift", 79], ["Toulouse Pulse", 81], ["Marseille Tempest", 83], ["Paris Nocturne", 85]]},
+ {nom: "Challengers", ico: "🔵", teams: [["Nova Ignite", 80], ["Kage Squad", 82], ["Luna Wolves", 84], ["Ember Rush", 85], ["Vortex Five", 87], ["Zenith Gaming", 88], ["Apex Legion", 90]]},
+ {nom: "Élite", ico: "🟣", teams: [["Aurora Esports", 87], ["Crimson Order", 89], ["Titan Forge", 90], ["Obsidian Crown", 91], ["Polar Strike", 92], ["Helix Prime", 94], ["Nexus Dynasty", 96]]}];
+Object.assign(ROSTERS, {"Lyon Vanguard": ["Gasp", "Lumen", "Tikka", "Brizz", "Rhony"], "Nantes Corsairs": ["Korsa", "Mael", "Brest0", "Sardo", "Lune"], "Lille Brume": ["Brumz", "Nordik", "Fritt", "Velours", "Grisou"], "Bordeaux Rift": ["Merlot", "Garonn", "Dune", "Cepe", "Riftz"], "Toulouse Pulse": ["Cassou", "Rozé", "Pulsar", "Capi", "Occi"], "Marseille Tempest": ["Mistral", "Calanq", "Phocé", "Vélo", "Bouill"], "Paris Nocturne": ["Noct", "Seine", "Lutèce", "Opéra", "Bastil"],
+ "Aurora Esports": ["Boreal", "Dawn", "Lyra", "Solé", "Nimbus"], "Crimson Order": ["Scarlet", "Rubis", "Cardinal", "Embr", "Vermil"], "Titan Forge": ["Anvil", "Forger", "Bronzo", "Hammr", "Kiln"], "Obsidian Crown": ["Onyx", "Regent", "Basalt", "Crownz", "Shard"], "Polar Strike": ["Frost", "Tundra", "Glace", "Yeti", "Aurore"], "Helix Prime": ["Helix", "Codon", "Spiral", "Nucleo", "Gene"], "Nexus Dynasty": ["Nexus", "Dynast", "Emper", "Ming", "Zenit"]});
+const tierOf = () => TIERS[C.tier ?? 1];
 function newLeague(){
- const shift = (C.season - 1) * 1.2;
- const teams = [{nom: C.name, me: true}, ...RIVAUX.map(([n, o]) => { const base = o + shift + rnd(-1.5, 1.5); return {nom: n, base, roster: mkRoster(n, base)}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
+ if (C.tier == null) C.tier = 0;
+ const shift = 0;
+ const teams = [{nom: C.name, me: true}, ...tierOf().teams.map(([n, o]) => { const base = o + shift + rnd(-1.5, 1.5); return {nom: n, base, roster: mkRoster(n, base)}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
  const n = teams.length, rounds = []; let arr = teams.map(t => t.i);
  for (let r = 0; r < n - 1; r++) { const day = []; for (let k = 0; k < n / 2; k++) { const a = arr[k], b = arr[n - 1 - k]; day.push(r % 2 ? [b, a] : [a, b]); } rounds.push(day); arr = [arr[0], arr[n - 1], ...arr.slice(1, n - 1)]; }
  const days = [...rounds, ...rounds.map(d => d.map(([a, b]) => [b, a]))].map(d => d.map(([a, b]) => ({a, b, res: null, map: pick(MAPS)})));
- C.league = {teams, days, day: 0, phase: "ligue", po: null, news: [`🏁 Début de la saison ${C.season} ! 14 journées, puis les playoffs pour le top 4.`]};
+ C.league = {teams, days, day: 0, phase: "ligue", po: null, news: [`🏁 Saison ${C.season} en ${tierOf().ico} ${tierOf().nom} ! 14 journées, playoffs pour le top 4. ${C.tier < 2 ? "Le top 2 monte en division supérieure." : "Tu es au sommet du circuit !"}${C.tier > 0 ? " Le dernier descend." : ""}`]};
 }
 const T = i => C.league.teams[i];
 const tOvr = t => t.me ? teamOvr() : t.base;
@@ -201,8 +211,8 @@ function confirmBox(txt, ok){ modal(`<h3>${txt}</h3><div class="row" style="marg
 function toast(t){ modal(`<p>${t}</p><div class="row" style="margin-top:12px"><button class="btn" id="tOk">OK</button></div>`); $("#tOk").onclick = closeModal; }
 let D = {sel: [], filter: ""};
 $("#bNew").onclick = () => store.get("career") ? confirmBox("Une carrière est déjà sauvegardée. La remplacer ?", startDraft) : startDraft();
-function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value || "Fraté All-Stars").trim(), credits: BUDGET, squad: [], season: 1, league: null, palmares: []}; drawDraft(); show("vDraft"); }
-$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; C.squad = C.squad.filter(s => P(s.id)); C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); }); go(); };
+function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value || "Fraté All-Stars").trim(), credits: BUDGET, squad: [], season: 1, tier: 0, league: null, palmares: []}; drawDraft(); show("vDraft"); }
+$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); }); go(); };
 $("#hReset").onclick = e => { e.preventDefault(); confirmBox("Effacer ta carrière et recommencer ?", () => { store.del("career"); C = null; refreshStart(); $("#hReset").classList.add("hide"); show("vStart"); }); };
 
 function card(p, o = {}){ const s = o.s, ov = s ? ovrOf(s) : p.base, f = s ? s.form : 0;
@@ -228,7 +238,7 @@ let TAB = "accueil", pre = {tact: "equilibre"}, MF = "";
 function go(){ $("#hReset").classList.remove("hide"); show("vGame"); drawGame(); }
 function drawGame(){
  const L = C.league, me = L.teams[0], place = sorted().indexOf(me) + 1;
- $("#gKpi").innerHTML = `<span class="kpi"><small>Équipe</small><b>${C.name}</b></span><span class="kpi"><small>Crédits</small><b style="color:var(--gold)">${C.credits}</b></span><span class="kpi"><small>Saison</small><b>${C.season}</b></span><span class="kpi"><small>${L.phase === "ligue" ? "Journée" : "Phase"}</small><b>${L.phase === "ligue" ? (L.day + 1) + "/" + L.days.length : L.phase === "playoffs" ? "Playoffs" : "Terminée"}</b></span><span class="kpi"><small>Classement</small><b>${place}e</b></span><span class="kpi"><small>Note du 5</small><b>${Math.round(teamOvr())}</b></span>`;
+ $("#gKpi").innerHTML = `<span class="kpi"><small>Équipe</small><b>${C.name}</b></span><span class="kpi"><small>Crédits</small><b style="color:var(--gold)">${C.credits}</b></span><span class="kpi"><small>Division</small><b>${tierOf().ico} ${tierOf().nom}</b></span><span class="kpi"><small>Saison</small><b>${C.season}</b></span><span class="kpi"><small>${L.phase === "ligue" ? "Journée" : "Phase"}</small><b>${L.phase === "ligue" ? (L.day + 1) + "/" + L.days.length : L.phase === "playoffs" ? "Playoffs" : "Terminée"}</b></span><span class="kpi"><small>Classement</small><b>${place}e</b></span><span class="kpi"><small>Note du 5</small><b>${Math.round(teamOvr())}</b></span>`;
  $("#gTabs").innerHTML = [["accueil", "🏠 Accueil"], ["effectif", "👥 Effectif"], ["mercato", "🔁 Mercato"], ["calendrier", "📅 Calendrier"], ["classement", "🏆 Classement"], ["stats", "📊 Stats"]].map(([k, n]) => `<button class="tab ${TAB === k ? "on" : ""}" data-t="${k}">${n}</button>`).join("");
  $$("[data-t]").forEach(b => b.onclick = () => { TAB = b.dataset.t; drawGame(); });
  ({accueil: vAccueil, effectif: vEffectif, mercato: vMercato, calendrier: vCal, classement: vClass, stats: vStats})[TAB]();
@@ -260,7 +270,7 @@ function vAccueil(){
 function endPanel(){ const L = C.league, me = L.teams[0], place = sorted().indexOf(me) + 1, champ = L.po ? L.po.champion : null, won = champ === 0;
  return `<div class="panel" style="text-align:center"><div class="trophy">${won ? "🏆" : L.po && L.po.finalist ? "🥈" : "📋"}</div><h2>${won ? "Champion de la saison " + C.season + " !" : `Saison ${C.season} terminée`}</h2>
  <p class="sub">${champ != null ? `Champion : <b>${T(champ).nom}</b>. ` : ""}Ligue : ${place}e avec ${me.pts} pts (${me.v}V-${me.d}D).</p>
- <p class="small">Tes joueurs gardent leur forme et tes crédits sont conservés. Les rivaux se renforcent un peu chaque saison.</p>
+ <p class="small">${C.nextTier > C.tier ? `⬆️ Montée en <b>${TIERS[C.nextTier].nom}</b> !` : C.nextTier < C.tier ? `⬇️ Descente en <b>${TIERS[C.nextTier].nom}</b>.` : `Tu restes en <b>${tierOf().nom}</b>.`} Tes joueurs gardent leur forme et tes crédits sont conservés.</p>
  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="bNext">Saison ${C.season + 1} →</button><button class="btn alt" id="bShare">Copier mon bilan</button></div><p class="small" id="shTxt"></p></div>`; }
 function share(){ const me = C.league.teams[0], pl = C.palmares[C.palmares.length - 1]; const t = `🧠 Fraté Manager · saison ${C.season} : ${pl ? pl.txt : ""} avec ${C.name} (${me.v}V-${me.d}D)\nMon 5 : ${starters().map(s => s.id).join(", ")}\nhttps://frate-esport.github.io/jeux/manager/`;
  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => $("#shTxt").textContent = "Copié ! Poste-le sur le Discord 💬").catch(() => $("#shTxt").textContent = t); }
@@ -290,7 +300,7 @@ function vCal(){
  $("#gBody").innerHTML = `<h2>Calendrier</h2>${po}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.days.map((d, i) => `<div class="panel" style="${i === L.day && L.phase === "ligue" ? "border-color:var(--gold)" : ""}"><b>Journée ${i + 1}</b> · ${i < 7 ? "aller" : "retour"}<div class="list" style="margin-top:6px">${d.map(m => `<div${m.a === 0 || m.b === 0 ? ' style="color:var(--gold);font-weight:700"' : ""}><span>${T(m.a).nom} – ${T(m.b).nom}</span><span>${m.res ? m.res.join(" - ") : m.map}</span></div>`).join("")}</div></div>`).join("")}</div>`;
 }
 const tableHTML = () => `<table><tr><th>#</th><th>Équipe</th><th>J</th><th>V-D</th><th>Rounds</th><th>Forme</th><th>Pts</th></tr>` + sorted().map((t, i) => `<tr class="${t.me ? "me " : ""}${i < 4 ? "po" : ""}"><td>${i + 1}</td><td>${t.nom}</td><td>${t.j}</td><td>${t.v}-${t.d}</td><td>${t.rp - t.rc > 0 ? "+" : ""}${t.rp - t.rc}</td><td>${formHTML(t.form)}</td><td><b>${t.pts}</b></td></tr>`).join("") + `</table>`;
-function vClass(){ $("#gBody").innerHTML = `<div class="panel"><h2>Classement</h2><p class="sub">Les 4 premiers (barre verte) vont en playoffs : demi-finales puis finale en BO3.</p>${tableHTML()}</div>
+function vClass(){ $("#gBody").innerHTML = `<div class="panel"><h2>Classement · ${tierOf().ico} ${tierOf().nom}</h2><p class="sub">Les 4 premiers (barre verte) vont en playoffs. ${C.tier < 2 ? "Le top 2 monte." : ""} ${C.tier > 0 ? "Le dernier descend." : ""}</p>${tableHTML()}</div>
  <h2 style="margin-top:22px">Les équipes de la ligue</h2><p class="sub">Équipes et joueurs pros inventés pour le jeu.</p><div class="tcards">${C.league.teams.filter(t => !t.me).map(t => `<div class="panel"><b style="font-size:17px">${t.nom}</b> <span class="small">· note ${Math.round(t.base)}</span><div class="list" style="margin-top:6px">${t.roster.map(r => `<div><span>${r.nom} <span class="small">${r.role}</span></span><b>${r.ovr}</b></div>`).join("")}</div></div>`).join("")}</div>`; }
 function vStats(){
  $("#gBody").innerHTML = `<div class="panel"><h2>Stats de ton équipe</h2><p class="sub">Cumul de ta carrière avec ${C.name}.</p><table><tr><th>Joueur</th><th>Matchs</th><th>K</th><th>D</th><th>A</th><th>K/D</th><th>MVP</th><th>Note</th></tr>${C.squad.slice().sort((a, b) => b.k - a.k).map(s => `<tr><td><b style="color:${P(s.id).col}">${s.id}</b></td><td>${s.m}</td><td>${s.k}</td><td>${s.d}</td><td>${s.a}</td><td>${(s.k / Math.max(1, s.d)).toFixed(2)}</td><td>${s.mvp}</td><td>${ovrOf(s)} ${s.form ? `<span class="${s.form > 0 ? "up" : "dn"}">(${s.form > 0 ? "+" : ""}${s.form})</span>` : ""}</td></tr>`).join("")}</table></div>
@@ -298,56 +308,105 @@ function vStats(){
 }
 
 
-// ---------- minimap animée (plan original, inspiré d'un site Valorant classique) ----------
+// ---------- minimap : plans originaux (logique Valorant : mains, mid, liens, heaven) et déplacements tactiques ----------
 const MAPC = () => $("#mMap"), MW = 1280, MH = 720;
 let ANIM = null, mapRaf = 0;
-function layout(name){ const h = hash(name), three = /haven|lotus/i.test(name);
- const sites = three ? [{k: "A", x: .18, y: .26}, {k: "B", x: .5, y: .2}, {k: "C", x: .82, y: .26}] : [{k: "A", x: .2 + (h % 5) / 100, y: .27}, {k: "B", x: .8 - (h % 7) / 100, y: .27}];
- const walls = []; let r = h; const R = () => (r = (r * 1103515245 + 12345) >>> 0) / 4294967296;
- for (let i = 0; i < 9; i++) walls.push({x: .08 + R() * .8, y: .38 + R() * .4, w: .04 + R() * .1, h: .03 + R() * .08});
- return {sites, atk: {x: .5, y: .92}, def: {x: .5, y: .07}, mid: {x: .5, y: .55}, walls, three}; }
-function mapInit(){ cancelAnimationFrame(mapRaf); M.lay = layout(M.m.map); ANIM = null; drawMap(0); }
-const usAttack = () => { const n = M.n || 1; if (n <= 12) return true; if (n <= 24) return false; return n % 2 === 1; };
-function mapRound(win, ourDeaths, theirDeaths){
- const lay = M.lay, atkUs = usAttack(), site = pick(lay.sites), dur = Math.max(600, SPEEDS[M.speed][1] * .92);
- const mk = (us, k) => { const atk = us === atkUs, sp = atk ? lay.atk : lay.def, spread = (k - 2) * .035;
-  const viaMid = atk && Math.random() < .3, mid = viaMid ? lay.mid : {x: (sp.x + site.x) / 2 + rnd(-.08, .08), y: atk ? .66 : .18};
-  const hold = atk ? {x: site.x + rnd(-.05, .05), y: site.y + rnd(-.04, .05)} : (Math.random() < .6 ? {x: site.x + rnd(-.06, .06), y: site.y + rnd(-.05, .04)} : {x: pick(lay.sites).x + rnd(-.04, .04), y: pick(lay.sites).y + rnd(-.03, .03)});
-  return {us, path: [{x: sp.x + spread, y: sp.y + rnd(-.01, .01)}, mid, hold], die: null, name: us ? (M.line[k] ? M.line[k].p.nom.slice(0, 3) : "") : ""}; };
- const dots = [...[0, 1, 2, 3, 4].map(k => mk(true, k)), ...[0, 1, 2, 3, 4].map(k => mk(false, k))];
- const ours = dots.filter(d => d.us).sort(() => Math.random() - .5), theirs = dots.filter(d => !d.us).sort(() => Math.random() - .5);
- ours.slice(0, ourDeaths).forEach(d => d.die = rnd(.45, .9)); theirs.slice(0, theirDeaths).forEach(d => d.die = rnd(.42, .88));
+function layout(name){
+ const h = hash(name); let r = h; const R = () => (r = (r * 1103515245 + 12345) >>> 0) / 4294967296, J = (v, a = .035) => v + (R() - .5) * 2 * a;
+ const three = /haven|lotus/i.test(name);
+ const N = {atk: {x: .5, y: .93}, def: {x: .5, y: .07}, midB: {x: J(.5, .05), y: J(.68)}, mid: {x: J(.5, .06), y: J(.49)}, midT: {x: J(.5, .05), y: J(.33)}};
+ const mk = (k, sx, sy, side) => ({k, lobby: {x: J(.5 + side * .27), y: J(.75)}, main: {x: J(.5 + side * .37), y: J(.5)}, site: {x: J(sx), y: J(sy)}, link: {x: J(.5 + side * .16), y: J(.31)}, heaven: {x: J(.5 + side * .23), y: J(.15)}});
+ const sites = three ? [mk("A", .17, .29, -1), {k: "B", lobby: N.midB, main: N.mid, site: {x: J(.5, .04), y: J(.22)}, link: N.midT, heaven: {x: J(.5, .05), y: .13}}, mk("C", .83, .29, 1)] : [mk("A", .2, .27, -1), mk("B", .8, .27, 1)];
+ const boxes = []; for (let k = 0; k < 7; k++) boxes.push({x: .1 + R() * .78, y: .4 + R() * .36, w: .03 + R() * .06, h: .025 + R() * .05});
+ return {N, sites, boxes, three};
+}
+const usAttack = () => { const n = M.n || 1; if (n <= 12) return true; if (n <= 24) return false; return true; };
+const jit = (p, a = .02) => ({x: p.x + rnd(-a, a), y: p.y + rnd(-a, a)});
+// construit le round : qui va où et quand (0 = début du round, 1 = fin)
+function plan(atkUs, tactKey, ourDeaths, theirDeaths, win){
+ const L = M.lay, N = L.N, S = L.sites, target = pick(S), others = S.filter(x => x !== target), oth = others[0];
+ const atkDeaths = atkUs ? ourDeaths : theirDeaths, defDeaths = atkUs ? theirDeaths : ourDeaths;
+ const style = tactKey === "agressif" ? "rush" : tactKey === "defensif" ? "slow" : "default";
+ const commit = style === "rush" ? .18 : style === "slow" ? .48 : .36;
+ const atk = [], def = [];
+ for (let k = 0; k < 5; k++) { // attaquants
+  const wp = [[0, jit(N.atk, .03)]]; let role;
+  if (style === "rush") { role = "rush"; wp.push([.12, jit(target.lobby)], [.3, jit(target.main)], [.5, jit(target.site, .04)]); }
+  else { const lane = k < 2 ? "target" : k === 2 ? "other" : "mid";
+   if (lane === "target") { wp.push([.16, jit(target.lobby)], [commit, jit(target.main)], [commit + .18, jit(target.site, .04)]); role = k === 0 ? "entry" : "trade"; }
+   else if (lane === "mid") { wp.push([.15, jit(N.midB)], [.28, jit(N.mid)], [commit + .06, jit(target.link || N.midT)], [commit + .22, jit(target.site, .04)]); role = "mid"; }
+   else { const lurk = style === "slow" || Math.random() < .35; wp.push([.18, jit(oth.lobby)], [commit, jit(oth.main)]); if (lurk) { wp.push([commit + .3, jit(oth.site, .05)]); role = "lurk"; } else { wp.push([commit + .2, jit(N.mid)], [commit + .38, jit(target.site, .04)]); role = "rotate"; } } }
+  atk.push({wp, role});
+ }
+ const posts = []; S.forEach(st => { posts.push({st, p: st.site}); posts.push({st, p: st.heaven}); }); posts.push({st: null, p: N.midT});
+ const picked = [posts.find(x => x.st === target), posts.find(x => x.st === target && x.p === target.heaven), posts[posts.length - 1], ...posts.filter(x => x.st && x.st !== target)].slice(0, 5);
+ for (let k = 0; k < 5; k++) { // défenseurs
+  const post = picked[k] || posts[k]; const wp = [[0, jit(N.def, .03)], [.12, jit(post.p, .03)]]; let role = post.st === target ? "anchor" : post.st ? "rot" : "midd";
+  if (role === "rot") wp.push([commit + .12, jit(post.p, .02)], [commit + .36, jit(target.heaven || target.site, .05)], [.82, jit(target.site, .05)]);
+  if (role === "midd") wp.push([commit + .1, jit(N.midT)], [commit + .3, jit(target.link || target.site, .04)]);
+  def.push({wp, role});
+ }
+ // morts : l'entrée tombe en premier côté attaque si l'attaque perd, sinon un défenseur du site
+ const order = (arr, first) => arr.map((d, i) => ({d, i, w: first.includes(d.role) ? 0 : 1 + Math.random()})).sort((a, b) => a.w - b.w || Math.random() - .5).map(x => x.d);
+ const aOrder = order(atk, ["entry", "rush", "trade"]), dOrder = order(def, ["anchor"]);
+ const t0 = Math.max(.24, commit + .04);
+ const times = n => Array.from({length: n}, (_, i) => Math.min(.93, t0 + .06 + i * (.5 / Math.max(1, n)) + rnd(-.03, .03)));
+ aOrder.slice(0, atkDeaths).forEach((d, i) => d.die = times(atkDeaths)[i]);
+ dOrder.slice(0, defDeaths).forEach((d, i) => d.die = times(defDeaths)[i] + .02);
+ const atkAliveAtPlant = atk.filter(d => d.die == null || d.die > .62).length;
  const atkWins = (win && atkUs) || (!win && !atkUs);
- ANIM = {t0: performance.now(), dur, dots, site, spike: atkWins || Math.random() < .4, atkWins};
- $("#mSide").textContent = atkUs ? "Tu attaques ⚔️" : "Tu défends 🛡️";
+ const spike = atkAliveAtPlant > 0 && (atkWins || Math.random() < .55);
+ return {target, atk, def, spike, atkWins, style, commit};
+}
+function mapInit(){ cancelAnimationFrame(mapRaf); M.lay = layout(M.m.map); ANIM = null; drawMap(0); }
+function mapRound(win, ourDeaths, theirDeaths){
+ const atkUs = usAttack(), tk = atkUs ? Object.keys(TACT).find(k => TACT[k] === M.tact) : pick(["agressif", "equilibre", "equilibre", "defensif"]);
+ const pl = plan(atkUs, tk, ourDeaths, theirDeaths, win), dur = Math.max(800, SPEEDS[M.speed][1] * .94);
+ const lbl = (us, k) => us && M.line[k] ? M.line[k].p.nom.slice(0, 4) : (!us && M.opp.roster ? M.opp.roster[k].nom.slice(0, 4) : "");
+ const dots = [...pl.atk.map((d, k) => ({...d, us: atkUs, name: lbl(atkUs, k)})), ...pl.def.map((d, k) => ({...d, us: !atkUs, name: lbl(!atkUs, k)}))];
+ ANIM = {t0: performance.now(), dur, dots, pl};
+ $("#mSide").textContent = atkUs ? `Tu attaques ⚔️ · ${pl.style === "rush" ? "rush" : pl.style === "slow" ? "jeu lent" : "default"} sur ${pl.target.k}` : `Tu défends 🛡️ · l'adversaire vise ${pl.target.k}`;
  cancelAnimationFrame(mapRaf); const loop = () => { if (!ANIM || !M) return; const p = Math.min(1, (performance.now() - ANIM.t0) / ANIM.dur); drawMap(p); if (p < 1) mapRaf = requestAnimationFrame(loop); }; loop();
+ return atkUs ? `on attaque ${pl.target.k}` : `on défend (${pl.target.k})`;
 }
-function posAt(path, p){ const q = Math.min(1, p / .7), seg = q < .5 ? 0 : 1, t = seg ? (q - .5) * 2 : q * 2, a = path[seg], b = path[seg + 1], e = t * t * (3 - 2 * t); return {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e}; }
+function posAt(wp, t){ if (t <= wp[0][0]) return wp[0][1]; for (let i = 0; i < wp.length - 1; i++) { const [ta, a] = wp[i], [tb, b] = wp[i + 1]; if (t <= tb) { const u = (t - ta) / Math.max(.001, tb - ta), e = u * u * (3 - 2 * u); return {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e}; } } return wp[wp.length - 1][1]; }
+function lane(c, pts, X, Y){ c.beginPath(); c.moveTo(X(pts[0].x), Y(pts[0].y)); pts.slice(1).forEach(q => c.lineTo(X(q.x), Y(q.y))); c.stroke(); }
 function drawMap(p){
- const cv = MAPC(); if (!cv || !M || !M.lay) return; const c = cv.getContext("2d"), lay = M.lay, X = v => v * MW, Y = v => v * MH;
- c.fillStyle = "#0b0e1a"; c.fillRect(0, 0, MW, MH);
- c.strokeStyle = "rgba(255,255,255,.04)"; c.lineWidth = 1; for (let x = 0; x < MW; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, MH); c.stroke(); } for (let y = 0; y < MH; y += 40) { c.beginPath(); c.moveTo(0, y); c.lineTo(MW, y); c.stroke(); }
- // couloirs
- c.strokeStyle = "rgba(160,170,210,.13)"; c.lineWidth = 46; c.lineCap = "round"; c.lineJoin = "round";
- lay.sites.forEach(s => { c.beginPath(); c.moveTo(X(lay.atk.x), Y(lay.atk.y)); c.lineTo(X((lay.atk.x + s.x) / 2), Y(.66)); c.lineTo(X(s.x), Y(s.y)); c.stroke(); c.beginPath(); c.moveTo(X(lay.def.x), Y(lay.def.y)); c.lineTo(X((lay.def.x + s.x) / 2), Y(.18)); c.lineTo(X(s.x), Y(s.y)); c.stroke(); });
- c.beginPath(); c.moveTo(X(lay.atk.x), Y(lay.atk.y)); c.lineTo(X(lay.mid.x), Y(lay.mid.y)); c.lineTo(X(lay.def.x), Y(.3)); c.stroke();
- c.fillStyle = "rgba(255,255,255,.06)"; lay.walls.forEach(w => c.fillRect(X(w.x), Y(w.y), X(w.w), Y(w.h)));
- // sites et spawns
- lay.sites.forEach(s => { c.fillStyle = "rgba(255,201,77,.10)"; c.strokeStyle = "rgba(255,201,77,.5)"; c.lineWidth = 2; c.beginPath(); c.roundRect(X(s.x) - 95, Y(s.y) - 70, 190, 140, 18); c.fill(); c.stroke(); c.fillStyle = "rgba(255,201,77,.85)"; c.font = "900 44px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(s.k, X(s.x), Y(s.y)); });
- const atkUs = usAttack(); [[lay.atk, atkUs], [lay.def, !atkUs]].forEach(([sp, us]) => { c.fillStyle = us ? "rgba(61,220,132,.12)" : "rgba(255,77,99,.12)"; c.beginPath(); c.roundRect(X(sp.x) - 120, Y(sp.y) - 34, 240, 68, 16); c.fill(); });
- c.fillStyle = "rgba(255,255,255,.35)"; c.font = "700 20px Inter,system-ui"; c.textAlign = "left"; c.fillText(M.m.map.toUpperCase(), 22, 34);
- if (!ANIM) { // positions de départ
-  const atk = usAttack(); [0, 1, 2, 3, 4].forEach(k => { dot(c, X(lay.atk.x + (k - 2) * .035), Y(lay.atk.y), atk, 1, atk && M.line[k] ? M.line[k].p.nom.slice(0, 3) : ""); dot(c, X(lay.def.x + (k - 2) * .035), Y(lay.def.y), !atk, 1, !atk && M.line[k] ? M.line[k].p.nom.slice(0, 3) : ""); }); return; }
+ const cv = MAPC(); if (!cv || !M || !M.lay) return; const c = cv.getContext("2d"), L = M.lay, N = L.N, X = v => v * MW, Y = v => v * MH;
+ c.fillStyle = "#0a0d18"; c.fillRect(0, 0, MW, MH);
+ // couloirs (sol)
+ c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = "#1a2036"; c.lineWidth = 62;
+ L.sites.forEach(st => { lane(c, [N.atk, st.lobby, st.main, st.site], X, Y); lane(c, [N.midT, st.link, st.site], X, Y); lane(c, [N.def, st.heaven, st.site], X, Y); });
+ lane(c, [N.atk, N.midB, N.mid, N.midT, N.def], X, Y);
+ c.strokeStyle = "#232a45"; c.lineWidth = 50;
+ L.sites.forEach(st => { lane(c, [N.atk, st.lobby, st.main, st.site], X, Y); lane(c, [N.midT, st.link, st.site], X, Y); lane(c, [N.def, st.heaven, st.site], X, Y); });
+ lane(c, [N.atk, N.midB, N.mid, N.midT, N.def], X, Y);
+ c.fillStyle = "#11152a"; L.boxes.forEach(b => c.fillRect(X(b.x), Y(b.y), X(b.w), Y(b.h)));
+ // sites
+ L.sites.forEach(st => { const hot = ANIM && ANIM.pl.target === st && p > ANIM.pl.commit; c.fillStyle = hot ? "rgba(255,201,77,.16)" : "rgba(255,201,77,.08)"; c.strokeStyle = hot ? "rgba(255,201,77,.8)" : "rgba(255,201,77,.4)"; c.lineWidth = 3; c.beginPath(); c.roundRect(X(st.site.x) - 100, Y(st.site.y) - 72, 200, 144, 20); c.fill(); c.stroke();
+  c.fillStyle = "rgba(255,201,77,.9)"; c.font = "900 46px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(st.k, X(st.site.x), Y(st.site.y));
+  c.fillStyle = "rgba(255,255,255,.28)"; c.font = "700 15px Inter,system-ui"; if (st.main !== N.mid) { c.fillText(st.k + " MAIN", X(st.main.x), Y(st.main.y) + 44); c.fillText("HEAVEN " + st.k, X(st.heaven.x), Y(st.heaven.y) - 34); } });
+ c.fillStyle = "rgba(255,255,255,.28)"; c.font = "700 15px Inter,system-ui"; c.textAlign = "center"; if (!L.three) c.fillText("MID", X(N.mid.x) + 60, Y(N.mid.y));
+ const atkUs = usAttack(); [[N.atk, atkUs, "SPAWN ATTAQUE"], [N.def, !atkUs, "SPAWN DÉFENSE"]].forEach(([sp, us, t]) => { c.fillStyle = us ? "rgba(61,220,132,.14)" : "rgba(255,77,99,.14)"; c.beginPath(); c.roundRect(X(sp.x) - 130, Y(sp.y) - 32, 260, 64, 16); c.fill(); c.fillStyle = "rgba(255,255,255,.35)"; c.font = "700 13px Inter,system-ui"; c.fillText(t, X(sp.x), Y(sp.y) + (sp.y > .5 ? 22 : -20)); });
+ c.fillStyle = "rgba(255,255,255,.45)"; c.font = "800 20px Inter,system-ui"; c.textAlign = "left"; c.fillText(M.m.map.toUpperCase(), 22, 34);
+ if (!ANIM) { const sp = (base, k) => ({x: base.x + (k - 2) * .04, y: base.y});
+  [0, 1, 2, 3, 4].forEach(k => { const a = sp(N.atk, k), d = sp(N.def, k); dot(c, X(a.x), Y(a.y), atkUs, atkUs && M.line[k] ? M.line[k].p.nom.slice(0, 4) : ""); dot(c, X(d.x), Y(d.y), !atkUs, !atkUs && M.line[k] ? M.line[k].p.nom.slice(0, 4) : ""); }); return; }
+ // tracés des trajets (légers)
+ ANIM.dots.forEach(d => { const until = d.die != null ? Math.min(p, d.die) : p; c.strokeStyle = d.us ? "rgba(61,220,132,.18)" : "rgba(255,77,99,.16)"; c.lineWidth = 3; c.beginPath(); for (let t = 0; t <= until; t += .02) { const q = posAt(d.wp, t); t === 0 ? c.moveTo(X(q.x), Y(q.y)) : c.lineTo(X(q.x), Y(q.y)); } c.stroke(); });
  // spike
- if (ANIM.spike && p > .62) { const s = ANIM.site, pulse = (Math.sin(performance.now() / 120) + 1) / 2; c.fillStyle = ANIM.atkWins || p < .95 ? `rgba(255,77,99,${.5 + pulse * .5})` : "rgba(80,160,255,.9)"; c.beginPath(); c.arc(X(s.x), Y(s.y) + 40, 11 + pulse * 4, 0, Math.PI * 2); c.fill(); c.font = "700 16px Inter,system-ui"; c.textAlign = "center"; c.fillStyle = "#fff"; c.fillText(ANIM.atkWins ? "SPIKE" : p > .95 ? "DÉFUSÉ" : "SPIKE", X(s.x), Y(s.y) + 76); }
- ANIM.dots.forEach(d => { const dead = d.die != null && p >= d.die, pp = d.die != null ? Math.min(p, d.die) : p, pos = posAt(d.path, pp);
-  if (dead) { const a = Math.max(.25, 1 - (p - d.die) * 2); c.strokeStyle = d.us ? `rgba(61,220,132,${a})` : `rgba(255,77,99,${a})`; c.lineWidth = 4; c.beginPath(); c.moveTo(X(pos.x) - 10, Y(pos.y) - 10); c.lineTo(X(pos.x) + 10, Y(pos.y) + 10); c.moveTo(X(pos.x) + 10, Y(pos.y) - 10); c.lineTo(X(pos.x) - 10, Y(pos.y) + 10); c.stroke(); if (p - d.die < .08) { c.fillStyle = "rgba(255,255,255,.7)"; c.beginPath(); c.arc(X(pos.x), Y(pos.y), 26 * (1 - (p - d.die) / .08), 0, Math.PI * 2); c.fill(); } }
-  else dot(c, X(pos.x), Y(pos.y), d.us, 1, d.name); });
+ const pl = ANIM.pl; if (pl.spike && p > .62) { const st = pl.target.site, pulse = (Math.sin(performance.now() / 110) + 1) / 2, defused = !pl.atkWins && p > .93;
+  c.fillStyle = defused ? "rgba(80,160,255,.95)" : `rgba(255,77,99,${.55 + pulse * .45})`; c.beginPath(); c.arc(X(st.x), Y(st.y) + 44, 12 + pulse * 5, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#fff"; c.font = "800 15px Inter,system-ui"; c.textAlign = "center"; c.fillText(defused ? "DÉFUSÉ" : pl.atkWins && p > .95 ? "BOUM" : "SPIKE POSÉ", X(st.x), Y(st.y) + 80); }
+ // joueurs
+ ANIM.dots.forEach(d => { const dead = d.die != null && p >= d.die, pos = posAt(d.wp, dead ? d.die : p);
+  if (dead) { const a = Math.max(.3, 1 - (p - d.die) * 2); c.strokeStyle = d.us ? `rgba(61,220,132,${a})` : `rgba(255,77,99,${a})`; c.lineWidth = 4; c.beginPath(); c.moveTo(X(pos.x) - 10, Y(pos.y) - 10); c.lineTo(X(pos.x) + 10, Y(pos.y) + 10); c.moveTo(X(pos.x) + 10, Y(pos.y) - 10); c.lineTo(X(pos.x) - 10, Y(pos.y) + 10); c.stroke();
+   if (p - d.die < .07) { c.strokeStyle = "rgba(255,255,255,.8)"; c.lineWidth = 3; c.beginPath(); c.arc(X(pos.x), Y(pos.y), 14 + 40 * (p - d.die) / .07, 0, Math.PI * 2); c.stroke(); } }
+  else dot(c, X(pos.x), Y(pos.y), d.us, d.name); });
 }
-function dot(c, x, y, us, a, name){ c.globalAlpha = a; c.shadowColor = us ? "#3ddc84" : "#ff4d63"; c.shadowBlur = 16; c.fillStyle = us ? "#3ddc84" : "#ff4d63"; c.beginPath(); c.arc(x, y, 13, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0; c.strokeStyle = "#0b0e1a"; c.lineWidth = 3; c.stroke();
- if (name) { c.fillStyle = "#fff"; c.font = "700 16px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(name, x, y - 20); } c.globalAlpha = 1; }
+function dot(c, x, y, us, name){ c.shadowColor = us ? "#3ddc84" : "#ff4d63"; c.shadowBlur = 16; c.fillStyle = us ? "#3ddc84" : "#ff4d63"; c.beginPath(); c.arc(x, y, 13, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0; c.strokeStyle = "#0a0d18"; c.lineWidth = 3; c.stroke();
+ if (name) { c.fillStyle = "rgba(255,255,255,.9)"; c.font = "700 14px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(name, x, y - 19); } }
 // ---------- match : un round à la fois ----------
-const SPEEDS = [["Lent", 2400], ["Normal", 1400], ["Rapide", 650]];
+const SPEEDS = [["Lent", 3200], ["Normal", 2100], ["Rapide", 950]];
 let M = null;
 function startMatch(nm){
  const tact = TACT[pre.tact], line = starters().map(s => ({s, p: P(s.id), k: 0, d: 0, a: 0}));
@@ -393,7 +452,7 @@ function playRound(silent){
  if (boost && w) txt = "📢 " + txt.replace(/^\S+ /, "") + " (après le temps mort)";
  $("#mS").textContent = `${M.sa} - ${M.sb}`; $("#mBar").insertAdjacentHTML("beforeend", `<i class="${w ? "w" : "l"}"></i>`);
  $("#mHist").insertAdjacentHTML("afterbegin", `<div><b>R${M.n}</b> <span class="${w ? "up" : "dn"}">${txt}</span></div>`);
- if (!silent) { moment(cls, `Round ${M.n}`, txt); drawLine(); mapRound(w, Math.min(5, deaths), Math.min(5, kills)); }
+ if (!silent) { const tag = mapRound(w, Math.min(5, deaths), Math.min(5, kills)); moment(cls, `Round ${M.n} · ${tag}`, txt); drawLine(); }
 }
 function step(){
  if (!M || M.paused || M.done) return;
@@ -451,11 +510,14 @@ function advancePlayoffs(){
  const fin = po.series[2]; po.champion = fin.winner; po.finalist = fin.loser === 0; L.phase = "fin";
  const me = L.teams[0], place = sorted().indexOf(me) + 1, won = fin.winner === 0, semi = po.series.slice(0, 2).some(s => s.a === 0 || s.b === 0);
  L.news.push(won ? `🏆 ${C.name} est CHAMPION de la saison ${C.season} ! (+40 crédits)` : `🏆 ${T(fin.winner).nom} remporte la saison ${C.season}.`);
- C.palmares.push({s: C.season, txt: won ? "🏆 Champion" : po.finalist ? "🥈 Finaliste" : semi ? "Demi-finaliste" : `${place}e de la ligue`});
+ const up = C.tier < 2 && (place <= 2 || won), down = !up && C.tier > 0 && place === 8;
+ C.nextTier = C.tier + (up ? 1 : down ? -1 : 0);
+ L.news.push(up ? `⬆️ MONTÉE ! ${C.name} jouera en ${TIERS[C.tier + 1].nom} la saison prochaine !` : down ? `⬇️ Descente : ${C.name} retourne en ${TIERS[C.tier - 1].nom}.` : `➡️ ${C.name} reste en ${tierOf().nom}.`);
+ C.palmares.push({s: C.season, txt: `${tierOf().ico} ${tierOf().nom} · ` + (won ? "🏆 Champion" : po.finalist ? "🥈 Finaliste" : semi ? "Demi-finaliste" : `${place}e de la ligue`) + (up ? " · ⬆️ montée" : down ? " · ⬇️ descente" : "")});
  const b = store.get("best") || {titres: 0, place: 9}; store.set("best", {titres: b.titres + (won ? 1 : 0), place: Math.min(b.place, won ? 1 : place)});
  C.credits += won ? 40 : po.finalist ? 20 : 0;
 }
-function newSeason(){ C.season++; newLeague(); save(); TAB = "accueil"; drawGame(); }
+function newSeason(){ C.season++; if (C.nextTier != null) { C.tier = C.nextTier; C.nextTier = null; } newLeague(); save(); TAB = "accueil"; drawGame(); }
 </script>
 </body>
 </html>
