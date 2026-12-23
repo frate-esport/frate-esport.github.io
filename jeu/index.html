@@ -46,6 +46,7 @@ h1 span{background:linear-gradient(90deg,var(--red),#b04bff,var(--blue));-webkit
 .rx{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:2;font-weight:800;font-size:clamp(28px,5vw,54px);cursor:pointer;text-align:center;padding:20px}
 .rx.hide{display:none}.rx small{font-size:16px;font-weight:500;opacity:.85}
 .tip{color:var(--mut);font-size:13px;margin-top:6px}
+.xr{display:flex;align-items:center;gap:10px;margin:5px 0;font-size:13px;color:var(--mut)}.xr input{flex:1;max-width:220px}.xr b{min-width:28px;color:#fff}
 </style>
 </head>
 <body>
@@ -64,6 +65,7 @@ h1 span{background:linear-gradient(90deg,var(--red),#b04bff,var(--blue));-webkit
   <label>Durée <select id="oDur"><option value="30" selected>30 s</option><option value="60">60 s</option></select></label>
   <label>Son <input type="checkbox" id="oSnd" checked></label>
  </div>
+ <div id="sets" style="text-align:left;margin:14px 0;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)"></div>
  <p class="tip">Astuce : mets le jeu en plein écran (F11) pour plus de place. Échap pour quitter une partie.</p>
  <a class="back" href="../jeux/">← Tous les jeux Fraté</a>
 </div></div>
@@ -103,9 +105,47 @@ const R = () => Math.max(18, Math.min(W, H) * 0.035) * +$("#oSize").value;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const spot = (r) => { const m = r + 30, top = 90; for (let i = 0; i < 40; i++) { const x = rnd(m, W - m), y = rnd(top + r, H - m); if (!G.targets.some(t => Math.hypot(t.x - x, t.y - y) < t.r + r + 20)) return {x, y}; } return {x: rnd(m, W - m), y: rnd(top + r, H - m)}; };
 
+// ---------- réglages perso : sensi Valorant + viseur ----------
+const XH_DEF = {c: "#00ffff", h: 1, t: 1, o: .5, d: 0, z: 2, a: 1, ib: 1, it: 2, il: 6, io: 3, ia: .8, ob: 0, ot: 2, ol: 2, oo: 10, oa: .35};
+const VCOL = ["#ffffff", "#00ff00", "#7fff00", "#dfff00", "#ffff00", "#00ffff", "#ff00ff", "#ff0000"];
+let SET = Object.assign({sens: .35, dpi: 800, lock: false}, store.get("set") || {}), XH = Object.assign({}, XH_DEF, store.get("xhair") || {});
+const saveSet = () => { store.set("set", SET); store.set("xhair", XH); };
+const cm360 = () => (2.54 * 360 / (0.07 * SET.sens * SET.dpi)).toFixed(1);
+function parseCode(code){ const p = code.trim().split(";"); const X = Object.assign({}, XH_DEF, {ob: 1}); let sec = "P";
+ for (let i = 0; i < p.length - 1; i++) { const k = p[i], v = p[i + 1]; if (k === "P" || k === "A" || k === "S") { sec = k; continue; } if (sec !== "P") continue;
+  if (k === "c") { const n = +v; if (n < 8) X.c = VCOL[n]; i++; continue; } if (k === "u") { X.c = "#" + v.slice(0, 6); i++; continue; }
+  const map = {h: "h", t: "t", o: "o", d: "d", z: "z", a: "a", "0b": "ib", "0t": "it", "0l": "il", "0o": "io", "0a": "ia", "1b": "ob", "1t": "ot", "1l": "ol", "1o": "oo", "1a": "oa"};
+  if (map[k] != null && v !== undefined && !isNaN(+v)) { X[map[k]] = +v; i++; } }
+ return X; }
+function toCode(X){ const ci = VCOL.indexOf(X.c.toLowerCase()); return `0;P;${ci >= 0 ? `c;${ci}` : `c;8;u;${X.c.slice(1).toUpperCase()}FF`};h;${X.h};t;${X.t};o;${X.o};d;${X.d};z;${X.z};a;${X.a};0b;${X.ib};0t;${X.it};0l;${X.il};0o;${X.io};0a;${X.ia};1b;${X.ob ? 1 : 0};1t;${X.ot};1l;${X.ol};1o;${X.oo};1a;${X.oa}`; }
+function drawXhair(c, x, y, X, sc = 1){ const lines = (th, len, off, al) => { const r = []; r.push([x - off - len, y - th / 2, len, th], [x + off, y - th / 2, len, th], [x - th / 2, y - off - len, th, len], [x - th / 2, y + off, th, len]); return {r, al}; };
+ const sets = []; if (X.ib) sets.push(lines(X.it * sc, X.il * sc, X.io * sc, X.ia)); if (X.ob) sets.push(lines(X.ot * sc, X.ol * sc, X.oo * sc, X.oa));
+ if (X.d) sets.push({r: [[x - X.z * sc / 2, y - X.z * sc / 2, X.z * sc, X.z * sc]], al: X.a});
+ sets.forEach(S => { S.r.forEach(([a, b, w, h]) => { if (X.h) { c.globalAlpha = X.o * S.al; c.fillStyle = "#000"; c.fillRect(a - X.t * sc, b - X.t * sc, w + 2 * X.t * sc, h + 2 * X.t * sc); } c.globalAlpha = S.al; c.fillStyle = X.c; c.fillRect(a, b, w, h); }); }); c.globalAlpha = 1; }
+function renderSettings(){ const el = $("#sets"); if (!el) return;
+ el.innerHTML = `<h3 style="margin:0 0 8px">🎮 Mes réglages</h3>
+ <div class="opts" style="justify-content:flex-start"><label>Sensi Valorant <input id="sSens" type="number" step="0.001" min="0.01" max="10" value="${SET.sens}" style="width:80px"></label><label>DPI <input id="sDpi" type="number" step="50" min="100" max="25600" value="${SET.dpi}" style="width:80px"></label><label><input type="checkbox" id="sLock" ${SET.lock ? "checked" : ""}> Jouer avec ma sensi</label></div>
+ <p class="tip" style="margin:4px 0 10px">eDPI <b>${Math.round(SET.sens * SET.dpi)}</b> · <b>${cm360()} cm</b> pour un 360°. Avec « Jouer avec ma sensi », la souris est capturée et le viseur bouge comme dans Valorant (désactive l'accélération Windows pour que ce soit fidèle).</p>
+ <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start"><canvas id="xPrev" width="150" height="150" style="position:static;width:150px;height:150px;flex:none;cursor:default;border-radius:12px;border:1px solid rgba(255,255,255,.15)"></canvas>
+ <div style="flex:1;min-width:220px"><div class="opts" style="justify-content:flex-start;margin-bottom:6px">${VCOL.map(cl => `<button class="xcol" data-xc="${cl}" style="width:22px;height:22px;border-radius:6px;border:2px solid ${XH.c.toLowerCase() === cl ? "#fff" : "transparent"};background:${cl};cursor:pointer"></button>`).join("")}<input type="color" id="xC" value="${XH.c}" style="width:34px;height:26px;padding:0"></div>
+ ${[["it", "Épaisseur", 1, 10, 1], ["il", "Longueur", 0, 20, 1], ["io", "Écart", 0, 20, 1], ["ia", "Opacité", 0, 1, .05]].map(([k, n, a, b, st]) => `<label class="xr">${n} <input type="range" data-xk="${k}" min="${a}" max="${b}" step="${st}" value="${XH[k]}"> <b>${XH[k]}</b></label>`).join("")}
+ <div class="opts" style="justify-content:flex-start"><label><input type="checkbox" data-xb="d" ${XH.d ? "checked" : ""}> Point central</label><label><input type="checkbox" data-xb="h" ${XH.h ? "checked" : ""}> Contour</label><label><input type="checkbox" data-xb="ib" ${XH.ib ? "checked" : ""}> Traits intérieurs</label><label><input type="checkbox" data-xb="ob" ${XH.ob ? "checked" : ""}> Traits extérieurs</label></div>
+ <div class="opts" style="justify-content:flex-start"><input id="xCode" placeholder="Colle ton code de viseur Valorant (0;P;c;5;…)" style="flex:1;min-width:200px"><button class="btn alt" id="xImp" style="padding:8px 14px">Importer</button><button class="btn alt" id="xExp" style="padding:8px 14px">Copier mon code</button></div><p class="tip" id="xMsg"></p></div></div>`;
+ const pv = $("#xPrev"), pc = pv.getContext("2d"); pc.fillStyle = "#4a5060"; pc.fillRect(0, 0, 150, 150); pc.fillStyle = "#6d7586"; pc.fillRect(0, 95, 150, 55); drawXhair(pc, 75, 75, XH, 2);
+ const upd = () => { saveSet(); renderSettings(); };
+ $("#sSens").onchange = e => { SET.sens = Math.max(.01, +e.target.value || .35); upd(); }; $("#sDpi").onchange = e => { SET.dpi = Math.max(100, +e.target.value || 800); upd(); }; $("#sLock").onchange = e => { SET.lock = e.target.checked; upd(); };
+ document.querySelectorAll("[data-xc]").forEach(b => b.onclick = () => { XH.c = b.dataset.xc; upd(); }); $("#xC").oninput = e => { XH.c = e.target.value; saveSet(); pc.clearRect(0, 0, 150, 150); pc.fillStyle = "#4a5060"; pc.fillRect(0, 0, 150, 150); pc.fillStyle = "#6d7586"; pc.fillRect(0, 95, 150, 55); drawXhair(pc, 75, 75, XH, 2); };
+ document.querySelectorAll("[data-xk]").forEach(r => r.onchange = () => { XH[r.dataset.xk] = +r.value; upd(); });
+ document.querySelectorAll("[data-xb]").forEach(r => r.onchange = () => { XH[r.dataset.xb] = r.checked ? 1 : 0; upd(); });
+ $("#xImp").onclick = () => { const v = $("#xCode").value; if (!/;P;/.test(v) && !/^0;/.test(v)) { $("#xMsg").textContent = "Code invalide 😕"; return; } XH = parseCode(v); upd(); $("#xMsg").textContent = "Viseur importé ✅"; };
+ $("#xExp").onclick = () => { const code = toCode(XH); (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(() => $("#xMsg").textContent = "Code copié ✅ (colle-le dans Valorant > Viseur > Importer)").catch(() => $("#xMsg").textContent = code); }; }
+// capture de la souris (sensi réelle)
+const pxPerCount = () => 0.07 * SET.sens * W / 103;
+document.addEventListener("pointerlockchange", () => { if (!document.pointerLockElement && G && G.on && SET.lock) stop(true); });
 function start(mode){
  $("#menu").classList.add("hide"); $("#end").classList.add("hide");
  G = {mode, dur: +$("#oDur").value, t0: 0, hits: 0, shots: 0, score: 0, targets: [], react: [], on: false, combo: 0, trackIn: 0, trackTot: 0};
+ if (SET.lock && mode !== "reflex") { mx = W / 2; my = H / 2; try { const pr = cv.requestPointerLock(); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
  if (mode === "reflex") return startReflex();
  let n = 3; $("#cd").textContent = n; $("#cd").classList.remove("hide"); beep(440, .08);
  const iv = setInterval(() => { n--; if (n > 0) { $("#cd").textContent = n; beep(440, .08); } else { clearInterval(iv); $("#cd").classList.add("hide"); beep(880, .12); go(); } }, 700);
@@ -136,8 +176,8 @@ function shoot(x, y){
 }
 const burst = (x, y, c) => { for (let i = 0; i < 16; i++) { const a = rnd(0, Math.PI * 2), s = rnd(2, 7); parts.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, l: 1, c}); } };
 
-cv.addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; });
-cv.addEventListener("pointerdown", e => { mx = e.clientX; my = e.clientY; shoot(e.clientX, e.clientY); });
+cv.addEventListener("pointermove", e => { if (document.pointerLockElement === cv) { const f = pxPerCount(); mx = Math.max(0, Math.min(W, mx + e.movementX * f)); my = Math.max(0, Math.min(H, my + e.movementY * f)); } else { mx = e.clientX; my = e.clientY; } });
+cv.addEventListener("pointerdown", e => { if (document.pointerLockElement !== cv) { mx = e.clientX; my = e.clientY; } shoot(mx, my); });
 addEventListener("keydown", e => { if (e.key === "Escape" && G) { stop(true); } });
 
 function drawTarget(t, hot){
@@ -155,11 +195,7 @@ function bg(){
  for (let x = 0; x < W; x += 60) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
  for (let y = 0; y < H; y += 60) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 }
-function cross(){
- if (mx < 0) return; ctx.strokeStyle = "#7dffb2"; ctx.lineWidth = 2; const g = 5, l = 9;
- ctx.beginPath(); ctx.moveTo(mx - g - l, my); ctx.lineTo(mx - g, my); ctx.moveTo(mx + g, my); ctx.lineTo(mx + g + l, my); ctx.moveTo(mx, my - g - l); ctx.lineTo(mx, my - g); ctx.moveTo(mx, my + g); ctx.lineTo(mx, my + g + l); ctx.stroke();
- ctx.fillStyle = "#7dffb2"; ctx.fillRect(mx - 1, my - 1, 2, 2);
-}
+function cross(){ if (mx < 0) return; drawXhair(ctx, Math.round(mx), Math.round(my), XH, 1); }
 let last = 0;
 function loop(ts = performance.now()){
  cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
@@ -187,7 +223,7 @@ function loop(ts = performance.now()){
 const RANKS = [["Fer", 0], ["Bronze", .15], ["Argent", .3], ["Or", .45], ["Platine", .6], ["Diamant", .72], ["Ascendant", .82], ["Immortel", .91], ["Radiant", .97]];
 const rankOf = p => RANKS.filter(r => p >= r[1]).pop()[0];
 function stop(quit){
- if (!G) return; G.on = false; $("#hud").hidden = true; $("#rx").classList.add("hide");
+ if (!G) return; G.on = false; if (document.pointerLockElement) document.exitPointerLock(); $("#hud").hidden = true; $("#rx").classList.add("hide");
  if (quit) { G = null; $("#menu").classList.remove("hide"); renderModes(); return; }
  const m = G.mode, acc = m === "track" ? Math.round(100 * G.trackIn / Math.max(1, G.trackTot)) : G.shots ? Math.round(100 * G.hits / G.shots) : 0;
  const avg = G.react.length ? Math.round(G.react.reduce((a, b) => a + b, 0) / G.react.length) : 0;
@@ -202,7 +238,7 @@ function stop(quit){
  $("#eRes").innerHTML = cards.map(([b, s]) => `<div><b>${b}</b><small>${s}</small></div>`).join("");
  const rk = rankOf(perf);
  $("#eRank").innerHTML = `<div class="rank">Rang Fraté : ${rk}</div>${better && main ? `<div class="newbest">🏆 Nouveau record !</div>` : old != null ? `<p class="tip">${fmtBest(m, old)}</p>` : ""}`;
- G.share = `🎯 Fraté Aim · ${MODES[m].nom} : ${cards[0][0]} (${cards[0][1]})${m !== "reflex" && m !== "track" ? ` · ${acc} % de précision` : ""} · Rang ${rk}\nhttps://frate-esport.github.io/jeu/`;
+ G.share = `🎯 Fraté Aim · ${MODES[m].nom} : ${cards[0][0]} (${cards[0][1]})${m !== "reflex" && m !== "track" ? ` · ${acc} % de précision` : ""} · Rang ${rk}\n🖱️ Sensi ${SET.sens} · ${SET.dpi} DPI (eDPI ${Math.round(SET.sens * SET.dpi)})${SET.lock ? "" : " (souris libre)"}\n➕ Viseur : ${toCode(XH)}\nhttps://frate-esport.github.io/jeu/`;
  G.lastMode = m; $("#eCopied").textContent = "";
  $("#end").classList.remove("hide"); beep(better ? 990 : 520, .2, "triangle", .06);
 }
@@ -225,6 +261,7 @@ function startReflex(){
  setWait(); loop();
 }
 loop();
+renderSettings();
 </script>
 </body>
 </html>
