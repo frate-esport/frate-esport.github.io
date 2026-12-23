@@ -293,6 +293,7 @@ const diffB = () => DIFF[C.diff || "difficile"].b;
 const tOvr = t => t.me ? teamOvr() : t.base + diffB() + (t.worlds ? diffB() * .25 : 0);
 const sorted = () => C.league.teams.filter(t => !t.worlds).sort((a, b) => b.pts - a.pts || (b.rp - b.rc) - (a.rp - a.rc) || b.rp - a.rp);
 const done13 = (a, b) => (a >= 13 || b >= 13) && Math.abs(a - b) >= 2; // premier à 13 ; à partir de 12-12, prolongations : 2 rounds d'écart
+const TACK = .55; // échelle de l'avantage d'équipe dans les duels (calibrée)
 const pRound = (oA, oB, ta) => 1 / (1 + Math.exp(-((oA + ta.a - oB) + rnd(-6, 6) * ta.v) / 13));
 const dayForm = () => rnd(-6, 6); // forme du jour : chaque équipe peut être dans un bon ou un mauvais soir
 function sim(oA, oB, ta = TACT.equilibre){ oA += dayForm(); oB += dayForm(); let a = 0, b = 0; const rounds = []; while (!done13(a, b) && a + b < 40) { const w = Math.random() < pRound(oA, oB, ta); w ? a++ : b++; rounds.push(w); } return {a, b, rounds}; }
@@ -567,18 +568,77 @@ function plan(su, ourDeaths, theirDeaths, win){
  const atkAlive = atk.filter(d => d.die == null || d.die > .62).length, atkWins = (win && atkUs) || (!win && !atkUs);
  return {target, atk, def, spike: atkAlive > 0 && (atkWins || Math.random() < .55), atkWins, style, commit};
 }
+// ---------- moteur tactique : murs, chemins réels, vision et duels ----------
+const GC = 10, GW = Math.ceil(MW / GC), GH = Math.ceil(MH / GC), GRID = {}, PCACHE = {};
+function buildGrid(){ const L = M.lay; if (!L || !L.img) return null; if (GRID[L.key]) return GRID[L.key]; const im = MAP_IMG[L.key]; if (!im || !im.complete || !im.naturalWidth) return null;
+ const cv = document.createElement("canvas"); cv.width = MW; cv.height = MH; const x = cv.getContext("2d"); x.fillStyle = "#000"; x.fillRect(0, 0, MW, MH); const b = L.box; x.drawImage(im, b.ox, b.oy, b.dw, b.dh);
+ let d; try { d = x.getImageData(0, 0, MW, MH).data; } catch (e) { return null; } const g = new Uint8Array(GW * GH);
+ for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) { let n = 0; for (const [ox, oy] of [[5, 5], [2, 2], [8, 2], [2, 8], [8, 8]]) { const px = Math.min(MW - 1, gx * GC + ox), py = Math.min(MH - 1, gy * GC + oy), i = (py * MW + px) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 > 36) n++; } g[gy * GW + gx] = n >= 3 ? 1 : 0; }
+ GRID[L.key] = g; return g; }
+const cellOf = p => [Math.max(0, Math.min(GW - 1, Math.floor(p.x * MW / GC))), Math.max(0, Math.min(GH - 1, Math.floor(p.y * MH / GC)))];
+const walk = (g, x, y) => x >= 0 && y >= 0 && x < GW && y < GH && g[y * GW + x] === 1;
+function snap(g, c){ if (walk(g, c[0], c[1])) return c; for (let r = 1; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) if (Math.abs(dx) === r || Math.abs(dy) === r) if (walk(g, c[0] + dx, c[1] + dy)) return [c[0] + dx, c[1] + dy]; return c; }
+function losCells(g, a, b){ const ax = a.x * MW / GC, ay = a.y * MH / GC, bx = b.x * MW / GC, by = b.y * MH / GC, n = Math.ceil(Math.hypot(bx - ax, by - ay) * 2); for (let i = 1; i < n; i++) { const t = i / n; if (!walk(g, Math.floor(ax + (bx - ax) * t), Math.floor(ay + (by - ay) * t))) return false; } return true; }
+function astar(g, s, e){ const key = s + "|" + e; if (PCACHE[key]) return PCACHE[key]; const N = GW * GH, gs = new Float32Array(N).fill(1e9), came = new Int32Array(N).fill(-1), open = [], si = s[1] * GW + s[0], ei = e[1] * GW + e[0];
+ const h = i => { const x = i % GW, y = (i / GW) | 0, dx = Math.abs(x - e[0]), dy = Math.abs(y - e[1]); return Math.max(dx, dy) + .41 * Math.min(dx, dy); };
+ const push = (i, f) => { open.push([f, i]); let k = open.length - 1; while (k > 0) { const p = (k - 1) >> 1; if (open[p][0] <= open[k][0]) break; [open[p], open[k]] = [open[k], open[p]]; k = p; } };
+ const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let k = 0; for (;;) { const l = 2 * k + 1, r = l + 1; let m = k; if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r; if (m === k) break; [open[m], open[k]] = [open[k], open[m]]; k = m; } } return top; };
+ gs[si] = 0; push(h(si), si); const closed = new Uint8Array(N); let it = 0;
+ while (open.length && it++ < 20000) { const [, i] = pop(); if (i === ei) break; if (closed[i]) continue; closed[i] = 1; const x = i % GW, y = (i / GW) | 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (!walk(g, nx, ny)) continue; if (dx && dy && (!walk(g, x + dx, y) || !walk(g, x, y + dy))) continue; const j = ny * GW + nx, c = gs[i] + (dx && dy ? 1.414 : 1); if (c < gs[j]) { gs[j] = c; came[j] = i; push(c + h(j), j); } } }
+ if (came[ei] < 0 && si !== ei) return PCACHE[key] = null; const cells = []; for (let i = ei; i !== -1; i = came[i]) { cells.push([i % GW, (i / GW) | 0]); if (i === si) break; } cells.reverse();
+ const pts = cells.map(([x, y]) => ({x: (x + .5) * GC / MW, y: (y + .5) * GC / MH})), out = [pts[0]]; let k = 0; // lissage : on garde les coins
+ while (k < pts.length - 1) { let j = pts.length - 1; while (j > k + 1 && !losCells(g, pts[k], pts[j])) j--; out.push(pts[j]); k = j; } return PCACHE[key] = out; }
+// transforme un trajet (waypoints horodatés) en trajet qui suit vraiment les couloirs
+function pathify(g, wp){ if (!g) return wp; const out = [[wp[0][0], wp[0][1]]];
+ for (let i = 0; i < wp.length - 1; i++) { const [ta, a] = wp[i], [tb, b] = wp[i + 1], sa = snap(g, cellOf(a)), sb = snap(g, cellOf(b)), path = astar(g, sa, sb); if (!path || path.length < 2) { out.push([tb, b, 1]); continue; }
+  const pts = [a, ...path.slice(1, -1), b], segs = []; let tot = 0; for (let k = 1; k < pts.length; k++) { const l = Math.hypot(pts[k].x - pts[k - 1].x, pts[k].y - pts[k - 1].y); segs.push(l); tot += l; }
+  let acc = 0; for (let k = 1; k < pts.length; k++) { acc += segs[k - 1]; out.push([ta + (tb - ta) * (tot ? acc / tot : 1), pts[k], 1]); } }
+ return out; }
+// un round complet simulé : déplacements, smokes, contacts, duels, spike
+function simRound(su, edge){
+ const pl = plan(su, 0, 0, true), L = M.lay, g = buildGrid(), atkUs = su.atkUs, T = pl.target;
+ const ourR = M.line.map(l => ovrOf(l.s) + (l.p.aim - l.p.base) * .3 + (l.p.clutch - l.p.base) * .2), ourAvg = ourR.reduce((a, b) => a + b, 0) / ourR.length;
+ const thR = (M.ol || []).map(o => (M.opp.roster && M.opp.roster.find(r => r.nom === o.nom) || {ovr: tOvr(M.opp)}).ovr), thAvg = thR.length ? thR.reduce((a, b) => a + b, 0) / thR.length : 0;
+ const mk = (d, k, side) => { const us = side === "atk" ? atkUs : !atkUs; return {side, us, k, role: d.role, wp: pathify(g, d.wp), alive: true, die: null, kills: 0, r: us ? (ourR[k] || ourAvg) - ourAvg : (thR[k] || thAvg) - thAvg}; };
+ const A = pl.atk.map((d, k) => mk(d, k, "atk")), D = pl.def.map((d, k) => mk(d, k, "def")), ALL = [...A, ...D];
+ const smokes = [], sp = (p, t0) => smokes.push({x: p.x + rnd(-.01, .01), y: p.y + rnd(-.01, .01), r: .042, t0, t1: t0 + .3});
+ if (su.ub !== "eco" || su.tb !== "eco") { const ch = [pen(T.def), T.link && T.link.length > 1 ? pen(T.link) : null].filter(Boolean); ch.forEach(p => sp(p, Math.max(.05, pl.commit - .03))); }
+ const smoked = (a, b, t) => smokes.some(s => t >= s.t0 && t <= s.t1 && segDist(s, a, b) < s.r);
+ const kills = [], cool = {}; let planted = false, plantT = null, endT = null, atkWin = null, first = null; const STEP = .004;
+ for (let t = 0; t <= 1.001 && endT == null; t += STEP) {
+  const pos = new Map(); ALL.forEach(a => { if (a.alive) pos.set(a, posAt(a.wp, t)); });
+  const busy = new Set();
+  for (const a of A) { if (!a.alive || busy.has(a)) continue; for (const d of D) { if (!d.alive || busy.has(d) || busy.has(a)) continue; const pa = pos.get(a), pd = pos.get(d), dist = Math.hypot(pa.x - pd.x, pa.y - pd.y); if (dist > .32) continue;
+   const ck = a.k + "-" + d.k; if (cool[ck] && t - cool[ck] < .02) continue; if (g && !losCells(g, pa, pd)) continue; if (smoked(pa, pd, t)) continue; cool[ck] = t;
+   if (Math.random() < .1 && dist > .14) continue; // pas toujours d'engagement immédiat
+   const mates = (arr, me, p) => arr.filter(x => x !== me && x.alive && pos.get(x) && Math.hypot(pos.get(x).x - p.x, pos.get(x).y - p.y) < .08).length;
+   let lg = (a.r - d.r) * .5 + (a.us ? edge : -edge) * .55;
+   const moving = t < pl.commit + .25; if (moving) lg -= 3.4; // le défenseur tient l'angle
+   if (t >= pl.commit && t <= pl.commit + .1) lg += 1.8; // utilitaires d'entrée (flash)
+   lg += (mates(A, a, pa) - mates(D, d, pd)) * 1.2; if (planted && t > plantT) lg += .6; // post-plant : l'attaque tient le spike
+   const pA = 1 / (1 + Math.exp(-lg / 5)), aw = Math.random() < pA, win = aw ? a : d, lose = aw ? d : a;
+   lose.alive = false; lose.die = t + .006; win.kills++; kills.push({t: t + .006, k: win, v: lose, from: pos.get(win), to: pos.get(lose)}); if (!first) first = {k: win, v: lose}; busy.add(a); busy.add(d); } }
+  const aA = A.filter(x => x.alive), aD = D.filter(x => x.alive);
+  if (!planted && t >= pl.commit && t < .8) { const c = aA.find(x => { const p = pos.get(x); return p && Math.hypot(p.x - T.site.x, p.y - T.site.y) < .06; }); if (c) { planted = true; plantT = t + .03; } }
+  if (!aA.length) { endT = t + .01; atkWin = false; } else if (!aD.length) { endT = t + .01; atkWin = true; } else if (planted && t >= plantT + .3) { endT = t; atkWin = true; } else if (!planted && t >= .85) { endT = t; atkWin = false; }
+ }
+ if (endT == null) { endT = 1; atkWin = planted; }
+ return {w: atkWin === atkUs, atkWin, pl, A, D, kills, planted, plantT, endT: Math.min(1, endT), smokes, first, target: T}; }
+function segDist(c, a, b){ const vx = b.x - a.x, vy = b.y - a.y, l2 = vx * vx + vy * vy || 1e-9, t = Math.max(0, Math.min(1, ((c.x - a.x) * vx + (c.y - a.y) * vy) / l2)); return Math.hypot(a.x + vx * t - c.x, a.y + vy * t - c.y); }
 function mapInit(){ cancelAnimationFrame(mapRaf); M.lay = layout(M.m.map); ANIM = null; drawMap(0); }
-function mapRound(su, win, ourDeaths, theirDeaths){
- const pl = plan(su, ourDeaths, theirDeaths, win), atkUs = su.atkUs, dur = SPEEDS[M.speed][1];
+function mapRound(su, R){
+ const pl = R.pl, atkUs = su.atkUs; pl.spike = R.planted; pl.plantT = R.plantT; pl.atkWins = R.atkWin; R.A.forEach((a, k) => { pl.atk[k].wp = a.wp; pl.atk[k].die = a.die; }); R.D.forEach((a, k) => { pl.def[k].wp = a.wp; pl.def[k].die = a.die; });
+ const T = Math.min(1, R.endT + .06), dur = SPEEDS[M.speed][1] * Math.max(.55, T);
  const lbl = (us, k) => us && M.line[k] ? M.line[k].p.nom.slice(0, 4) : (!us && M.opp.roster ? M.opp.roster[k].nom.slice(0, 4) : "");
- ANIM = {t0: performance.now(), dur, pl, dots: [...pl.atk.map((d, k) => ({...d, us: atkUs, name: lbl(atkUs, k)})), ...pl.def.map((d, k) => ({...d, us: !atkUs, name: lbl(!atkUs, k)}))]};
+ ANIM = {t0: performance.now(), dur, T, R, pl, dots: [...pl.atk.map((d, k) => ({...d, us: atkUs, name: lbl(atkUs, k)})), ...pl.def.map((d, k) => ({...d, us: !atkUs, name: lbl(!atkUs, k)}))]};
  const ST = {rush: "rush", slow: "jeu lent", split: "split", default: "default"};
  $("#mSide").textContent = atkUs ? `Tu attaques ⚔️ · ${ST[pl.style]} sur ${pl.target.k}${su.stack !== "default" ? ` · défense adverse : ${su.stack === "retake" ? "retake" : "stack " + su.stack}` : ""}` : `Tu défends 🛡️ · ${su.stack === "default" ? "default" : su.stack === "retake" ? "retake" : "stack " + su.stack} · l'adversaire attaque ${pl.target.k} (${ST[pl.style]})`;
- cancelAnimationFrame(mapRaf); const loop = () => { if (!ANIM || !M) return; const p = Math.min(1, (performance.now() - ANIM.t0) / ANIM.dur); drawMap(p);
-  if (M.pending) { const pl = ANIM.pl, ph = p < pl.commit ? "Les équipes se placent…" : p < .62 ? `⚔️ Engagement sur ${pl.target.k}…` : pl.spike ? "💣 Spike posé !" : "🔫 Derniers duels…"; if (ph !== ANIM.ph) { ANIM.ph = ph; const ev = $("#mMom .ev"); if (ev) ev.textContent = ph; } } if (p < 1) mapRaf = requestAnimationFrame(loop); }; loop();
+ cancelAnimationFrame(mapRaf); const loop = () => { if (!ANIM || !M) return; const pr = Math.min(1, (performance.now() - ANIM.t0) / ANIM.dur), p = pr * ANIM.T; drawMap(p);
+  if (M.pending) { const pl = ANIM.pl, ph = p < pl.commit ? "Les équipes se placent…" : pl.spike && p >= pl.plantT ? "💣 Spike posé !" : `⚔️ Engagement sur ${pl.target.k}…`; if (ph !== ANIM.ph) { ANIM.ph = ph; const ev = $("#mMom .ev"); if (ev) ev.textContent = ph; } } if (pr < 1) mapRaf = requestAnimationFrame(loop); }; loop();
  return atkUs ? `on attaque ${pl.target.k}` : `on défend (attaque adverse sur ${pl.target.k})`;
 }
-function posAt(wp, t){ if (t <= wp[0][0]) return wp[0][1]; for (let i = 0; i < wp.length - 1; i++) { const [ta, a] = wp[i], [tb, b] = wp[i + 1]; if (t <= tb) { const u = (t - ta) / Math.max(.001, tb - ta), e = u * u * (3 - 2 * u); return {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e}; } } return wp[wp.length - 1][1]; }
+function posAt(wp, t){ if (t <= wp[0][0]) return wp[0][1]; for (let i = 0; i < wp.length - 1; i++) { const [ta, a] = wp[i], [tb, b] = wp[i + 1]; if (t <= tb) { const u = (t - ta) / Math.max(.001, tb - ta), e = wp[i + 1][2] ? u : u * u * (3 - 2 * u); return {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e}; } } return wp[wp.length - 1][1]; }
 function lane(c, pts, X, Y){ c.beginPath(); c.moveTo(X(pts[0].x), Y(pts[0].y)); pts.slice(1).forEach(q => c.lineTo(X(q.x), Y(q.y))); c.stroke(); }
 function drawMap(p){
  const cv = MAPC(); if (!cv || !M || !M.lay) return; const c = cv.getContext("2d"), L = M.lay, N = L.N, X = v => v * MW, Y = v => v * MH;
@@ -609,9 +669,11 @@ function drawMap(p){
  // tracés des trajets (légers)
  ANIM.dots.forEach(d => { const until = d.die != null ? Math.min(p, d.die) : p; c.strokeStyle = d.us ? "rgba(61,220,132,.18)" : "rgba(255,77,99,.16)"; c.lineWidth = 3; c.beginPath(); for (let t = 0; t <= until; t += .02) { const q = posAt(d.wp, t); t === 0 ? c.moveTo(X(q.x), Y(q.y)) : c.lineTo(X(q.x), Y(q.y)); } c.stroke(); });
  // spike
- const pl = ANIM.pl; if (pl.spike && p > .62) { const st = pl.target.site, pulse = (Math.sin(performance.now() / 110) + 1) / 2, defused = !pl.atkWins && p > .93;
+ if (ANIM.R) { ANIM.R.smokes.forEach(s => { if (p < s.t0 || p > s.t1) return; const a = Math.min(1, (p - s.t0) / .02, (s.t1 - p) / .03); const gr = c.createRadialGradient(X(s.x), Y(s.y), 0, X(s.x), Y(s.y), X(s.r)); gr.addColorStop(0, `rgba(190,200,220,${.85 * a})`); gr.addColorStop(.75, `rgba(150,160,185,${.7 * a})`); gr.addColorStop(1, "rgba(150,160,185,0)"); c.fillStyle = gr; c.beginPath(); c.arc(X(s.x), Y(s.y), X(s.r), 0, Math.PI * 2); c.fill(); });
+  ANIM.R.kills.forEach(e => { if (p < e.t - .012 || p > e.t + .03) return; const a = 1 - Math.max(0, p - e.t) / .03; c.strokeStyle = e.k.us ? `rgba(120,255,170,${a})` : `rgba(255,120,130,${a})`; c.lineWidth = 3; c.setLineDash([10, 6]); c.beginPath(); c.moveTo(X(e.from.x), Y(e.from.y)); c.lineTo(X(e.to.x), Y(e.to.y)); c.stroke(); c.setLineDash([]); }); }
+ const pl = ANIM.pl; if (pl.spike && p > (pl.plantT || .62)) { const st = pl.target.site, pulse = (Math.sin(performance.now() / 110) + 1) / 2, defused = !pl.atkWins && p >= ANIM.T - .07;
   c.fillStyle = defused ? "rgba(80,160,255,.95)" : `rgba(255,77,99,${.55 + pulse * .45})`; c.beginPath(); c.arc(X(st.x), Y(st.y) + 44, 12 + pulse * 5, 0, Math.PI * 2); c.fill();
-  c.fillStyle = "#fff"; c.font = "800 15px Inter,system-ui"; c.textAlign = "center"; c.fillText(defused ? "DÉFUSÉ" : pl.atkWins && p > .95 ? "BOUM" : "SPIKE POSÉ", X(st.x), Y(st.y) + 80); }
+  c.fillStyle = "#fff"; c.font = "800 15px Inter,system-ui"; c.textAlign = "center"; c.fillText(defused ? "DÉFUSÉ" : pl.atkWins && p >= ANIM.T - .06 ? "BOUM" : "SPIKE POSÉ", X(st.x), Y(st.y) + 80); }
  // joueurs
  ANIM.dots.forEach(d => { const dead = d.die != null && p >= d.die, pos = posAt(d.wp, dead ? d.die : p);
   if (dead) { const a = Math.max(.3, 1 - (p - d.die) * 2); c.strokeStyle = d.us ? `rgba(61,220,132,${a})` : `rgba(255,77,99,${a})`; c.lineWidth = 4; c.beginPath(); c.moveTo(X(pos.x) - 10, Y(pos.y) - 10); c.lineTo(X(pos.x) + 10, Y(pos.y) + 10); c.moveTo(X(pos.x) + 10, Y(pos.y) - 10); c.lineTo(X(pos.x) - 10, Y(pos.y) + 10); c.stroke();
@@ -1357,21 +1419,21 @@ function playRound(silent){
  const boost = M.boost > 0 ? 3 : 0; if (M.boost > 0) M.boost--;
  const su = roundSetup(); M.last = su;
  const svm = M.sv && M.sv.k === "ping" ? rnd(-4, 4) : M.sv && M.sv.k === "top" ? .5 : 0, clutchM = (M.sa >= 10 || M.sb >= 10) ? (moral() - 50) / 25 : 0;
- const w = Math.random() < pRound(teamOvr() + boost + M.df + su.mod + M.mm + svm + clutchM, tOvr(M.opp), M.tact); w ? M.sa++ : M.sb++; M.n++; (M.rlog = M.rlog || []).push({w, atk: usAttack(M.n), ub: su.ub, tb: su.tb}); economy(w);
- const L = M.line, wsum = L.reduce((x, l) => x + l.p.aim + l.s.form * 2, 0);
- const pickW = () => { let x = Math.random() * wsum; for (const l of L) { x -= l.p.aim + l.s.form * 2; if (x <= 0) return l; } return L[0]; };
- const kills = w ? Math.round(rnd(3, 5)) : Math.round(rnd(0, 3)), deaths = w ? Math.round(rnd(0, 3)) : Math.round(rnd(3, 5)), cnt = {};
- for (let k = 0; k < kills; k++) { const l = pickW(); l.k++; cnt[l.p.nom] = (cnt[l.p.nom] || 0) + 1; }
- for (let k = 0; k < deaths; k++) { pick(L).d++; pick(M.ol).k++; }
- for (let k = 0; k < kills; k++) pick(M.ol).d++; for (let k = 0; k < Math.round(deaths * .6); k++) pick(M.ol).a++;
- for (let k = 0; k < Math.round(kills * .6); k++) pick(L).a++;
- const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], x = Math.random();
+ const edge = (teamOvr() + boost + M.df + su.mod + M.mm + svm + clutchM - tOvr(M.opp) + M.tact.a) * TACK;
+ const R = simRound(su, edge), w = R.w; w ? M.sa++ : M.sb++; M.n++; (M.rlog = M.rlog || []).push({w, atk: usAttack(M.n), ub: su.ub, tb: su.tb}); economy(w);
+ const L = M.line, cnt = {}, agUs = a => L[a.k], agTh = a => M.ol[a.k];
+ R.kills.forEach(e => { if (e.k.us) { const l = agUs(e.k); if (l) { l.k++; cnt[l.p.nom] = (cnt[l.p.nom] || 0) + 1; } const o = agTh(e.v); if (o) o.d++; const as = (e.k.side === "atk" ? R.A : R.D).filter(x => x !== e.k && (x.alive || x.die > e.t - .05)); if (as.length && Math.random() < .55) { const l2 = agUs(pick(as)); if (l2) l2.a++; } }
+  else { const o = agTh(e.k); if (o) o.k++; const l = agUs(e.v); if (l) l.d++; if (Math.random() < .55) { const o2 = pick(M.ol); if (o2 && o2 !== o) o2.a++; } } });
+ const kills = R.kills.filter(e => e.k.us).length, deaths = R.kills.filter(e => !e.k.us).length;
+ const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0], x = Math.random(); M.sim = R;
  let txt, cls = w ? "w" : "l";
  if (top && top[1] >= 5) { txt = `💥 ACE de ${top[0]} !`; cls = "h"; }
  else if (w && top && top[1] === 4) { txt = `🔥 4K de ${top[0]} !`; cls = "h"; }
- else if (w && x < .12) { txt = `🧠 Clutch 1v${2 + Math.floor(Math.random() * 3)} de ${pick(L).p.nom} !`; cls = "h"; }
- else if (w) txt = pick([`⚔️ ${top ? top[0] : pick(L).p.nom} ouvre le round`, "💣 Spike posé et défendu", "🛡️ Retake réussi", `🎯 ${top ? top[0] + " enchaîne " + top[1] + " kills" : "Bonne coordination"}`, "✅ Exécution propre sur le site"]);
- else { const e = pick(M.opp.roster || [{nom: M.opp.nom}]).nom; txt = pick([`💀 ${e} sort ${pick(L).p.nom} au first blood`, `❌ ${M.opp.nom} prend le site`, "⏱️ Défuse raté de peu", "😬 Eco perdu", `🔥 ${e} fait un multi-kill`, `🧠 Clutch adverse de ${e}`]); }
+ else { const fb = R.first, nmA = a => a.us ? (L[a.k] ? L[a.k].p.nom : "?") : (M.ol[a.k] ? M.ol[a.k].nom : "?"), mine = (R.atkWin ? R.A : R.D), alive = mine.filter(a => a.alive);
+  const clutch = (() => { const side = w ? (atkUsNow => atkUsNow)(su.atkUs) : null; const ours = (su.atkUs ? R.A : R.D), theirs = (su.atkUs ? R.D : R.A); let solo = null; for (const e of R.kills) { const oa = ours.filter(a => a.die == null || a.die > e.t), ta = theirs.filter(a => a.die == null || a.die > e.t); if (oa.length === 1 && ta.length >= 2 && !solo) solo = {a: oa[0], n: ta.length}; } return w && solo && solo.a.alive ? solo : null; })();
+  if (clutch) { txt = `🧠 Clutch 1v${clutch.n} de ${nmA(clutch.a)} !`; cls = "h"; }
+  else if (w) txt = R.atkWin === su.atkUs && R.planted && su.atkUs ? `💣 Spike posé sur ${R.target.k} et défendu${fb ? ` · first blood ${nmA(fb.k)}` : ""}` : su.atkUs ? `✅ Exécution sur ${R.target.k} : ${kills} kills${fb && fb.k.us ? `, ouverture de ${nmA(fb.k)}` : ""}` : (R.planted ? `🛡️ Retake réussi sur ${R.target.k}, spike défusé !` : `🛡️ Défense solide sur ${R.target.k}${fb && fb.k.us ? ` · first blood ${nmA(fb.k)}` : ""}`);
+  else txt = !su.atkUs && R.planted ? `💥 Spike explosé sur ${R.target.k}` : su.atkUs && !R.planted && alive.length === 0 ? `❌ L'attaque sur ${R.target.k} est repoussée${fb && !fb.k.us ? ` (first blood ${nmA(fb.k)})` : ""}` : su.atkUs && !R.planted ? "⏱️ Temps écoulé : pas de plant" : `❌ ${M.opp.nom} prend ${R.target.k}${fb && !fb.k.us ? ` · first blood ${nmA(fb.k)}` : ""}`; }
  if (boost && w) txt = "📢 " + txt.replace(/^\S+ /, "") + " (après le temps mort)";
  if (M.sv && M.sv.k === "crash" && !M.crashed && M.n >= 4 && Math.random() < .2) { M.crashed = true; txt = "⚠️ Crash serveur ! Pause technique, tout le monde se reconnecte… " + txt; cls = "h"; M.sv.ms = Math.round(rnd(60, 110)); }
  const sa = M.sa, sb = M.sb, n = M.n; let tag = "";
@@ -1380,7 +1442,7 @@ function playRound(silent){
   $("#mHist").insertAdjacentHTML("afterbegin", `<div><b>R${n}</b> <span class="${w ? "up" : "dn"}">${txt}</span></div>`);
   if (!silent && M && !M.done) { moment(cls, `Round ${n} · ${tag} · ${w ? "round gagné ✅" : "round perdu ❌"}`, txt); drawLine(); drawCoach(); } };
  if (silent) return reveal();
- tag = mapRound(su, w, Math.min(5, deaths), Math.min(5, kills));
+ tag = mapRound(su, R);
  moment("", `Round ${n} · ${tag} · ${BUY[su.ub].nom} vs ${BUY[su.tb].nom}`, "Les équipes se placent…");
  M.pending = {reveal}; clearTimeout(M.revealT); M.revealT = setTimeout(reveal, ANIM ? ANIM.dur : 0);
 }
