@@ -284,7 +284,7 @@ const tierOf = () => TIERS[C.tier ?? 1];
 // équipes de remplacement quand tu prends la place d'une équipe du circuit
 const FILL = [["Grenoble Echo", 78], ["Rennes Comet", 85], ["Monaco Royale", 92]];
 function newLeague(){
- if (C.tier == null) C.tier = 0;
+ if (C.tier == null) C.tier = 0; applyWprog();
  const shift = 0;
  worldInit(); const teams = [{nom: C.name, me: true}, ...C.world.tiers[C.tier].map(t => { const base = t.base + rnd(-1, 1); return {nom: t.nom, base, frate: t.frate, roster: aiRoster({...t, base})}; })].map((t, i) => ({...t, i, j: 0, v: 0, d: 0, rp: 0, rc: 0, pts: 0, form: []}));
  const pool = MAPS.slice().sort(() => Math.random() - .5).slice(0, 7);
@@ -319,7 +319,7 @@ function toast(t){ modal(`<p>${t}</p><div class="row" style="margin-top:12px"><b
 let D = {sel: [], filter: ""};
 $("#bNew").onclick = () => store.get("career") ? confirmBox("Une carrière est déjà sauvegardée. La remplacer ?", startDraft) : startDraft();
 function startDraft(){ D = {sel: [], filter: ""}; C = {name: ($("#tName").value || "Fraté All-Stars").trim(), credits: BUDGET, squad: [], season: 1, tier: 0, league: null, palmares: []}; drawDraft(); show("vDraft"); }
-$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); });
+$("#bCont").onclick = () => { C = store.get("career"); if (!C) return; addCustom(C.custom); applyWprog(); C.squad = C.squad.filter(s => P(s.id)); if (C.tier == null) C.tier = 1; C.league.teams.forEach(t => { if (!t.me && !t.roster) t.roster = mkRoster(t.nom, t.base); });
  [C.league.br, C.league.po, C.league.wo, C.league.grp].forEach(b => { if (b && b.cur) { const i = b.series.findIndex(x => x.label === b.cur.label); if (i >= 0) b.series[i] = b.cur; } });
  if (!C.league.plan) { newLeague(); C.league.news.push("🔄 Mise à jour : le circuit passe au format VCT (Kickoff, Masters, Champions…). Ta saison repart au début, tu gardes tes joueurs et tes crédits."); save(); } go(); };
 $("#hReset").onclick = e => { e.preventDefault(); confirmBox("Effacer ta carrière et recommencer ?", () => { store.del("career"); C = null; refreshStart(); $("#hReset").classList.add("hide"); show("vStart"); }); };
@@ -1269,6 +1269,15 @@ function vSocial(){ const F = (C.feed || []).slice().reverse(), mine = F.filter(
   else if (thanks) { addFans(30 + fans() * .01); C.credits += 2; res = "La commu adore : +fans et un petit pic de merch (+2 cr)."; }
   else { addFans(8); res = "Post publié, quelques réactions."; }
   C.feed = (C.feed || []).concat({u: handleOf(), off: true, t: esc, l: likes, s: C.season}).slice(-40); if (trash || who || thanks) tweet(trash ? `Le post de ${C.name} 😭😭` : who ? `Le message de ${C.name} pour ${who.nom} ❤️` : `${C.name} toujours proche de ses fans 🙌`); C.posted = true; save(); vSocial(); $("#soRes").textContent = res; }; }
+// ---------- évolution des joueurs qui ne sont pas chez toi (Fraté, agents libres…) ----------
+function applyWprog(){ const W = (C && C.wprog) || {}; POOL.forEach(p => { if (p.base0 == null) { p.base0 = p.base; p.aim0 = p.aim; p.util0 = p.util; p.clutch0 = p.clutch; } const d = W[p.id] || 0; p.base = clamp(p.base0 + d, 50, 99); p.aim = clamp(p.aim0 + d, 50, 99); p.util = clamp(p.util0 + d, 50, 99); p.clutch = clamp(p.clutch0 + d, 50, 99); }); }
+const wAge = p => 18 + hash(p.id + "age") % 9 + (C.season - 1);
+function evolveWorld(){ C.wprog = C.wprog || {}; const mine = new Set(C.squad.map(s => s.id)), news = [];
+ POOL.forEach(p => { if (mine.has(p.id) || p.team === "academy" || p.team === "pret") return; const a = wAge(p), d = a < 22 ? rnd(.5, 3) : a < 27 ? rnd(-.5, 2) : a < 30 ? rnd(-1.2, 1) : rnd(-2.5, .3), cur = C.wprog[p.id] || 0, cap = potOf({...p, base: p.base0}) - p.base0;
+  const nv = Math.max(-12, Math.min(cap, cur + Math.round(d))); if (nv !== cur) { C.wprog[p.id] = nv; if (!p.pro && !p.fict && p.team !== "libre" && Math.abs(nv - cur) >= 1) news.push(`${nv > cur ? "📈" : "📉"} ${p.nom} (${p.tname}) : ${p.base0 + cur} → ${p.base0 + nv}`); } });
+ applyWprog();
+ if (C.world) C.world.tiers.forEach(l => l.forEach(t => { if (!t.frate) return; const ps = POOL.filter(p => p.team === t.frate && !mine.has(p.id)).sort((a, b) => b.base - a.base).slice(0, 5); if (ps.length) t.base = ps.reduce((x, p) => x + p.base, 0) / ps.length; }));
+ news.slice(0, 8).forEach(n => C.league.news.push(n)); }
 // ---------- circuit façon VCT : étapes de la saison ----------
 const CITIES = ["Bangkok", "Toronto", "Madrid", "Shanghai", "Tokyo", "Berlin", "Londres", "Séoul", "São Paulo", "Reykjavik", "Paris", "Los Angeles", "Istanbul", "Singapour", "Copenhague", "Mexico", "Sydney", "Rome"];
 const city = () => { C.lastCities = C.lastCities || []; const c = pick(CITIES.filter(x => !C.lastCities.includes(x))); C.lastCities = C.lastCities.concat(c).slice(-8); return c; };
@@ -1716,7 +1725,7 @@ function advancePlayoffs(){
  if (up) celebrate({ico: "⬆️", title: "MONTÉE !", sub: `${C.name} jouera en ${TIERS[C.tier + 1].ico} ${TIERS[C.tier + 1].nom} la saison prochaine`, big: true, blue: true});
  if (C.tier === 2 && (won || po.finalist)) startWorlds([fin.winner, fin.loser]);
 }
-function newSeason(){ C.season++; if (C.fired) { newLeague(); loansReturn(); agingSeason(); save(); drawGame(); return firedChoose(); } if (C.nextTier != null) { C.tier = C.nextTier; C.nextTier = null; } newLeague(); loansReturn(); agingSeason();
+function newSeason(){ C.season++; if (C.fired) { evolveWorld(); newLeague(); loansReturn(); agingSeason(); save(); drawGame(); return firedChoose(); } if (C.nextTier != null) { C.tier = C.nextTier; C.nextTier = null; } evolveWorld(); newLeague(); loansReturn(); agingSeason();
  C.academy = (C.academy || []).slice(-2); for (let i = 0; i < 1 + gLv("academie"); i++) { const y = youth(); C.academy.push(y.id); C.league.news.push(`🌱 Nouveau jeune au centre de formation : ${y.nom} (potentiel ${y.pot}).`); }
  C.squad.forEach(s => { s.ct = ctOf(s) - 1; s.inj = 0; }); C.league.news.push("🤝 Nouvelle saison : pense à signer tes sponsors (onglet Finances) et à sortir un nouveau maillot (onglet Club).");
  save(); TAB = "accueil"; drawGame(); askRenew(); if (EVQS.length || EVQ) setTimeout(showEv, 600); }
