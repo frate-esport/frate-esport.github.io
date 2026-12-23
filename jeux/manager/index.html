@@ -318,7 +318,8 @@ function layout(name){
  const mk = (k, sx, sy, side) => ({k, lobby: {x: J(.5 + side * .27), y: J(.75)}, main: {x: J(.5 + side * .37), y: J(.5)}, site: {x: J(sx), y: J(sy)}, link: {x: J(.5 + side * .16), y: J(.31)}, heaven: {x: J(.5 + side * .23), y: J(.15)}});
  const sites = three ? [mk("A", .17, .29, -1), {k: "B", lobby: N.midB, main: N.mid, site: {x: J(.5, .04), y: J(.22)}, link: N.midT, heaven: {x: J(.5, .05), y: .13}}, mk("C", .83, .29, 1)] : [mk("A", .2, .27, -1), mk("B", .8, .27, 1)];
  const boxes = []; for (let k = 0; k < 7; k++) boxes.push({x: .1 + R() * .78, y: .4 + R() * .36, w: .03 + R() * .06, h: .025 + R() * .05});
- return {N, sites, boxes, three};
+ const nm = name.toLowerCase();
+ return {N, sites, boxes, three, noMid: nm === "bind", tp: nm === "bind", ropes: nm === "split", doors: nm === "lotus", midLbl: nm === "ascent" ? "MID · MARKET" : nm === "split" ? "MID · CORDES" : nm === "haven" ? "GARAGE" : "MID"};
 }
 const usAttack = () => { const n = M.n || 1; if (n <= 12) return true; if (n <= 24) return false; return true; };
 const jit = (p, a = .02) => ({x: p.x + rnd(-a, a), y: p.y + rnd(-a, a)});
@@ -334,6 +335,7 @@ function plan(atkUs, tactKey, ourDeaths, theirDeaths, win){
   if (style === "rush") { role = "rush"; wp.push([.12, jit(target.lobby)], [.3, jit(target.main)], [.5, jit(target.site, .04)]); }
   else { const lane = k < 2 ? "target" : k === 2 ? "other" : "mid";
    if (lane === "target") { wp.push([.16, jit(target.lobby)], [commit, jit(target.main)], [commit + .18, jit(target.site, .04)]); role = k === 0 ? "entry" : "trade"; }
+   else if (lane === "mid" && L.noMid) { const tpUse = Math.random() < .5; wp.push([.16, jit(oth.lobby)], [commit, jit(tpUse ? target.lobby : oth.lobby)], [commit + .12, jit(target.main)], [commit + .26, jit(target.site, .04)]); role = tpUse ? "tp" : "mid"; }
    else if (lane === "mid") { wp.push([.15, jit(N.midB)], [.28, jit(N.mid)], [commit + .06, jit(target.link || N.midT)], [commit + .22, jit(target.site, .04)]); role = "mid"; }
    else { const lurk = style === "slow" || Math.random() < .35; wp.push([.18, jit(oth.lobby)], [commit, jit(oth.main)]); if (lurk) { wp.push([commit + .3, jit(oth.site, .05)]); role = "lurk"; } else { wp.push([commit + .2, jit(N.mid)], [commit + .38, jit(target.site, .04)]); role = "rotate"; } } }
   atk.push({wp, role});
@@ -376,17 +378,17 @@ function drawMap(p){
  c.fillStyle = "#0a0d18"; c.fillRect(0, 0, MW, MH);
  // couloirs (sol)
  c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = "#1a2036"; c.lineWidth = 62;
- L.sites.forEach(st => { lane(c, [N.atk, st.lobby, st.main, st.site], X, Y); lane(c, [N.midT, st.link, st.site], X, Y); lane(c, [N.def, st.heaven, st.site], X, Y); });
- lane(c, [N.atk, N.midB, N.mid, N.midT, N.def], X, Y);
- c.strokeStyle = "#232a45"; c.lineWidth = 50;
- L.sites.forEach(st => { lane(c, [N.atk, st.lobby, st.main, st.site], X, Y); lane(c, [N.midT, st.link, st.site], X, Y); lane(c, [N.def, st.heaven, st.site], X, Y); });
- lane(c, [N.atk, N.midB, N.mid, N.midT, N.def], X, Y);
+ const lanes = () => { L.sites.forEach(st => { lane(c, [N.atk, st.lobby, st.main, st.site], X, Y); if (!L.noMid) lane(c, [N.midT, st.link, st.site], X, Y); lane(c, [N.def, st.heaven, st.site], X, Y); }); if (!L.noMid) lane(c, [N.atk, N.midB, N.mid, N.midT, N.def], X, Y); else lane(c, [N.def, N.midT], X, Y); };
+ lanes(); c.strokeStyle = "#232a45"; c.lineWidth = 50; lanes();
+ if (L.tp) { const a = L.sites[0].lobby, b = L.sites[1].lobby; c.setLineDash([14, 12]); c.strokeStyle = "rgba(176,75,255,.7)"; c.lineWidth = 4; c.beginPath(); c.moveTo(X(a.x), Y(a.y)); c.quadraticCurveTo(X(.5), Y(.92), X(b.x), Y(b.y)); c.stroke(); c.setLineDash([]); c.fillStyle = "rgba(176,75,255,.9)"; c.font = "800 15px Inter,system-ui"; c.textAlign = "center"; c.fillText("TÉLÉPORTEUR", X(.5), Y(.84)); }
+ if (L.ropes) { c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 3; [[N.mid, N.midT]].forEach(([a, b]) => { c.setLineDash([4, 8]); c.beginPath(); c.moveTo(X(a.x) - 30, Y(a.y)); c.lineTo(X(b.x) - 30, Y(b.y)); c.moveTo(X(a.x) + 30, Y(a.y)); c.lineTo(X(b.x) + 30, Y(b.y)); c.stroke(); c.setLineDash([]); }); }
+ if (L.doors) { c.fillStyle = "rgba(255,201,77,.5)"; L.sites.forEach(st => { c.beginPath(); c.arc(X(st.link.x), Y(st.link.y), 9, 0, Math.PI * 2); c.fill(); }); c.font = "700 13px Inter,system-ui"; c.textAlign = "center"; c.fillText("portes", X(L.sites[0].link.x), Y(L.sites[0].link.y) - 16); }
  c.fillStyle = "#11152a"; L.boxes.forEach(b => c.fillRect(X(b.x), Y(b.y), X(b.w), Y(b.h)));
  // sites
  L.sites.forEach(st => { const hot = ANIM && ANIM.pl.target === st && p > ANIM.pl.commit; c.fillStyle = hot ? "rgba(255,201,77,.16)" : "rgba(255,201,77,.08)"; c.strokeStyle = hot ? "rgba(255,201,77,.8)" : "rgba(255,201,77,.4)"; c.lineWidth = 3; c.beginPath(); c.roundRect(X(st.site.x) - 100, Y(st.site.y) - 72, 200, 144, 20); c.fill(); c.stroke();
   c.fillStyle = "rgba(255,201,77,.9)"; c.font = "900 46px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(st.k, X(st.site.x), Y(st.site.y));
   c.fillStyle = "rgba(255,255,255,.28)"; c.font = "700 15px Inter,system-ui"; if (st.main !== N.mid) { c.fillText(st.k + " MAIN", X(st.main.x), Y(st.main.y) + 44); c.fillText("HEAVEN " + st.k, X(st.heaven.x), Y(st.heaven.y) - 34); } });
- c.fillStyle = "rgba(255,255,255,.28)"; c.font = "700 15px Inter,system-ui"; c.textAlign = "center"; if (!L.three) c.fillText("MID", X(N.mid.x) + 60, Y(N.mid.y));
+ c.fillStyle = "rgba(255,255,255,.28)"; c.font = "700 15px Inter,system-ui"; c.textAlign = "center"; if (!L.noMid) c.fillText(L.midLbl, X(N.mid.x) + 70, Y(N.mid.y));
  const atkUs = usAttack(); [[N.atk, atkUs, "SPAWN ATTAQUE"], [N.def, !atkUs, "SPAWN DÉFENSE"]].forEach(([sp, us, t]) => { c.fillStyle = us ? "rgba(61,220,132,.14)" : "rgba(255,77,99,.14)"; c.beginPath(); c.roundRect(X(sp.x) - 130, Y(sp.y) - 32, 260, 64, 16); c.fill(); c.fillStyle = "rgba(255,255,255,.35)"; c.font = "700 13px Inter,system-ui"; c.fillText(t, X(sp.x), Y(sp.y) + (sp.y > .5 ? 22 : -20)); });
  c.fillStyle = "rgba(255,255,255,.45)"; c.font = "800 20px Inter,system-ui"; c.textAlign = "left"; c.fillText(M.m.map.toUpperCase(), 22, 34);
  if (!ANIM) { const sp = (base, k) => ({x: base.x + (k - 2) * .04, y: base.y});
