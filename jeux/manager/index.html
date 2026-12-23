@@ -14,8 +14,8 @@ body::before{content:"";position:fixed;inset:-10%;z-index:-1;background:url(../.
 body::after{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(120deg,rgba(227,32,58,.12),rgba(11,18,48,.0) 40%,rgba(31,107,255,.12) 70%,rgba(227,32,58,.08));background-size:300% 300%;animation:flow 18s ease infinite;pointer-events:none}
 @keyframes drift{from{transform:translate(-4%,-3%) rotate(-4deg) scale(1)}to{transform:translate(4%,3%) rotate(4deg) scale(1.08)}}
 @keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-.mapwrap{position:relative;margin:4px auto 10px;max-width:760px}
-#mMap{width:100%;aspect-ratio:16/9;display:block;border-radius:16px;border:1px solid var(--bd);background:#0b0e1a}
+.mapwrap{position:relative;margin:4px auto 10px;max-width:640px}
+#mMap{width:100%;aspect-ratio:1000/920;display:block;border-radius:16px;border:1px solid var(--bd);background:#0b0e1a}
 .maplg{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mut);margin-top:6px}.maplg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .tcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:16px}
 .wrap{max-width:1150px;margin:0 auto;padding:18px 16px 70px}
@@ -85,6 +85,7 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
 .lp b{display:block;font-size:15px}
 .hist{max-height:170px;overflow:auto;text-align:left;font-size:13px;color:var(--mut);background:rgba(0,0,0,.22);border-radius:12px;padding:8px 12px}
 .hist div{padding:2px 0}
+.coach{display:grid;gap:8px;margin:6px auto 12px;max-width:820px;text-align:left;background:rgba(0,0,0,.22);border:1px solid var(--bd);border-radius:14px;padding:10px 12px}.coach .crow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px}.coach .crow>b{min-width:96px}.coach .money{color:var(--gold);font-weight:800}
 .ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .trophy{font-size:76px;line-height:1}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -120,7 +121,8 @@ tr.po td:first-child{box-shadow:inset 3px 0 0 var(--green)}
  <div class="small" id="mInfo"></div>
  <div class="score"><div class="t" id="mA"></div><div class="s" id="mS">0 - 0</div><div class="t" id="mB"></div></div>
  <div class="rbar" id="mBar"></div>
- <div class="mapwrap"><canvas id="mMap" width="1280" height="720"></canvas><div class="maplg"><span><i style="background:#3ddc84"></i>Ton équipe</span><span><i style="background:#ff4d63"></i>Adversaires</span><span id="mSide"></span></div></div>
+ <div class="mapwrap"><canvas id="mMap" width="1000" height="920"></canvas><div class="maplg"><span><i style="background:#3ddc84"></i>Ton équipe</span><span><i style="background:#ff4d63"></i>Adversaires</span><span id="mSide"></span></div></div>
+ <div class="coach" id="mCoach"></div>
  <div class="moment" id="mMom"></div>
  <div class="lineup" id="mLine"></div>
  <div class="hist" id="mHist"></div>
@@ -136,7 +138,7 @@ const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.floor(Math
 const hash = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const store = { get(k){ try { return JSON.parse(localStorage.getItem("frateManager2:" + k)); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem("frateManager2:" + k, JSON.stringify(v)); } catch(e){} }, del(k){ try { localStorage.removeItem("frateManager2:" + k); } catch(e){} } };
 const show = id => { ["vStart", "vDraft", "vGame", "vMatch"].forEach(v => $("#" + v).classList.toggle("hide", v !== id)); scrollTo(0, 0); };
-const BUDGET = 130, SQUAD_MAX = 7, GAIN_V = 14, GAIN_D = 5, MAPS = ["Abyss", "Ascent", "Bind", "Haven", "Lotus", "Pearl", "Split", "Sunset", "Summit"];
+const BUDGET = 130, SQUAD_MAX = 7, GAIN_V = 14, GAIN_D = 5, MAPS = ["Abyss", "Ascent", "Bind", "Breeze", "Corrode", "Fracture", "Haven", "Icebox", "Lotus", "Pearl", "Split", "Summit", "Sunset"];
 const TACT = {agressif: {nom: "Agressif", a: 2.2, v: 1.5, d: "Plus de first bloods, plus de risques."}, equilibre: {nom: "Équilibré", a: 0, v: 1, d: "Jeu propre et régulier."}, defensif: {nom: "Défensif", a: -0.8, v: .6, d: "Solide, peu de surprises."}};
 const RIVAUX = [["Nova Ignite", 82], ["Kage Squad", 84], ["Luna Wolves", 86], ["Ember Rush", 87], ["Vortex Five", 89], ["Zenith Gaming", 91], ["Apex Legion", 93]];
 // Équipes pros inventées (joueurs fictifs) : roster de 5 par équipe
@@ -195,10 +197,10 @@ function newLeague(){
 const T = i => C.league.teams[i];
 const tOvr = t => t.me ? teamOvr() : t.base;
 const sorted = () => C.league.teams.slice().sort((a, b) => b.pts - a.pts || (b.rp - b.rc) - (a.rp - a.rc) || b.rp - a.rp);
-const done13 = (a, b) => a >= 13 || b >= 13; // comme en Premier : premier à 13, à 12-12 un round décisif
+const done13 = (a, b) => (a >= 13 || b >= 13) && Math.abs(a - b) >= 2; // premier à 13 ; à partir de 12-12, prolongations : 2 rounds d'écart
 const pRound = (oA, oB, ta) => 1 / (1 + Math.exp(-((oA + ta.a - oB) + rnd(-6, 6) * ta.v) / 13));
 const dayForm = () => rnd(-6, 6); // forme du jour : chaque équipe peut être dans un bon ou un mauvais soir
-function sim(oA, oB, ta = TACT.equilibre){ oA += dayForm(); oB += dayForm(); let a = 0, b = 0; const rounds = []; while (!done13(a, b) && a + b < 25) { const w = Math.random() < pRound(oA, oB, ta); w ? a++ : b++; rounds.push(w); } return {a, b, rounds}; }
+function sim(oA, oB, ta = TACT.equilibre){ oA += dayForm(); oB += dayForm(); let a = 0, b = 0; const rounds = []; while (!done13(a, b) && a + b < 40) { const w = Math.random() < pRound(oA, oB, ta); w ? a++ : b++; rounds.push(w); } return {a, b, rounds}; }
 function record(m, a, b){ const A = T(m.a), B = T(m.b); m.res = [a, b]; A.j++; B.j++; A.rp += a; A.rc += b; B.rp += b; B.rc += a;
  if (a > b) { A.v++; B.d++; A.pts += 3; A.form.push("V"); B.form.push("D"); } else { B.v++; A.d++; B.pts += 3; B.form.push("V"); A.form.push("D"); } }
 
@@ -309,80 +311,149 @@ function vStats(){
 
 
 // ---------- minimap : plans originaux (logique Valorant : mains, mid, liens, heaven) et déplacements tactiques ----------
-const MAPC = () => $("#mMap"), MW = 1280, MH = 720;
+const MAPC = () => $("#mMap"), MW = 1000, MH = 920;
 let ANIM = null, mapRaf = 0;
+// ---------- vraies maps (images fournies) : positions en pixels de l'image ----------
+// atk/link/def = chemins (liste de points) qui finissent sur le site ; midAtk/midDef = contrôle du mid ; alt = 2e voie d'attaque (Bind, Fracture)
+const IMGMAPS = {
+ summit: {w: 920, h: 841, atk: [463, 124], def: [450, 735],
+  sites: {A: {atk: [[463, 124], [380, 190], [290, 229], [279, 371], [230, 420], [127, 448]], link: [[432, 386], [362, 427], [336, 521], [231, 516], [127, 448]], def: [[450, 735], [372, 627], [254, 604], [180, 560], [127, 448]]},
+   B: {atk: [[463, 124], [560, 190], [630, 285], [640, 380], [733, 426], [735, 510], [725, 577]], link: [[432, 386], [477, 476], [589, 497], [650, 560], [725, 577]], def: [[450, 735], [560, 700], [637, 665], [692, 637], [725, 577]]}},
+  midAtk: [[463, 124], [437, 285], [432, 386]], midDef: [[450, 735], [460, 640], [468, 549]]},
+ corrode: {w: 846, h: 838, atk: [425, 725], def: [417, 108],
+  sites: {A: {atk: [[425, 725], [520, 650], [584, 590], [648, 503], [654, 395], [668, 337]], link: [[430, 449], [499, 375], [590, 350], [668, 337]], def: [[417, 108], [530, 160], [637, 158], [740, 285], [668, 337]]},
+   B: {atk: [[425, 725], [330, 650], [241, 566], [171, 440], [200, 336]], link: [[430, 449], [421, 321], [331, 341], [200, 336]], def: [[417, 108], [300, 170], [236, 243], [200, 336]]}},
+  midAtk: [[425, 725], [433, 590], [430, 449]], midDef: [[417, 108], [426, 268]]},
+ abyss: {w: 840, h: 811, atk: [405, 157], def: [366, 680],
+  sites: {A: {atk: [[405, 157], [320, 190], [240, 197], [240, 270], [148, 302], [150, 370], [127, 440]], link: [[380, 357], [320, 418], [244, 391], [127, 440]], def: [[366, 680], [290, 610], [255, 530], [180, 500], [127, 440]]},
+   B: {atk: [[405, 157], [500, 175], [608, 174], [608, 250], [600, 307], [690, 330], [690, 465]], link: [[380, 357], [436, 443], [525, 526], [610, 510], [690, 465]], def: [[366, 680], [480, 620], [620, 544], [690, 465]]}},
+  midAtk: [[405, 157], [436, 290], [380, 357]], midDef: [[366, 680], [370, 600], [369, 521]]},
+ sunset: {w: 854, h: 848, atk: [453, 686], def: [422, 128],
+  sites: {A: {atk: [[453, 686], [540, 600], [590, 506], [592, 420], [637, 337]], link: [[385, 378], [408, 295], [517, 268], [637, 337]], def: [[422, 128], [500, 200], [622, 202], [640, 260], [637, 337]]},
+   B: {atk: [[453, 686], [420, 600], [328, 584], [240, 498], [170, 450], [178, 376]], link: [[385, 378], [289, 409], [178, 376]], def: [[422, 128], [330, 220], [221, 267], [178, 376]]}},
+  midAtk: [[453, 686], [409, 497], [466, 453], [385, 378]], midDef: [[422, 128], [408, 295]]},
+ lotus: {w: 846, h: 792, atk: [408, 157], def: [340, 692],
+  sites: {A: {atk: [[408, 157], [330, 200], [286, 234], [261, 364], [253, 423], [190, 450], [141, 525]], link: [[414, 370], [326, 447], [280, 480], [141, 525]], def: [[340, 692], [212, 642], [231, 577], [141, 525]]},
+   B: {atk: [[408, 157], [430, 240], [433, 293], [414, 370], [437, 483]], link: [[414, 370], [437, 483]], def: [[340, 692], [404, 535], [437, 483]]},
+   C: {atk: [[408, 157], [470, 180], [560, 222], [601, 330], [654, 396], [700, 440], [699, 518]], link: [[414, 370], [557, 371], [576, 457], [699, 518]], def: [[340, 692], [556, 618], [666, 560], [699, 518]]}},
+  midAtk: [[408, 157], [433, 293], [414, 370]], midDef: [[340, 692], [404, 535]]},
+ pearl: {w: 849, h: 819, atk: [395, 130], def: [372, 715],
+  sites: {A: {atk: [[395, 130], [300, 190], [220, 300], [145, 420], [188, 545]], link: [[420, 405], [360, 470], [290, 524], [188, 545]], def: [[372, 715], [253, 621], [188, 545]]},
+   B: {atk: [[395, 130], [480, 190], [577, 226], [715, 271], [720, 400], [662, 495]], link: [[420, 405], [550, 408], [578, 483], [662, 495]], def: [[372, 715], [438, 616], [657, 569], [662, 495]]}},
+  midAtk: [[395, 130], [363, 260], [397, 328], [420, 405]], midDef: [[372, 715], [375, 575], [390, 531]]},
+ fracture: {w: 848, h: 835, atk: [414, 124], atk2: [408, 703], def: [330, 477],
+  sites: {A: {atk: [[414, 124], [219, 214], [244, 256], [150, 298], [101, 427]], alt: [[408, 703], [263, 717], [193, 620], [186, 492], [101, 427]], link: [[408, 703], [263, 717], [193, 620], [186, 492], [101, 427]], def: [[330, 477], [273, 460], [101, 427]]},
+   B: {atk: [[414, 124], [588, 175], [706, 268], [720, 410]], alt: [[408, 703], [549, 594], [620, 551], [738, 466], [720, 410]], link: [[408, 703], [549, 594], [620, 551], [738, 466], [720, 410]], def: [[330, 477], [450, 470], [555, 488], [720, 410]]}},
+  midAtk: [[414, 124], [300, 307]], midDef: [[330, 477], [430, 430]]},
+ breeze: {w: 843, h: 839, atk: [409, 683], def: [488, 200],
+  sites: {B: {atk: [[409, 683], [330, 600], [192, 528], [181, 424], [170, 340], [180, 270]], link: [[421, 436], [330, 380], [284, 371], [230, 320], [180, 270]], def: [[488, 200], [310, 165], [262, 246], [180, 270]]},
+   A: {atk: [[409, 683], [540, 632], [616, 525], [634, 429], [727, 383]], link: [[421, 436], [528, 489], [533, 400], [620, 390], [727, 383]], def: [[488, 200], [596, 254], [690, 330], [727, 383]]}},
+  midAtk: [[409, 683], [425, 526], [421, 436]], midDef: [[488, 200], [387, 240], [406, 326]]},
+ icebox: {w: 843, h: 782, atk: [335, 225], def: [363, 694],
+  sites: {A: {atk: [[335, 225], [230, 260], [118, 351], [148, 412], [120, 480], [128, 571]], link: [[431, 421], [326, 475], [242, 548], [128, 571]], def: [[363, 694], [300, 640], [186, 617], [128, 571]]},
+   B: {atk: [[335, 225], [493, 281], [550, 327], [720, 364], [680, 430], [633, 488]], link: [[431, 421], [483, 451], [633, 488]], def: [[363, 694], [480, 640], [515, 543], [633, 488]]}},
+  midAtk: [[335, 225], [401, 340], [431, 421]], midDef: [[363, 694], [420, 620], [428, 567], [365, 543]]},
+ ascent: {w: 847, h: 802, atk: [458, 76], def: [352, 735],
+  sites: {A: {atk: [[458, 76], [420, 190], [247, 299], [253, 406], [190, 470], [118, 538]], link: [[456, 407], [319, 432], [293, 477], [118, 538]], def: [[352, 735], [330, 660], [318, 557], [220, 560], [118, 538]]},
+   B: {atk: [[458, 76], [560, 250], [600, 328], [594, 472], [632, 562]], link: [[456, 407], [430, 472], [476, 551], [632, 562]], def: [[352, 735], [470, 640], [476, 551], [632, 562]]}},
+  midAtk: [[458, 76], [373, 268], [368, 376], [456, 407]], midDef: [[352, 735], [400, 640], [427, 522]]},
+ split: {w: 846, h: 791, atk: [452, 114], def: [435, 733],
+  sites: {A: {atk: [[452, 114], [300, 200], [149, 268], [203, 378], [96, 512]], link: [[438, 286], [431, 412], [300, 409], [231, 501], [96, 512]], def: [[435, 733], [300, 690], [185, 679], [134, 629], [96, 512]]},
+   B: {atk: [[452, 114], [560, 200], [653, 243], [737, 364], [720, 480], [650, 543]], link: [[438, 286], [575, 295], [558, 401], [587, 478], [650, 543]], def: [[435, 733], [520, 640], [506, 540], [650, 543]]}},
+  midAtk: [[452, 114], [440, 200], [438, 286]], midDef: [[435, 733], [420, 620], [363, 474]]},
+ haven: {w: 826, h: 828, atk: [457, 106], def: [348, 721],
+  sites: {A: {atk: [[457, 106], [420, 200], [338, 235], [330, 339], [195, 356], [150, 450], [148, 543]], link: [[435, 372], [335, 442], [148, 543]], def: [[348, 721], [270, 600], [158, 588], [148, 543]]},
+   B: {atk: [[457, 106], [430, 230], [434, 295], [435, 372], [420, 480]], link: [[435, 372], [420, 480]], def: [[348, 721], [427, 585], [420, 480]]},
+   C: {atk: [[457, 106], [604, 213], [692, 270], [657, 355], [690, 460], [688, 542]], link: [[435, 372], [500, 400], [527, 437], [527, 491], [688, 542]], def: [[348, 721], [450, 640], [553, 580], [688, 542]]}},
+  midAtk: [[457, 106], [434, 295], [435, 372]], midDef: [[348, 721], [427, 585]]},
+ bind: {w: 831, h: 785, atk: [475, 738], def: [413, 103], noMid: true,
+  sites: {B: {atk: [[475, 738], [460, 603], [330, 560], [205, 525], [163, 438], [205, 357], [237, 240]], alt: [[475, 738], [460, 603], [316, 492], [262, 416], [240, 300], [237, 240]], link: [[460, 603], [316, 492], [262, 416], [240, 300], [237, 240]], def: [[413, 103], [330, 190], [237, 240]]},
+   A: {atk: [[475, 738], [460, 603], [595, 511], [662, 373], [568, 288]], alt: [[475, 738], [460, 603], [410, 492], [488, 442], [480, 397], [568, 288]], link: [[460, 603], [410, 492], [488, 442], [480, 397], [568, 288]], def: [[413, 103], [510, 200], [568, 288]]}},
+  midAtk: [[475, 738], [460, 603]], midDef: [[413, 103], [420, 250]]}
+};
+const MAP_IMG = {};
+function imgLayout(key){
+ const d = IMGMAPS[key]; const sc = Math.min(MW / d.w, MH / d.h), dw = d.w * sc, dh = d.h * sc, ox = (MW - dw) / 2, oy = (MH - dh) / 2;
+ const P = ([x, y]) => ({x: (ox + x * sc) / MW, y: (oy + y * sc) / MH}), Ps = a => a.map(P);
+ if (!MAP_IMG[key]) { const im = new Image(); im.src = `maps/${key}.jpg`; im.onload = () => { if (M && M.lay && M.lay.key === key) drawMap(ANIM ? 1 : 0); }; MAP_IMG[key] = im; }
+ const sites = Object.entries(d.sites).sort((a, b) => a[0].localeCompare(b[0])).map(([k, s]) => ({k, site: P(s.atk[s.atk.length - 1]), atk: Ps(s.atk), link: Ps(s.link), def: Ps(s.def), alt: s.alt ? Ps(s.alt) : null}));
+ return {key, img: true, box: {ox, oy, dw, dh}, N: {atk: P(d.atk), def: P(d.def), atk2: d.atk2 ? P(d.atk2) : null}, sites, midAtk: Ps(d.midAtk), midDef: Ps(d.midDef), noMid: !!d.noMid, three: sites.length === 3};
+}
 function layout(name){
+ if (IMGMAPS[name.toLowerCase()]) return imgLayout(name.toLowerCase());
  const h = hash(name); let r = h; const R = () => (r = (r * 1103515245 + 12345) >>> 0) / 4294967296, J = (v, a = .035) => v + (R() - .5) * 2 * a;
  const three = /haven|lotus/i.test(name);
  const N = {atk: {x: .5, y: .93}, def: {x: .5, y: .07}, midB: {x: J(.5, .05), y: J(.68)}, mid: {x: J(.5, .06), y: J(.49)}, midT: {x: J(.5, .05), y: J(.33)}};
  const mk = (k, sx, sy, side) => ({k, lobby: {x: J(.5 + side * .27), y: J(.75)}, main: {x: J(.5 + side * .37), y: J(.5)}, site: {x: J(sx), y: J(sy)}, link: {x: J(.5 + side * .16), y: J(.31)}, heaven: {x: J(.5 + side * .23), y: J(.15)}});
  const sites = three ? [mk("A", .17, .29, -1), {k: "B", lobby: N.midB, main: N.mid, site: {x: J(.5, .04), y: J(.22)}, link: N.midT, heaven: {x: J(.5, .05), y: .13}}, mk("C", .83, .29, 1)] : [mk("A", .2, .27, -1), mk("B", .8, .27, 1)];
  const boxes = []; for (let k = 0; k < 7; k++) boxes.push({x: .1 + R() * .78, y: .4 + R() * .36, w: .03 + R() * .06, h: .025 + R() * .05});
+ sites.forEach(st => { st.linkP = st.link; st.atk = [N.atk, st.lobby, st.main, st.site]; st.link = [N.mid, st.linkP, st.site]; st.def = [N.def, st.heaven, st.site]; });
  const nm = name.toLowerCase();
- return {N, sites, boxes, three, noMid: nm === "bind", tp: nm === "bind", ropes: nm === "split", doors: nm === "lotus", midLbl: nm === "ascent" ? "MID · MARKET" : nm === "split" ? "MID · CORDES" : nm === "haven" ? "GARAGE" : "MID"};
+ return {N, sites, boxes, three, midAtk: [N.atk, N.midB, N.mid], midDef: [N.def, N.midT], noMid: nm === "bind", tp: nm === "bind", ropes: nm === "split", doors: nm === "lotus", midLbl: nm === "ascent" ? "MID · MARKET" : nm === "split" ? "MID · CORDES" : nm === "haven" ? "GARAGE" : "MID"};
 }
-const usAttack = () => { const n = M.n || 1; if (n <= 12) return true; if (n <= 24) return false; return true; };
-const jit = (p, a = .02) => ({x: p.x + rnd(-a, a), y: p.y + rnd(-a, a)});
-// construit le round : qui va où et quand (0 = début du round, 1 = fin)
-function plan(atkUs, tactKey, ourDeaths, theirDeaths, win){
- const L = M.lay, N = L.N, S = L.sites, target = pick(S), others = S.filter(x => x !== target), oth = others[0];
- const atkDeaths = atkUs ? ourDeaths : theirDeaths, defDeaths = atkUs ? theirDeaths : ourDeaths;
- const style = tactKey === "agressif" ? "rush" : tactKey === "defensif" ? "slow" : "default";
- const commit = style === "rush" ? .18 : style === "slow" ? .48 : .36;
- const atk = [], def = [];
- for (let k = 0; k < 5; k++) { // attaquants
-  const wp = [[0, jit(N.atk, .03)]]; let role;
-  if (style === "rush") { role = "rush"; wp.push([.12, jit(target.lobby)], [.3, jit(target.main)], [.5, jit(target.site, .04)]); }
-  else { const lane = k < 2 ? "target" : k === 2 ? "other" : "mid";
-   if (lane === "target") { wp.push([.16, jit(target.lobby)], [commit, jit(target.main)], [commit + .18, jit(target.site, .04)]); role = k === 0 ? "entry" : "trade"; }
-   else if (lane === "mid" && L.noMid) { const tpUse = Math.random() < .5; wp.push([.16, jit(oth.lobby)], [commit, jit(tpUse ? target.lobby : oth.lobby)], [commit + .12, jit(target.main)], [commit + .26, jit(target.site, .04)]); role = tpUse ? "tp" : "mid"; }
-   else if (lane === "mid") { wp.push([.15, jit(N.midB)], [.28, jit(N.mid)], [commit + .06, jit(target.link || N.midT)], [commit + .22, jit(target.site, .04)]); role = "mid"; }
-   else { const lurk = style === "slow" || Math.random() < .35; wp.push([.18, jit(oth.lobby)], [commit, jit(oth.main)]); if (lurk) { wp.push([commit + .3, jit(oth.site, .05)]); role = "lurk"; } else { wp.push([commit + .2, jit(N.mid)], [commit + .38, jit(target.site, .04)]); role = "rotate"; } } }
+const usAttack = (n = M.n || 1) => n <= 12 || (n >= 25 && n % 2 === 1);
+const jit = (p, a = .012) => ({x: p.x + rnd(-a, a), y: p.y + rnd(-a, a)});
+// chemin -> points horodatés (le dernier point = arrivée sur le site)
+function rw(nodes, t0, tPre, tEnd, a = .012){ const n = nodes.length, wp = [[t0, jit(nodes[0], a)]]; for (let i = 1; i < n - 1; i++) wp.push([t0 + (tPre - t0) * i / (n - 2 || 1), jit(nodes[i], a)]); if (n > 1) wp.push([tEnd, jit(nodes[n - 1], a * 2)]); return wp; }
+const pen = r => r[Math.max(0, r.length - 2)];
+// construit un round : setup (cible, stack, style) -> déplacements des 10 joueurs
+function plan(su, ourDeaths, theirDeaths, win){
+ const L = M.lay, S = L.sites, target = S.find(x => x.k === su.target) || pick(S), others = S.filter(x => x !== target), oth = pick(others);
+ const atkUs = su.atkUs, atkDeaths = atkUs ? ourDeaths : theirDeaths, defDeaths = atkUs ? theirDeaths : ourDeaths;
+ const style = su.style, commit = style === "rush" ? .16 : style === "slow" ? .48 : style === "split" ? .36 : .34;
+ const midRoute = st => st.alt || [...L.midAtk, ...st.link];
+ const atk = [];
+ for (let k = 0; k < 5; k++) {
+  let wp, role;
+  if (style === "rush") { wp = rw(target.atk, 0, .26, .42); role = k === 0 ? "entry" : "rush"; }
+  else if (style === "split") { if (k < 2) { wp = rw(target.atk, 0, commit, commit + .2); role = k ? "trade" : "entry"; } else { wp = rw(midRoute(target), 0, commit + .04, commit + .22); role = "mid"; } }
+  else { if (k < 2) { wp = rw(target.atk, 0, commit, commit + .2); role = k ? "trade" : "entry"; }
+   else if (k < 4) { const r = L.noMid || L.img && !L.midAtk.length ? target.alt || target.atk : midRoute(target); wp = rw(r, 0, commit + .05, commit + .24); role = "mid"; }
+   else { const lurk = style === "slow" || Math.random() < .35, r = oth.atk; wp = rw(r.slice(0, -1), 0, commit, commit + .08);
+    if (lurk) { wp.push([.86, jit(oth.site, .02)]); role = "lurk"; } else { const back = r.slice(1, -1).reverse(); back.forEach((q, i) => wp.push([commit + .1 + i * .05, jit(q)])); const tr = target.atk.slice(1); const tb = commit + .1 + back.length * .05; tr.forEach((q, i) => wp.push([Math.min(.9, tb + (i + 1) * .06), jit(q, i === tr.length - 1 ? .025 : .012)])); role = "rotate"; } } }
   atk.push({wp, role});
  }
- const posts = []; S.forEach(st => { posts.push({st, p: st.site}); posts.push({st, p: st.heaven}); }); posts.push({st: null, p: N.midT});
- const picked = [posts.find(x => x.st === target), posts.find(x => x.st === target && x.p === target.heaven), posts[posts.length - 1], ...posts.filter(x => x.st && x.st !== target)].slice(0, 5);
- for (let k = 0; k < 5; k++) { // défenseurs
-  const post = picked[k] || posts[k]; const wp = [[0, jit(N.def, .03)], [.12, jit(post.p, .03)]]; let role = post.st === target ? "anchor" : post.st ? "rot" : "midd";
-  if (role === "rot") wp.push([commit + .12, jit(post.p, .02)], [commit + .36, jit(target.heaven || target.site, .05)], [.82, jit(target.site, .05)]);
-  if (role === "midd") wp.push([commit + .1, jit(N.midT)], [commit + .3, jit(target.link || target.site, .04)]);
-  def.push({wp, role});
- }
- // morts : l'entrée tombe en premier côté attaque si l'attaque perd, sinon un défenseur du site
- const order = (arr, first) => arr.map((d, i) => ({d, i, w: first.includes(d.role) ? 0 : 1 + Math.random()})).sort((a, b) => a.w - b.w || Math.random() - .5).map(x => x.d);
- const aOrder = order(atk, ["entry", "rush", "trade"]), dOrder = order(def, ["anchor"]);
- const t0 = Math.max(.24, commit + .04);
- const times = n => Array.from({length: n}, (_, i) => Math.min(.93, t0 + .06 + i * (.5 / Math.max(1, n)) + rnd(-.03, .03)));
- aOrder.slice(0, atkDeaths).forEach((d, i) => d.die = times(atkDeaths)[i]);
- dOrder.slice(0, defDeaths).forEach((d, i) => d.die = times(defDeaths)[i] + .02);
- const atkAliveAtPlant = atk.filter(d => d.die == null || d.die > .62).length;
- const atkWins = (win && atkUs) || (!win && !atkUs);
- const spike = atkAliveAtPlant > 0 && (atkWins || Math.random() < .55);
- return {target, atk, def, spike, atkWins, style, commit};
+ // défense : postes selon le stack choisi
+ const P = []; const post = (st, p, mid) => P.push({st, p, mid});
+ if (su.stack && su.stack !== "default" && su.stack !== "retake") { const X = S.find(x => x.k === su.stack) || target, O = S.filter(x => x !== X); post(X, X.site); post(X, pen(X.def)); post(X, jit(X.site, .03)); post(null, L.midDef[L.midDef.length - 1], true); post(O[0], O[0].site); }
+ else if (su.stack === "retake") { S.forEach(st => post(st, pen(st.def))); post(null, L.midDef[L.midDef.length - 1], true); while (P.length < 5) post(null, L.midDef[Math.max(0, L.midDef.length - 2)], true); }
+ else { if (S.length === 3) { S.forEach(st => post(st, st.site)); post(null, L.midDef[L.midDef.length - 1], true); post(target === S[1] ? S[0] : S[1], pen(S[1].def)); } else { S.forEach(st => { post(st, st.site); post(st, pen(st.def)); }); post(null, L.midDef[L.midDef.length - 1], true); } }
+ const def = P.slice(0, 5).map(ps => { const own = ps.mid ? L.midDef : ps.st.def, upTo = ps.mid ? own.length : own.findIndex(q => q === ps.p) + 1 || own.length;
+  const path = own.slice(0, upTo); if (path[path.length - 1] !== ps.p) path.push(ps.p); const wp = rw(path, 0, .1, .17); let role = ps.st === target ? "anchor" : ps.mid ? "midd" : "rot";
+  if (role !== "anchor") { const back = path.slice(0, -1).reverse(), t1 = commit + .08; back.forEach((q, i) => wp.push([t1 + (i + 1) * .045, jit(q)])); const t2 = t1 + back.length * .045 + .02, fw = target.def.slice(1); fw.forEach((q, i) => wp.push([Math.min(.92, t2 + (i + 1) * Math.max(.05, (.84 - t2) / fw.length)), jit(q, i === fw.length - 1 ? .025 : .012)])); }
+  return {wp, role}; });
+ const order = (arr, first) => arr.map(d => ({d, w: first.includes(d.role) ? 0 : 1 + Math.random()})).sort((a, b) => a.w - b.w || Math.random() - .5).map(x => x.d);
+ const t0 = Math.max(.22, commit + .03), times = n => Array.from({length: n}, (_, i) => Math.min(.94, t0 + .05 + i * (.5 / Math.max(1, n)) + rnd(-.02, .02)));
+ order(atk, ["entry", "rush", "trade"]).slice(0, atkDeaths).forEach((d, i) => d.die = times(atkDeaths)[i]);
+ order(def, ["anchor"]).slice(0, defDeaths).forEach((d, i) => d.die = times(defDeaths)[i] + .02);
+ const atkAlive = atk.filter(d => d.die == null || d.die > .62).length, atkWins = (win && atkUs) || (!win && !atkUs);
+ return {target, atk, def, spike: atkAlive > 0 && (atkWins || Math.random() < .55), atkWins, style, commit};
 }
 function mapInit(){ cancelAnimationFrame(mapRaf); M.lay = layout(M.m.map); ANIM = null; drawMap(0); }
-function mapRound(win, ourDeaths, theirDeaths){
- const atkUs = usAttack(), tk = atkUs ? Object.keys(TACT).find(k => TACT[k] === M.tact) : pick(["agressif", "equilibre", "equilibre", "defensif"]);
- const pl = plan(atkUs, tk, ourDeaths, theirDeaths, win), dur = Math.max(800, SPEEDS[M.speed][1] * .94);
+function mapRound(su, win, ourDeaths, theirDeaths){
+ const pl = plan(su, ourDeaths, theirDeaths, win), atkUs = su.atkUs, dur = Math.max(800, SPEEDS[M.speed][1] * .94);
  const lbl = (us, k) => us && M.line[k] ? M.line[k].p.nom.slice(0, 4) : (!us && M.opp.roster ? M.opp.roster[k].nom.slice(0, 4) : "");
- const dots = [...pl.atk.map((d, k) => ({...d, us: atkUs, name: lbl(atkUs, k)})), ...pl.def.map((d, k) => ({...d, us: !atkUs, name: lbl(!atkUs, k)}))];
- ANIM = {t0: performance.now(), dur, dots, pl};
- $("#mSide").textContent = atkUs ? `Tu attaques ⚔️ · ${pl.style === "rush" ? "rush" : pl.style === "slow" ? "jeu lent" : "default"} sur ${pl.target.k}` : `Tu défends 🛡️ · l'adversaire vise ${pl.target.k}`;
+ ANIM = {t0: performance.now(), dur, pl, dots: [...pl.atk.map((d, k) => ({...d, us: atkUs, name: lbl(atkUs, k)})), ...pl.def.map((d, k) => ({...d, us: !atkUs, name: lbl(!atkUs, k)}))]};
+ const ST = {rush: "rush", slow: "jeu lent", split: "split", default: "default"};
+ $("#mSide").textContent = atkUs ? `Tu attaques ⚔️ · ${ST[pl.style]} sur ${pl.target.k}${su.stack !== "default" ? ` · défense adverse : ${su.stack === "retake" ? "retake" : "stack " + su.stack}` : ""}` : `Tu défends 🛡️ · ${su.stack === "default" ? "default" : su.stack === "retake" ? "retake" : "stack " + su.stack} · l'adversaire attaque ${pl.target.k} (${ST[pl.style]})`;
  cancelAnimationFrame(mapRaf); const loop = () => { if (!ANIM || !M) return; const p = Math.min(1, (performance.now() - ANIM.t0) / ANIM.dur); drawMap(p); if (p < 1) mapRaf = requestAnimationFrame(loop); }; loop();
- return atkUs ? `on attaque ${pl.target.k}` : `on défend (${pl.target.k})`;
+ return atkUs ? `on attaque ${pl.target.k}` : `on défend (attaque adverse sur ${pl.target.k})`;
 }
 function posAt(wp, t){ if (t <= wp[0][0]) return wp[0][1]; for (let i = 0; i < wp.length - 1; i++) { const [ta, a] = wp[i], [tb, b] = wp[i + 1]; if (t <= tb) { const u = (t - ta) / Math.max(.001, tb - ta), e = u * u * (3 - 2 * u); return {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e}; } } return wp[wp.length - 1][1]; }
 function lane(c, pts, X, Y){ c.beginPath(); c.moveTo(X(pts[0].x), Y(pts[0].y)); pts.slice(1).forEach(q => c.lineTo(X(q.x), Y(q.y))); c.stroke(); }
 function drawMap(p){
  const cv = MAPC(); if (!cv || !M || !M.lay) return; const c = cv.getContext("2d"), L = M.lay, N = L.N, X = v => v * MW, Y = v => v * MH;
  c.fillStyle = "#0a0d18"; c.fillRect(0, 0, MW, MH);
+ if (L.img) { const im = MAP_IMG[L.key], b = L.box; if (im && im.complete && im.naturalWidth) c.drawImage(im, b.ox, b.oy, b.dw, b.dh); c.fillStyle = "rgba(6,8,16,.28)"; c.fillRect(0, 0, MW, MH);
+  L.sites.forEach(st => { const hot = ANIM && ANIM.pl.target === st && p > ANIM.pl.commit; if (hot) { const g = c.createRadialGradient(X(st.site.x), Y(st.site.y), 0, X(st.site.x), Y(st.site.y), 90); g.addColorStop(0, "rgba(255,201,77,.45)"); g.addColorStop(1, "rgba(255,201,77,0)"); c.fillStyle = g; c.beginPath(); c.arc(X(st.site.x), Y(st.site.y), 90, 0, Math.PI * 2); c.fill(); } }); }
+ else {
  // couloirs (sol)
  c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = "#1a2036"; c.lineWidth = 62;
- const lanes = () => { L.sites.forEach(st => { lane(c, [N.atk, st.lobby, st.main, st.site], X, Y); if (!L.noMid) lane(c, [N.midT, st.link, st.site], X, Y); lane(c, [N.def, st.heaven, st.site], X, Y); }); if (!L.noMid) lane(c, [N.atk, N.midB, N.mid, N.midT, N.def], X, Y); else lane(c, [N.def, N.midT], X, Y); };
+ const lanes = () => { L.sites.forEach(st => { lane(c, [N.atk, st.lobby, st.main, st.site], X, Y); if (!L.noMid) lane(c, [N.midT, st.linkP, st.site], X, Y); lane(c, [N.def, st.heaven, st.site], X, Y); }); if (!L.noMid) lane(c, [N.atk, N.midB, N.mid, N.midT, N.def], X, Y); else lane(c, [N.def, N.midT], X, Y); };
  lanes(); c.strokeStyle = "#232a45"; c.lineWidth = 50; lanes();
  if (L.tp) { const a = L.sites[0].lobby, b = L.sites[1].lobby; c.setLineDash([14, 12]); c.strokeStyle = "rgba(176,75,255,.7)"; c.lineWidth = 4; c.beginPath(); c.moveTo(X(a.x), Y(a.y)); c.quadraticCurveTo(X(.5), Y(.92), X(b.x), Y(b.y)); c.stroke(); c.setLineDash([]); c.fillStyle = "rgba(176,75,255,.9)"; c.font = "800 15px Inter,system-ui"; c.textAlign = "center"; c.fillText("TÉLÉPORTEUR", X(.5), Y(.84)); }
  if (L.ropes) { c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 3; [[N.mid, N.midT]].forEach(([a, b]) => { c.setLineDash([4, 8]); c.beginPath(); c.moveTo(X(a.x) - 30, Y(a.y)); c.lineTo(X(b.x) - 30, Y(b.y)); c.moveTo(X(a.x) + 30, Y(a.y)); c.lineTo(X(b.x) + 30, Y(b.y)); c.stroke(); c.setLineDash([]); }); }
- if (L.doors) { c.fillStyle = "rgba(255,201,77,.5)"; L.sites.forEach(st => { c.beginPath(); c.arc(X(st.link.x), Y(st.link.y), 9, 0, Math.PI * 2); c.fill(); }); c.font = "700 13px Inter,system-ui"; c.textAlign = "center"; c.fillText("portes", X(L.sites[0].link.x), Y(L.sites[0].link.y) - 16); }
+ if (L.doors) { c.fillStyle = "rgba(255,201,77,.5)"; L.sites.forEach(st => { c.beginPath(); c.arc(X(st.linkP.x), Y(st.linkP.y), 9, 0, Math.PI * 2); c.fill(); }); c.font = "700 13px Inter,system-ui"; c.textAlign = "center"; c.fillText("portes", X(L.sites[0].linkP.x), Y(L.sites[0].linkP.y) - 16); }
  c.fillStyle = "#11152a"; L.boxes.forEach(b => c.fillRect(X(b.x), Y(b.y), X(b.w), Y(b.h)));
  // sites
  L.sites.forEach(st => { const hot = ANIM && ANIM.pl.target === st && p > ANIM.pl.commit; c.fillStyle = hot ? "rgba(255,201,77,.16)" : "rgba(255,201,77,.08)"; c.strokeStyle = hot ? "rgba(255,201,77,.8)" : "rgba(255,201,77,.4)"; c.lineWidth = 3; c.beginPath(); c.roundRect(X(st.site.x) - 100, Y(st.site.y) - 72, 200, 144, 20); c.fill(); c.stroke();
@@ -390,8 +461,9 @@ function drawMap(p){
   c.fillStyle = "rgba(255,255,255,.28)"; c.font = "700 15px Inter,system-ui"; if (st.main !== N.mid) { c.fillText(st.k + " MAIN", X(st.main.x), Y(st.main.y) + 44); c.fillText("HEAVEN " + st.k, X(st.heaven.x), Y(st.heaven.y) - 34); } });
  c.fillStyle = "rgba(255,255,255,.28)"; c.font = "700 15px Inter,system-ui"; c.textAlign = "center"; if (!L.noMid) c.fillText(L.midLbl, X(N.mid.x) + 70, Y(N.mid.y));
  const atkUs = usAttack(); [[N.atk, atkUs, "SPAWN ATTAQUE"], [N.def, !atkUs, "SPAWN DÉFENSE"]].forEach(([sp, us, t]) => { c.fillStyle = us ? "rgba(61,220,132,.14)" : "rgba(255,77,99,.14)"; c.beginPath(); c.roundRect(X(sp.x) - 130, Y(sp.y) - 32, 260, 64, 16); c.fill(); c.fillStyle = "rgba(255,255,255,.35)"; c.font = "700 13px Inter,system-ui"; c.fillText(t, X(sp.x), Y(sp.y) + (sp.y > .5 ? 22 : -20)); });
+ }
  c.fillStyle = "rgba(255,255,255,.45)"; c.font = "800 20px Inter,system-ui"; c.textAlign = "left"; c.fillText(M.m.map.toUpperCase(), 22, 34);
- if (!ANIM) { const sp = (base, k) => ({x: base.x + (k - 2) * .04, y: base.y});
+ if (!ANIM) { const atkUs = usAttack(); const sp = (base, k) => ({x: base.x + (k - 2) * .04, y: base.y});
   [0, 1, 2, 3, 4].forEach(k => { const a = sp(N.atk, k), d = sp(N.def, k); dot(c, X(a.x), Y(a.y), atkUs, atkUs && M.line[k] ? M.line[k].p.nom.slice(0, 4) : ""); dot(c, X(d.x), Y(d.y), !atkUs, !atkUs && M.line[k] ? M.line[k].p.nom.slice(0, 4) : ""); }); return; }
  // tracés des trajets (légers)
  ANIM.dots.forEach(d => { const until = d.die != null ? Math.min(p, d.die) : p; c.strokeStyle = d.us ? "rgba(61,220,132,.18)" : "rgba(255,77,99,.16)"; c.lineWidth = 3; c.beginPath(); for (let t = 0; t <= until; t += .02) { const q = posAt(d.wp, t); t === 0 ? c.moveTo(X(q.x), Y(q.y)) : c.lineTo(X(q.x), Y(q.y)); } c.stroke(); });
@@ -407,16 +479,62 @@ function drawMap(p){
 }
 function dot(c, x, y, us, name){ c.shadowColor = us ? "#3ddc84" : "#ff4d63"; c.shadowBlur = 16; c.fillStyle = us ? "#3ddc84" : "#ff4d63"; c.beginPath(); c.arc(x, y, 13, 0, Math.PI * 2); c.fill(); c.shadowBlur = 0; c.strokeStyle = "#0a0d18"; c.lineWidth = 3; c.stroke();
  if (name) { c.fillStyle = "rgba(255,255,255,.9)"; c.font = "700 14px Inter,system-ui"; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.fillText(name, x, y - 19); } }
+// ---------- économie et décisions de coach ----------
+const BUY = {pistol: {nom: "Pistol", c: 0, m: 0}, full: {nom: "Full buy", c: 3900, m: 0}, force: {nom: "Force buy", c: 2000, m: -3.5}, eco: {nom: "Éco", c: 0, m: -9}};
+const fmtC = v => v.toLocaleString("fr-FR") + " ¤";
+function roundSetup(){
+ const n = M.n + 1, atkUs = usAttack(n), keys = M.lay.sites.map(x => x.k), pistol = n === 1 || n === 13;
+ if (pistol) { M.money = {us: 800, them: 800}; M.lossUs = 0; M.lossThem = 0; }
+ if (n >= 25) M.money = {us: 5000, them: 5000}; // prolongations : 5000 ¤ pour tout le monde à chaque round
+ const aiBuy = (money, ls) => money >= 3900 ? "full" : money >= 2000 && (ls >= 2 || money >= 3000) ? "force" : "eco";
+ let ub = pistol ? "pistol" : M.c.buy === "auto" ? aiBuy(M.money.us, M.lossUs) : M.c.buy;
+ if (ub === "full" && M.money.us < 3900) ub = M.money.us >= 2000 ? "force" : "eco";
+ if (ub === "force" && M.money.us < 2000) ub = "eco";
+ const tb = pistol ? "pistol" : aiBuy(M.money.them, M.lossThem);
+ M.money.us -= BUY[ub].c; M.money.them -= BUY[tb].c;
+ let mod = BUY[ub].m - BUY[tb].m, target, stack, style; const tk = Object.keys(TACT).find(k => TACT[k] === M.tact);
+ if (atkUs) {
+  style = M.c.atk === "rush" ? "rush" : M.c.atk === "split" ? "split" : tk === "agressif" ? "rush" : tk === "defensif" ? "slow" : "default";
+  target = keys.includes(M.c.atk) ? M.c.atk : pick(keys);
+  const r = Math.random(); stack = r < .45 ? "default" : r < .55 ? "retake" : pick(keys);
+  if (stack === target) mod -= 4; else if (keys.includes(stack)) mod += 3;
+  if (style === "split" && stack === "default") mod += 1.5;
+  if (style === "rush") mod += stack === "default" ? 1.5 : stack === "retake" ? -2 : 0;
+ } else {
+  style = pick(["rush", "default", "default", "slow", "split"]); target = pick(keys);
+  stack = M.c.def === "auto" ? "default" : M.c.def;
+  if (stack === target) mod += 4; else if (keys.includes(stack)) mod -= 4;
+  if (stack === "retake") mod += style === "rush" ? 2 : -1;
+ }
+ return {n, atkUs, ub, tb, mod, target, stack, style};
+}
+function economy(w){
+ if (w) { M.money.us += 3000; M.lossUs = 0; M.money.them += 1900 + 500 * Math.min(2, M.lossThem); M.lossThem++; }
+ else { M.money.them += 3000; M.lossThem = 0; M.money.us += 1900 + 500 * Math.min(2, M.lossUs); M.lossUs++; }
+ M.money.us = Math.min(9000, M.money.us); M.money.them = Math.min(9000, M.money.them);
+}
+function drawCoach(){
+ if (!M || M.done) { $("#mCoach").innerHTML = ""; return; }
+ const n = M.n + 1, atk = usAttack(n), keys = M.lay.sites.map(x => x.k), pistol = n === 1 || n === 13, money = pistol ? 800 : M.money.us;
+ const ch = (grp, val, lab, dis) => `<button class="chip ${M.c[grp] === val ? "on" : ""}" data-cg="${grp}" data-cv="${val}" ${dis ? "disabled style=\"opacity:.35\"" : ""}>${lab}</button>`;
+ $("#mCoach").innerHTML = `<div class="crow"><b>💰 Achat</b>${pistol ? `<span class="small">Round pistol : tout le monde à 800 ¤</span>` : [["auto", "Auto"], ["full", "Full buy"], ["force", "Force"], ["eco", "Éco"]].map(([v, l]) => ch("buy", v, l, (v === "full" && money < 3900) || (v === "force" && money < 2000))).join("")}<span class="money">${fmtC(money)}</span>${M.last ? `<span class="small">· dernier round : toi ${BUY[M.last.ub].nom}, eux ${BUY[M.last.tb].nom}</span>` : ""}</div>
+ ${atk ? `<div class="crow"><b>⚔️ Attaque</b>${ch("atk", "auto", "Auto")}${keys.map(k => ch("atk", k, "Site " + k)).join("")}${ch("atk", "rush", "Rush")}${ch("atk", "split", "Split")}</div>`
+       : `<div class="crow"><b>🛡️ Défense</b>${ch("def", "auto", "Default")}${keys.map(k => ch("def", k, "Stack " + k)).join("")}${ch("def", "retake", "Retake")}</div>`}
+ <div class="crow"><b>⏯ Rythme</b><button class="chip ${M.c.stepMode ? "on" : ""}" id="cStep">Décider chaque round</button>${M.c.stepMode && M.paused && !M.waiting ? `<button class="btn sm" id="cGo">▶ Lancer le round ${n}</button>` : ""}<span class="small">Prochain round : ${atk ? "tu attaques" : "tu défends"}</span></div>`;
+ $$("[data-cg]").forEach(b => b.onclick = () => { M.c[b.dataset.cg] = b.dataset.cv; drawCoach(); });
+ $("#cStep").onclick = () => { M.c.stepMode = !M.c.stepMode; if (!M.c.stepMode && M.paused && !M.waiting) { M.paused = false; drawCtrl(); M.tmo = setTimeout(step, 300); } drawCoach(); };
+ if ($("#cGo")) $("#cGo").onclick = () => { M.paused = false; drawCtrl(); drawCoach(); step(); };
+}
 // ---------- match : un round à la fois ----------
 const SPEEDS = [["Lent", 3200], ["Normal", 2100], ["Rapide", 950]];
 let M = null;
 function startMatch(nm){
  const tact = TACT[pre.tact], line = starters().map(s => ({s, p: P(s.id), k: 0, d: 0, a: 0}));
- M = {df: dayForm() - dayForm(), nm, m: nm.m, opp: nm.opp, meA: nm.m.a === 0, tact, line, sa: 0, sb: 0, n: 0, speed: 1, paused: false, timeouts: 2, half: false, boost: 0, tmo: null, done: false};
+ M = {df: dayForm() - dayForm(), nm, m: nm.m, opp: nm.opp, meA: nm.m.a === 0, tact, line, sa: 0, sb: 0, n: 0, speed: 1, paused: false, timeouts: 2, half: false, boost: 0, tmo: null, done: false, money: {us: 800, them: 800}, lossUs: 0, lossThem: 0, c: {buy: "auto", atk: "auto", def: "auto", stepMode: false}, last: null};
  $("#mInfo").textContent = `${nm.label} · ${nm.m.map}`;
  $("#mA").textContent = C.name; $("#mB").textContent = nm.opp.nom; $("#mS").textContent = "0 - 0"; $("#mBar").innerHTML = ""; $("#mHist").innerHTML = "";
  moment("", `Avant-match · ${nm.m.map}`, `Tactique ${tact.nom}. Les joueurs se connectent…`);
- drawLine(); drawCtrl(); show("vMatch"); mapInit();
+ drawLine(); drawCtrl(); show("vMatch"); mapInit(); drawCoach();
  M.tmo = setTimeout(step, 1800);
 }
 const moment = (cls, rn, ev, extra = "") => { $("#mMom").className = "moment " + cls; $("#mMom").innerHTML = `<span class="rn">${rn}</span><span class="ev">${ev}</span>${extra}`; };
@@ -428,7 +546,7 @@ function drawCtrl(){
  $$("[data-sp]").forEach(b => b.onclick = () => { M.speed = +b.dataset.sp; drawCtrl(); });
  $("#cPause").onclick = () => { if (M.waiting) return; M.paused = !M.paused; drawCtrl(); if (!M.paused) { clearTimeout(M.tmo); M.tmo = setTimeout(step, 300); } };
  $("#cTO").onclick = () => { if (M.waiting || !M.timeouts) return; M.timeouts--; clearTimeout(M.tmo); M.boost = 3; askTactic("Temps mort", "Tu recadres l'équipe. Le prochain round sera mieux préparé. Quelle tactique pour la suite ?"); };
- $("#cEnd").onclick = () => { clearTimeout(M.tmo); M.waiting = false; while (!done13(M.sa, M.sb) && M.n < 25) playRound(true); finish(); };
+ $("#cEnd").onclick = () => { clearTimeout(M.tmo); M.waiting = false; while (!done13(M.sa, M.sb) && M.n < 40) playRound(true); finish(); };
 }
 function askTactic(rn, txt){ M.paused = true; M.waiting = true;
  moment("h", rn, txt, `<div class="opts" style="justify-content:center;margin-top:8px">${Object.entries(TACT).map(([k, t]) => `<button class="chip ${M.tact === t ? "on" : ""}" data-tt="${k}">${t.nom}</button>`).join("")}</div>`);
@@ -437,7 +555,8 @@ function askTactic(rn, txt){ M.paused = true; M.waiting = true;
 // un round : le résultat est tiré au moment où il se joue (tactique, temps mort et forme comptent)
 function playRound(silent){
  const boost = M.boost > 0 ? 3 : 0; if (M.boost > 0) M.boost--;
- const w = Math.random() < pRound(teamOvr() + boost + M.df, tOvr(M.opp), M.tact); w ? M.sa++ : M.sb++; M.n++;
+ const su = roundSetup(); M.last = su;
+ const w = Math.random() < pRound(teamOvr() + boost + M.df + su.mod, tOvr(M.opp), M.tact); w ? M.sa++ : M.sb++; M.n++; economy(w);
  const L = M.line, wsum = L.reduce((x, l) => x + l.p.aim + l.s.form * 2, 0);
  const pickW = () => { let x = Math.random() * wsum; for (const l of L) { x -= l.p.aim + l.s.form * 2; if (x <= 0) return l; } return L[0]; };
  const kills = w ? Math.round(rnd(3, 5)) : Math.round(rnd(0, 3)), deaths = w ? Math.round(rnd(0, 3)) : Math.round(rnd(3, 5)), cnt = {};
@@ -454,21 +573,22 @@ function playRound(silent){
  if (boost && w) txt = "📢 " + txt.replace(/^\S+ /, "") + " (après le temps mort)";
  $("#mS").textContent = `${M.sa} - ${M.sb}`; $("#mBar").insertAdjacentHTML("beforeend", `<i class="${w ? "w" : "l"}"></i>`);
  $("#mHist").insertAdjacentHTML("afterbegin", `<div><b>R${M.n}</b> <span class="${w ? "up" : "dn"}">${txt}</span></div>`);
- if (!silent) { const tag = mapRound(w, Math.min(5, deaths), Math.min(5, kills)); moment(cls, `Round ${M.n} · ${tag}`, txt); drawLine(); }
+ if (!silent) { const tag = mapRound(su, w, Math.min(5, deaths), Math.min(5, kills)); moment(cls, `Round ${M.n} · ${tag} · ${BUY[su.ub].nom} vs ${BUY[su.tb].nom}`, txt); drawLine(); drawCoach(); }
 }
 function step(){
  if (!M || M.paused || M.done) return;
  playRound(false);
- if (done13(M.sa, M.sb) || M.n >= 25) return setTimeout(finish, 1200);
+ if (done13(M.sa, M.sb) || M.n >= 40) return setTimeout(finish, 1200);
  if (M.n === 12 && !M.half) { M.half = true; return setTimeout(() => askTactic(`Mi-temps · ${M.sa} - ${M.sb}`, "Changement de côté. Garde ta tactique ou change-la :"), 1100); }
- if (M.sa === 12 && M.sb === 12) moment("h", "12-12 : round décisif !", "Mort subite : le prochain round décide du match");
+ if (M.sa === 12 && M.sb === 12) moment("h", "12-12 : prolongations !", "Il faut gagner avec 2 rounds d'écart. Les côtés changent à chaque round.");
+ if (M.c.stepMode) { M.tmo = setTimeout(() => { if (!M || M.done) return; M.paused = true; drawCtrl(); drawCoach(); }, SPEEDS[M.speed][1] * .9); return; }
  M.tmo = setTimeout(step, SPEEDS[M.speed][1]);
 }
 function finish(){
  if (!M || M.done) return; M.done = true; clearTimeout(M.tmo);
  const win = M.sa > M.sb;
  M.mvp = M.line.slice().sort((x, y) => (y.k + y.a / 2 - y.d / 2) - (x.k + x.a / 2 - x.d / 2))[0];
- moment(win ? "w" : "l", "Fin du match", `${win ? "🏆 Victoire" : "Défaite"} ${M.sa}-${M.sb} · MVP ${M.mvp.p.nom}`);
+ drawCoach(); moment(win ? "w" : "l", "Fin du match", `${win ? "🏆 Victoire" : "Défaite"} ${M.sa}-${M.sb} · MVP ${M.mvp.p.nom}`);
  drawLine(); drawCtrl();
 }
 function afterMatch(){
