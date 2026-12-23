@@ -467,12 +467,13 @@ function plan(su, ourDeaths, theirDeaths, win){
 }
 function mapInit(){ cancelAnimationFrame(mapRaf); M.lay = layout(M.m.map); ANIM = null; drawMap(0); }
 function mapRound(su, win, ourDeaths, theirDeaths){
- const pl = plan(su, ourDeaths, theirDeaths, win), atkUs = su.atkUs, dur = Math.max(800, SPEEDS[M.speed][1] * .94);
+ const pl = plan(su, ourDeaths, theirDeaths, win), atkUs = su.atkUs, dur = SPEEDS[M.speed][1];
  const lbl = (us, k) => us && M.line[k] ? M.line[k].p.nom.slice(0, 4) : (!us && M.opp.roster ? M.opp.roster[k].nom.slice(0, 4) : "");
  ANIM = {t0: performance.now(), dur, pl, dots: [...pl.atk.map((d, k) => ({...d, us: atkUs, name: lbl(atkUs, k)})), ...pl.def.map((d, k) => ({...d, us: !atkUs, name: lbl(!atkUs, k)}))]};
  const ST = {rush: "rush", slow: "jeu lent", split: "split", default: "default"};
  $("#mSide").textContent = atkUs ? `Tu attaques ⚔️ · ${ST[pl.style]} sur ${pl.target.k}${su.stack !== "default" ? ` · défense adverse : ${su.stack === "retake" ? "retake" : "stack " + su.stack}` : ""}` : `Tu défends 🛡️ · ${su.stack === "default" ? "default" : su.stack === "retake" ? "retake" : "stack " + su.stack} · l'adversaire attaque ${pl.target.k} (${ST[pl.style]})`;
- cancelAnimationFrame(mapRaf); const loop = () => { if (!ANIM || !M) return; const p = Math.min(1, (performance.now() - ANIM.t0) / ANIM.dur); drawMap(p); if (p < 1) mapRaf = requestAnimationFrame(loop); }; loop();
+ cancelAnimationFrame(mapRaf); const loop = () => { if (!ANIM || !M) return; const p = Math.min(1, (performance.now() - ANIM.t0) / ANIM.dur); drawMap(p);
+  if (M.pending) { const pl = ANIM.pl, ph = p < pl.commit ? "Les équipes se placent…" : p < .62 ? `⚔️ Engagement sur ${pl.target.k}…` : pl.spike ? "💣 Spike posé !" : "🔫 Derniers duels…"; if (ph !== ANIM.ph) { ANIM.ph = ph; const ev = $("#mMom .ev"); if (ev) ev.textContent = ph; } } if (p < 1) mapRaf = requestAnimationFrame(loop); }; loop();
  return atkUs ? `on attaque ${pl.target.k}` : `on défend (attaque adverse sur ${pl.target.k})`;
 }
 function posAt(wp, t){ if (t <= wp[0][0]) return wp[0][1]; for (let i = 0; i < wp.length - 1; i++) { const [ta, a] = wp[i], [tb, b] = wp[i + 1]; if (t <= tb) { const u = (t - ta) / Math.max(.001, tb - ta), e = u * u * (3 - 2 * u); return {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e}; } } return wp[wp.length - 1][1]; }
@@ -564,7 +565,7 @@ function drawCoach(){
  if ($("#cGo")) $("#cGo").onclick = () => { M.paused = false; drawCtrl(); drawCoach(); step(); };
 }
 // ---------- match : un round à la fois ----------
-const SPEEDS = [["Lent", 3200], ["Normal", 2100], ["Rapide", 950]];
+const SPEEDS = [["Lent", 6000, 2200], ["Normal", 4000, 1600], ["Rapide", 2000, 900]]; // durée du round, puis pause après le résultat
 let M = null;
 function startMatch(nm){
  const tact = TACT[pre.tact], line = starters().map(s => ({s, p: P(s.id), k: 0, d: 0, a: 0}));
@@ -584,7 +585,7 @@ function drawCtrl(){
  $$("[data-sp]").forEach(b => b.onclick = () => { M.speed = +b.dataset.sp; drawCtrl(); });
  $("#cPause").onclick = () => { if (M.waiting) return; M.paused = !M.paused; drawCtrl(); if (!M.paused) { clearTimeout(M.tmo); M.tmo = setTimeout(step, 300); } };
  $("#cTO").onclick = () => { if (M.waiting || !M.timeouts) return; M.timeouts--; clearTimeout(M.tmo); M.boost = 3; askTactic("Temps mort", "Tu recadres l'équipe. Le prochain round sera mieux préparé. Quelle tactique pour la suite ?"); };
- $("#cEnd").onclick = () => { clearTimeout(M.tmo); M.waiting = false; while (!done13(M.sa, M.sb) && M.n < 40) playRound(true); finish(); };
+ $("#cEnd").onclick = () => { clearTimeout(M.tmo); clearTimeout(M.revealT); if (M.pending) M.pending.reveal(); M.waiting = false; while (!done13(M.sa, M.sb) && M.n < 40) playRound(true); finish(); };
 }
 function askTactic(rn, txt){ M.paused = true; M.waiting = true;
  moment("h", rn, txt, `<div class="opts" style="justify-content:center;margin-top:8px">${Object.entries(TACT).map(([k, t]) => `<button class="chip ${M.tact === t ? "on" : ""}" data-tt="${k}">${t.nom}</button>`).join("")}</div>`);
@@ -609,21 +610,28 @@ function playRound(silent){
  else if (w) txt = pick([`⚔️ ${top ? top[0] : pick(L).p.nom} ouvre le round`, "💣 Spike posé et défendu", "🛡️ Retake réussi", `🎯 ${top ? top[0] + " enchaîne " + top[1] + " kills" : "Bonne coordination"}`, "✅ Exécution propre sur le site"]);
  else { const e = pick(M.opp.roster || [{nom: M.opp.nom}]).nom; txt = pick([`💀 ${e} sort ${pick(L).p.nom} au first blood`, `❌ ${M.opp.nom} prend le site`, "⏱️ Défuse raté de peu", "😬 Eco perdu", `🔥 ${e} fait un multi-kill`, `🧠 Clutch adverse de ${e}`]); }
  if (boost && w) txt = "📢 " + txt.replace(/^\S+ /, "") + " (après le temps mort)";
- $("#mS").textContent = `${M.sa} - ${M.sb}`; $("#mBar").insertAdjacentHTML("beforeend", `<i class="${w ? "w" : "l"}"></i>`);
- $("#mHist").insertAdjacentHTML("afterbegin", `<div><b>R${M.n}</b> <span class="${w ? "up" : "dn"}">${txt}</span></div>`);
- if (!silent) { const tag = mapRound(su, w, Math.min(5, deaths), Math.min(5, kills)); moment(cls, `Round ${M.n} · ${tag} · ${BUY[su.ub].nom} vs ${BUY[su.tb].nom}`, txt); drawLine(); drawCoach(); }
+ const sa = M.sa, sb = M.sb, n = M.n; let tag = "";
+ // le résultat ne s'affiche qu'à la fin de l'animation du round
+ const reveal = () => { if (M) M.pending = null; $("#mS").textContent = `${sa} - ${sb}`; $("#mBar").insertAdjacentHTML("beforeend", `<i class="${w ? "w" : "l"}"></i>`);
+  $("#mHist").insertAdjacentHTML("afterbegin", `<div><b>R${n}</b> <span class="${w ? "up" : "dn"}">${txt}</span></div>`);
+  if (!silent && M && !M.done) { moment(cls, `Round ${n} · ${tag} · ${w ? "round gagné ✅" : "round perdu ❌"}`, txt); drawLine(); drawCoach(); } };
+ if (silent) return reveal();
+ tag = mapRound(su, w, Math.min(5, deaths), Math.min(5, kills));
+ moment("", `Round ${n} · ${tag} · ${BUY[su.ub].nom} vs ${BUY[su.tb].nom}`, "Les équipes se placent…");
+ M.pending = {reveal}; clearTimeout(M.revealT); M.revealT = setTimeout(reveal, ANIM ? ANIM.dur : 0);
 }
 function step(){
  if (!M || M.paused || M.done) return;
  playRound(false);
- if (done13(M.sa, M.sb) || M.n >= 40) return setTimeout(finish, 1200);
- if (M.n === 12 && !M.half) { M.half = true; return setTimeout(() => askTactic(`Mi-temps · ${M.sa} - ${M.sb}`, "Changement de côté. Garde ta tactique ou change-la :"), 1100); }
- if (M.sa === 12 && M.sb === 12) moment("h", "12-12 : prolongations !", "Il faut gagner avec 2 rounds d'écart. Les côtés changent à chaque round.");
- if (M.c.stepMode) { M.tmo = setTimeout(() => { if (!M || M.done) return; M.paused = true; drawCtrl(); drawCoach(); }, SPEEDS[M.speed][1] * .9); return; }
- M.tmo = setTimeout(step, SPEEDS[M.speed][1]);
+ const D = SPEEDS[M.speed][1], after = SPEEDS[M.speed][2];
+ if (done13(M.sa, M.sb) || M.n >= 40) { M.tmo = setTimeout(finish, D + after); return; }
+ if (M.n === 12 && !M.half) { M.half = true; M.tmo = setTimeout(() => askTactic(`Mi-temps · ${M.sa} - ${M.sb}`, "Changement de côté. Garde ta tactique ou change-la :"), D + after); return; }
+ if (M.sa === 12 && M.sb === 12) setTimeout(() => { if (M && !M.done) moment("h", "12-12 : prolongations !", "Il faut gagner avec 2 rounds d'écart. Les côtés changent à chaque round."); }, D + 200);
+ if (M.c.stepMode) { M.tmo = setTimeout(() => { if (!M || M.done) return; M.paused = true; drawCtrl(); drawCoach(); }, D + 300); return; }
+ M.tmo = setTimeout(step, D + after);
 }
 function finish(){
- if (!M || M.done) return; M.done = true; clearTimeout(M.tmo);
+ if (!M || M.done) return; clearTimeout(M.revealT); if (M.pending) M.pending.reveal(); M.done = true; clearTimeout(M.tmo);
  const win = M.sa > M.sb;
  M.mvp = M.line.slice().sort((x, y) => (y.k + y.a / 2 - y.d / 2) - (x.k + x.a / 2 - x.d / 2))[0];
  drawCoach(); moment(win ? "w" : "l", "Fin du match", `${win ? "🏆 Victoire" : "Défaite"} ${M.sa}-${M.sb} · MVP ${M.mvp.p.nom}`);
