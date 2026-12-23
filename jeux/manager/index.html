@@ -257,7 +257,7 @@ const gLv = id => { if (C.gear && !C.gearLv) { C.gearLv = {}; C.gear.forEach(g =
  if (id === "bootcamp") return C.bootcamp === C.season ? 1 : 0; return (C.gearLv || {})[id] || 0; };
 const hasGear = id => gLv(id) > 0;
 const gearBonus = () => GEAR.reduce((x, g) => { const l = gLv(g.id); return x + (l ? g.lv[l - 1][2] : 0); }, 0) * .6;
-const teamOvr = () => { const st = starters(); if (!st.length) return 0; return st.reduce((s, x) => s + ovrOf(x), 0) / st.length + chem(st) + gearBonus() + Math.min(3, C.cohesion || 0) + (C.base ? BASES[C.base].bonus : 0) + (C.coachLeg ? 1 : 0); };
+const teamOvr = () => { const st = starters(); if (!st.length) return 0; return st.reduce((s, x) => s + ovrOf(x), 0) / st.length + chem(st) + gearBonus() + Math.min(3, C.cohesion || 0) + (C.base ? BASES[C.base].bonus : 0) + (C.coachLeg ? 1 : 0) + moralMod() + duoMod(); };
 // maîtrise des maps (entraînement + victoires) et maps préférées des adversaires
 const mastery = m => Math.min(3, ((C.mastery || {})[m] || 0));
 const favOf = t => { const h = hash(t.nom), pool = C.league.pool || MAPS; return {fav: pool[h % pool.length], weak: pool[(h >>> 4) % pool.length]}; };
@@ -364,7 +364,7 @@ let DEFI = new URLSearchParams(location.search).get("defi") || "";
 function go(){ $("#hReset").classList.remove("hide"); show("vGame"); drawGame(); }
 function drawGame(){
  const L = C.league, me = L.teams[0], place = sorted().indexOf(me) + 1;
- $("#gKpi").innerHTML = `<span class="kpi"><small>Équipe</small><b>${C.name}</b></span><span class="kpi"><small>Crédits</small><b style="color:var(--gold)">${C.credits}</b></span><span class="kpi"><small>Division</small><b>${tierOf().ico} ${tierOf().nom}</b></span><span class="kpi"><small>Saison</small><b>${C.season}</b></span><span class="kpi"><small>Fans</small><b>📣 ${fmtK(fans())}</b></span><span class="kpi"><small>${L.phase === "ligue" ? (L.plan ? L.plan[L.si].nom : "Journée") : "Phase"}</small><b>${L.phase === "ligue" ? (L.day + 1) + "/" + L.days.length : L.phase === "br" ? L.br.nom : L.phase === "playoffs" ? "Playoffs" : L.phase === "worlds" ? "🌍 Worlds" : "Terminée"}</b></span><span class="kpi"><small>Classement</small><b>${place}e</b></span><span class="kpi"><small>Note du 5</small><b>${Math.round(teamOvr())}</b></span>`;
+ $("#gKpi").innerHTML = `<span class="kpi"><small>Équipe</small><b>${C.name}</b></span><span class="kpi"><small>Crédits</small><b style="color:var(--gold)">${C.credits}</b></span><span class="kpi"><small>Division</small><b>${tierOf().ico} ${tierOf().nom}</b></span><span class="kpi"><small>Saison</small><b>${C.season}</b></span><span class="kpi"><small>Fans</small><b>📣 ${fmtK(fans())}</b></span><span class="kpi"><small>Moral</small><b>${moralIco()} ${moral()}</b></span><span class="kpi"><small>${L.phase === "ligue" ? (L.plan ? L.plan[L.si].nom : "Journée") : "Phase"}</small><b>${L.phase === "ligue" ? (L.day + 1) + "/" + L.days.length : L.phase === "br" ? L.br.nom : L.phase === "playoffs" ? "Playoffs" : L.phase === "worlds" ? "🌍 Worlds" : "Terminée"}</b></span><span class="kpi"><small>Classement</small><b>${place}e</b></span><span class="kpi"><small>Note du 5</small><b>${Math.round(teamOvr())}</b></span>`;
  $("#gTabs").innerHTML = [["accueil", "🏠 Accueil"], ["effectif", "👥 Effectif"], ["mercato", "🔁 Mercato"], ["calendrier", "📅 Calendrier"], ["classement", "🏆 Classement"], ["entrainement", "🏋️ Entraînement"], ["materiel", "🛒 Matériel"], ["club", "🏢 Club"], ["finances", "💰 Finances"], ["defi", "⚔️ Défi"], ["stats", "📊 Stats"]].map(([k, n]) => `<button class="tab ${TAB === k ? "on" : ""}" data-t="${k}">${n}</button>`).join("");
  $$("[data-t]").forEach(b => b.onclick = () => { TAB = b.dataset.t; drawGame(); });
  ({finances: vFin, club: vClub, defi: () => vDefi(DEFI), entrainement: vTrain, materiel: vShop, accueil: vAccueil, effectif: vEffectif, mercato: vMercato, calendrier: vCal, classement: vClass, stats: vStats})[TAB]();
@@ -381,7 +381,7 @@ function vAccueil(){
  const L = C.league, nm = nextMatch(), me = L.teams[0], st = starters(), ok = st.length === 5;
  let left;
  if (nm) { const opp = nm.opp;
-  left = `<div class="panel"><span class="small">${nm.label} · saison ${C.season}</span>${L.obj ? `<div class="small" style="margin:4px 0">👔 Objectif : <b>${L.obj.txt}</b>${C.strikes ? ' · <span class="dn">⚠️ avertissement</span>' : ""}</div>` : ""}${isRival(opp.nom) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#e3203a,#ff7a1a);font-weight:900">🔥 MATCH DE RIVALITÉ · fans x2, +8 crédits si tu gagnes, ${opp.nom} sera ultra motivé</div>` : ""}<h2 style="margin:6px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${teamLogo(me, 44)} ${me.nom} <span style="color:var(--mut)">vs</span> ${teamLogo(opp, 44)} ${opp.nom}</h2>
+  left = `<div class="panel"><span class="small">${nm.label} · saison ${C.season}</span>${L.obj ? `<div class="small" style="margin:4px 0">👔 Objectif : <b>${L.obj.txt}</b>${C.strikes ? ' · <span class="dn">⚠️ avertissement</span>' : ""}</div>` : ""}<div class="small" style="margin:4px 0">📈 Cote : <b>${C.name} ${oddsFor(opp).us.toFixed(2)}</b> · ${opp.nom} ${oddsFor(opp).them.toFixed(2)} · Moral ${moralIco()} ${moral()}</div>${isRival(opp.nom) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#e3203a,#ff7a1a);font-weight:900">🔥 MATCH DE RIVALITÉ · fans x2, +8 crédits si tu gagnes, ${opp.nom} sera ultra motivé</div>` : ""}<h2 style="margin:6px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${teamLogo(me, 44)} ${me.nom} <span style="color:var(--mut)">vs</span> ${teamLogo(opp, 44)} ${opp.nom}</h2>
   <p class="sub">Map : <b>${nm.m.mapList ? nm.m.mapList[nm.m.maps.length] : nm.m.wa != null ? "pick & ban de la série" : "pick & ban avant le match"}</b> · Ta note : <b>${Math.round(teamOvr())}</b> · ${opp.nom} : <b>${Math.round(tOvr(opp))}</b><br>Forme de ${opp.nom} : ${formHTML(opp.form)}</p>
   <b>Tactique de départ</b><div class="opts">${Object.entries(TACT).map(([k, t]) => `<button class="chip ${pre.tact === k ? "on" : ""}" data-tc="${k}">${t.nom}</button>`).join("")}</div><p class="small">${TACT[pre.tact].d} Tu pourras la changer à la mi-temps ou pendant un temps mort.</p>
   <p class="small" style="margin-top:10px">Difficulté : ${Object.entries(DIFF).map(([k, d]) => `<button class="chip ${(C.diff || "difficile") === k ? "on" : ""}" data-df="${k}" style="padding:3px 10px">${d.nom}</button>`).join(" ")}</p>
@@ -410,15 +410,20 @@ function vEffectif(){
  const n = starters().length;
  $("#gBody").innerHTML = `<h2>Effectif (${C.squad.length}/${SQUAD_MAX})</h2><p class="sub">Choisis tes <b>5 titulaires</b> (${n}/5). Cohésion actuelle : <b>+${chem(starters())}</b>. Vendre un joueur rapporte 80 % de sa valeur.</p>
  <div class="grid">${C.squad.map(s => { const p = P(s.id); return card(p, {s, price: Math.round(valueOf(p, s.form + prog(s)) * .8), cls: s.starter ? "sel" : "",
-  btn: `<span class="row"><button class="btn sm ${s.starter ? "gold" : "alt"}" data-st="${s.id}">${s.starter ? "Titulaire" : "Banc"}</button><button class="btn sm alt" data-sell="${s.id}">Vendre</button></span>`,
-  extra: `<div class="small" style="margin-top:6px">${s.m} match${s.m > 1 ? "s" : ""} · ${s.k}/${s.d}/${s.a} · ${s.mvp} MVP</div>`}); }).join("")}</div>`;
+  btn: `<span class="row"><button class="btn sm ${s.starter ? "gold" : "alt"}" data-st="${s.id}">${s.starter ? "Titulaire" : "Banc"}</button>${(C.borrowed || []).includes(s.id) ? `<span class="small">🔄 prêté</span>` : `<button class="btn sm alt" data-sell="${s.id}">Vendre</button>${ageOf(s) <= 22 ? `<button class="btn sm alt" data-loan="${s.id}">Prêter</button>` : ""}`}</span>${s.ad ? `<div class="small">🏷️ ${s.ad.brand} (${s.ad.left} m.)</div>` : ""}`,
+  extra: `<div class="small" style="margin-top:6px">${s.m} match${s.m > 1 ? "s" : ""} · ${s.k}/${s.d}/${s.a} · ${s.mvp} MVP</div>`}); }).join("")}</div>
+ <div class="two" style="margin-top:18px"><div class="panel"><h3>🤝 Duos</h3><p class="small">Deux titulaires qui jouent souvent ensemble créent une connexion (bonus à 60 %). Une embrouille les brouille (malus) jusqu'à un team building.</p><div class="list">${duoList().map(d => `<div><span>${d.names.join(" + ")}</span><b style="color:${d.bad ? "var(--bad)" : d.lvl >= 60 ? "var(--green)" : "#fff"}">${d.bad ? "💢 brouillés" : d.lvl >= 60 ? "🔗 connexion " + Math.round(d.lvl) + " %" : Math.round(d.lvl) + " %"}</b></div>`).join("") || `<div class="small">Joue quelques matchs pour voir apparaître les duos.</div>`}</div>
+ ${(C.loans || []).length ? `<h3 style="margin-top:14px">🔄 Joueurs prêtés</h3><div class="list">${C.loans.map(l => `<div><span>${P(l.s.id) ? P(l.s.id).nom : l.s.id} → ${l.team}</span><b>${l.m} matchs · note ${P(l.s.id) ? P(l.s.id).base + prog(l.s) : "?"}</b></div>`).join("")}</div>` : ""}</div>
+ <div class="panel"><h3>🔄 Emprunter un joueur</h3><p class="small">Des clubs proposent de te prêter un joueur jusqu'à la fin de la saison (il repart ensuite). Pratique en cas de blessure.</p><div class="list">${borrowOffers().map(o => `<div><span>${o.nom} · ${RICO[o.role]} ${o.role} · <b>${o.base}</b> <span class="small">${o.tname}</span></span><button class="btn sm ${C.credits >= o.fee && C.squad.length < SQUAD_MAX ? "" : "alt"}" data-bor="${o.id}" ${C.credits >= o.fee && C.squad.length < SQUAD_MAX ? "" : "disabled"}>${o.fee} cr</button></div>`).join("")}</div></div></div>`;
  $$("[data-st]").forEach(b => b.onclick = () => { const s = C.squad.find(x => x.id === b.dataset.st); if (!s.starter && injured(s)) return toast("Il est blessé : attends son retour."); if (!s.starter && starters().length >= 5) return toast("Tu as déjà 5 titulaires : passe d'abord un joueur sur le banc."); s.starter = !s.starter; save(); drawGame(); });
+ $$("[data-loan]").forEach(b => b.onclick = () => loanOut(b.dataset.loan));
+ $$("[data-bor]").forEach(b => b.onclick = () => { const o = borrowOffers().find(x => x.id === b.dataset.bor); if (!o || C.credits < o.fee || C.squad.length >= SQUAD_MAX) return; confirmBox(`Emprunter ${o.nom} (${o.base}) jusqu'à la fin de la saison pour ${o.fee} crédits ?`, () => { C.credits -= o.fee; C.custom = (C.custom || []).concat(o); addCustom([o]); C.squad.push({id: o.id, form: 0, starter: false, k: 0, d: 0, a: 0, m: 0, mvp: 0, ct: 1, age: 22 + Math.floor(Math.random() * 6)}); C.borrowed = (C.borrowed || []).concat(o.id); C.league.news.push(`🔄 ${o.nom} arrive en prêt jusqu'à la fin de la saison.`); save(); drawGame(); }); });
  $$("[data-sell]").forEach(b => b.onclick = () => { const s = C.squad.find(x => x.id === b.dataset.sell), p = P(s.id), pr = Math.round(valueOf(p, s.form + prog(s)) * .8);
   if (C.squad.length <= 5) return toast("Il te faut au moins 5 joueurs dans l'effectif.");
   confirmBox(`Vendre ${p.nom} pour ${pr} crédits ?`, () => { C.credits += pr; C.squad = C.squad.filter(x => x !== s); C.league.news.push(`💸 ${p.nom} quitte ${C.name} (${pr} crédits).`); save(); drawGame(); }); });
 }
 function vMercato(){
- const owned = new Set(C.squad.map(s => s.id)), free = POOL.filter(p => !owned.has(p.id) && p.team !== "academy" && !(C.taken || []).includes(p.id) && (!MF || p.team === MF));
+ const owned = new Set(C.squad.map(s => s.id)), free = POOL.filter(p => !owned.has(p.id) && p.team !== "academy" && p.team !== "pret" && !(C.taken || []).includes(p.id) && (!MF || p.team === MF));
  $("#gBody").innerHTML = `<h2>Mercato</h2><p class="sub">Tu as <b style="color:var(--gold)">${C.credits} crédits</b> et ${C.squad.length}/${SQUAD_MAX} joueurs. Une victoire rapporte ${GAIN_V} crédits, une défaite ${GAIN_D}, un titre 40. Pour faire de la place, vends un joueur dans l'onglet Effectif. <b>Les prix se négocient</b> 🤝 et les autres clubs recrutent aussi : ne traîne pas !</p>
  <div class="opts">${filters(MF, "data-mf")}</div>
  <div class="grid">${free.map(p => { const v = valueOf(p), can = C.credits >= v * .7 && C.squad.length < SQUAD_MAX; return card(p, {cls: can ? "" : "off", btn: `<button class="btn sm ${C.squad.length < SQUAD_MAX ? "blue" : "alt"}" data-buy="${p.id}" ${C.squad.length < SQUAD_MAX ? "" : "disabled"}>Négocier</button>`}); }).join("") || `<p class="small">Plus personne de libre ici.</p>`}</div>`;
@@ -703,17 +708,18 @@ function vClub(){
  <div class="panel"><h2>💰 Salaires et contrats</h2><p class="sub">Masse salariale : <b style="color:var(--gold)">${payroll()} cr par match</b> (retirée après chaque match). Les contrats baissent d'1 saison à chaque nouvelle saison ; à 0, le joueur demande une prolongation.</p>
  <table><tr><th>Joueur</th><th>Salaire</th><th>Contrat</th><th>État</th></tr>${C.squad.map(s => `<tr><td><b style="color:${P(s.id).col}">${P(s.id).nom}</b></td><td>${salOf(s).toFixed(1)}</td><td>${ctOf(s)} saison${ctOf(s) > 1 ? "s" : ""}</td><td>${injured(s) ? `🤕 blessé (${s.inj} match${s.inj > 1 ? "s" : ""})` : (s.bench || 0) >= 3 ? "😠 veut jouer" : "✅"}</td></tr>`).join("")}</table></div></div>
  <div><div class="panel" style="margin-bottom:16px"><h2>🔥 Rivalités</h2><p class="sub">Une équipe qui te bat souvent (ou que tu chambres en interview) devient ta rivale. Matchs de rivalité : fans x2 et +8 crédits en cas de victoire.</p>${Object.entries(C.rivals || {}).filter(([, h]) => h > 0).sort((a, b) => b[1] - a[1]).map(([n, h]) => `<div class="row" style="justify-content:space-between;align-items:center;margin:6px 0"><span>${TN({nom: n}, 22)}</span><span>${"🔥".repeat(Math.min(5, Math.ceil(h / 2)))}${h >= 3 ? ' <b style="color:#ff7a1a">RIVAL</b>' : ""}</span></div>`).join("") || `<p class="small">Pas encore de rival.</p>`}</div><div class="panel"><h2>🌱 Centre de formation</h2><p class="sub">Un jeune talent arrive à chaque nouvelle saison (plus avec le centre de formation, onglet Matériel). Note faible au départ, mais <b>gros potentiel</b>. Les promouvoir est gratuit.</p>
- <div class="grid">${C.academy.map(id => P(id)).filter(Boolean).map(p => card(p, {price: 0, btn: `<span class="row"><button class="btn sm" data-promo="${p.id}" ${C.squad.length >= SQUAD_MAX ? "disabled" : ""}>Promouvoir</button><button class="btn sm alt" data-rel="${p.id}">Libérer</button></span>`, extra: `<div class="small" style="margin-top:6px">🌱 Potentiel <b style="color:var(--green)">${p.pot}</b> · ${RICO[prefRole(p)]} ${prefRole(p)}</div>`})).join("") || `<p class="small">Aucun jeune pour l'instant.</p>`}</div>
+ <div class="grid">${C.academy.map(id => P(id)).filter(Boolean).map(p => card(p, {price: 0, btn: `<span class="row"><button class="btn sm" data-promo="${p.id}" ${C.squad.length >= SQUAD_MAX ? "disabled" : ""}>Promouvoir</button><button class="btn sm alt" data-lna="${p.id}">Prêter</button><button class="btn sm alt" data-rel="${p.id}">Libérer</button></span>`, extra: `<div class="small" style="margin-top:6px">🌱 Potentiel <b style="color:var(--green)">${p.pot}</b> · ${RICO[prefRole(p)]} ${prefRole(p)}</div>`})).join("") || `<p class="small">Aucun jeune pour l'instant.</p>`}</div>
  ${C.squad.length >= SQUAD_MAX ? `<p class="small" style="margin-top:8px">Effectif plein (${SQUAD_MAX}) : vends un joueur pour faire monter un jeune.</p>` : ""}</div></div></div>`;
  bindClubTop();
  $$("[data-promo]").forEach(b => b.onclick = () => { const id = b.dataset.promo; C.academy = C.academy.filter(x => x !== id); C.squad.push({id, form: 0, starter: false, k: 0, d: 0, a: 0, m: 0, mvp: 0, ct: 3}); C.league.news.push(`🌱 ${id} monte du centre de formation !`); save(); drawGame(); });
+ $$("[data-lna]").forEach(b => b.onclick = () => confirmBox(`Prêter ${b.dataset.lna} à un club de Premier jusqu'à la fin de la saison ? Il progressera beaucoup plus vite.`, () => loanAcademy(b.dataset.lna)));
  $$("[data-rel]").forEach(b => b.onclick = () => confirmBox(`Libérer ${b.dataset.rel} du centre de formation ?`, () => { C.academy = C.academy.filter(x => x !== b.dataset.rel); save(); drawGame(); }));
 }
 // ---------- événements entre les matchs ----------
 function rollEvent(){
  if (Math.random() > .35) return; const sq = C.squad.filter(s => P(s.id)), healthy = sq.filter(s => !injured(s)), st = starters(), bench = sq.filter(s => !s.starter && (s.bench || 0) >= 3);
  const nm = s => P(s.id).nom, E = [];
- if (st.length >= 2) { const [a, b] = st.slice().sort(() => Math.random() - .5); E.push({t: "🗣️ Dispute dans le vocal", d: `${nm(a)} et ${nm(b)} se sont pris la tête après le match.`, o: [["Réunion d'équipe (−6 cr)", () => { C.credits = Math.max(0, C.credits - 6); return "Tout le monde s'est expliqué, l'ambiance est revenue."; }], ["Laisser couler", () => { C.cohesion = Math.max(-2, (C.cohesion || 0) - 1); a.form = Math.max(-3, a.form - 1); return "La cohésion baisse un peu…"; }]]}); }
+ if (st.length >= 2) { const [a, b] = st.slice().sort(() => Math.random() - .5); E.push({t: "🗣️ Dispute dans le vocal", d: `${nm(a)} et ${nm(b)} se sont pris la tête après le match.`, o: [["Réunion d'équipe (−6 cr)", () => { C.credits = Math.max(0, C.credits - 6); return "Tout le monde s'est expliqué, l'ambiance est revenue."; }], ["Laisser couler", () => { C.cohesion = Math.max(-2, (C.cohesion || 0) - 1); a.form = Math.max(-3, a.form - 1); addMoral(-6); C.duos = C.duos || {}; const k = duoKey(a.id, b.id); C.duos[k] = Object.assign(C.duos[k] || {lvl: 0}, {bad: true}); return `La cohésion baisse et ${nm(a)} et ${nm(b)} ne se parlent plus (malus quand ils jouent ensemble). Un team building peut arranger ça.`; }]]}); }
  if (healthy.length > 5) { const x = pick(healthy); E.push({t: "🤒 Joueur malade", d: `${nm(x)} a de la fièvre.`, o: [["Repos forcé (absent 1 match)", () => { x.inj = 1; x.nrj = 100; autoLineup(); return `${nm(x)} se repose et reviendra en pleine forme.`; }], ["Il joue quand même", () => { x.form = Math.max(-3, x.form - 2); x.nrj = Math.max(5, nrj(x) - 25); return `${nm(x)} joue, mais il n'est pas au mieux.`; }]]});
   const y = pick(healthy); E.push({t: "🤕 Blessure au poignet", d: `${nm(y)} s'est fait mal au poignet (tendinite).`, o: [["Kiné pro (−15 cr, absent 1 match)", () => { if (C.credits < 15) { y.inj = 3; autoLineup(); return "Pas assez de crédits : absent 3 matchs."; } C.credits -= 15; y.inj = 1; autoLineup(); return `${nm(y)} sera vite de retour.`; }], ["Repos simple (absent 3 matchs)", () => { y.inj = hasGear("kine") ? 2 : 3; autoLineup(); return `${nm(y)} est absent pour ${y.inj} matchs.`; }]]}); }
  E.push({t: "🎥 Proposition de showmatch", d: "Un streamer propose un showmatch payé contre sa commu.", o: [["Accepter (+18 cr, −12 d'énergie aux titulaires)", () => { C.credits += 18; st.forEach(s => s.nrj = Math.max(5, nrj(s) - 12)); return "Gros show, la commu a adoré !"; }], ["Refuser", () => "Les joueurs restent concentrés."]]});
@@ -987,6 +993,49 @@ function checkPromisesMatch(){ C.squad.forEach(s => { if (!s.promise || s.promis
 function checkPromisesSeason(){ const won = (C.league.brs || []).some(b => b.champion === 0) || (C.league.cup && C.league.cup.champion === 0);
  C.squad.forEach(s => { if (!s.promise || s.promise.s !== C.season) return; const p = P(s.id); if (s.promise.k === "titre") { if (won) { s.form = Math.min(3, s.form + 1); C.league.news.push(`🤝 Promesse tenue : ${p.nom} a eu son trophée !`); } else { s.form = Math.max(-3, s.form - 2); s.bench = 5; C.league.news.push(`😠 ${p.nom} : pas de trophée cette saison, promesse non tenue.`); } }
   else if (s.promise.k === "titulaire" && !s.promise.broken) C.league.news.push(`🤝 Promesse tenue : ${p.nom} a eu son temps de jeu.`); delete s.promise; }); }
+// ---------- moral, duos, serveur, cotes, vote des fans, contrats d'image, prêts ----------
+const moral = () => C.moral == null ? 60 : C.moral;
+const addMoral = x => { C.moral = Math.max(0, Math.min(100, Math.round(moral() + x))); };
+const moralIco = () => moral() >= 80 ? "🤩" : moral() >= 60 ? "🙂" : moral() >= 40 ? "😐" : moral() >= 20 ? "😟" : "😡";
+const moralMod = () => Math.max(-2.5, (moral() - 60) / 18);
+const duoKey = (a, b) => [a, b].sort().join("|");
+function duoMod(){ const st = starters().map(s => s.id), D = C.duos || {}; let m = 0;
+ for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) { const d = D[duoKey(st[i], st[j])]; if (!d) continue; if (d.bad) m -= .6; else if (d.lvl >= 60) m += .4; }
+ return Math.max(-2, Math.min(1.5, m)); }
+function duosAfter(){ const st = starters().map(s => s.id); C.duos = C.duos || {}; const nw = [];
+ for (let i = 0; i < st.length; i++) for (let j = i + 1; j < st.length; j++) { const k = duoKey(st[i], st[j]), d = C.duos[k] || (C.duos[k] = {lvl: 0}); const was = d.lvl; d.lvl = Math.min(100, d.lvl + (d.bad ? 0 : 2 + Math.random() * 3)); if (was < 60 && d.lvl >= 60 && !d.bad) nw.push(k); }
+ Object.keys(C.duos).forEach(k => { if (!k.split("|").every(id => st.includes(id))) C.duos[k].lvl = Math.max(0, C.duos[k].lvl - .8); });
+ nw.forEach(k => { const [a, b] = k.split("|").map(id => P(id) ? P(id).nom : id); C.league.news.push(`🤝 Nouveau duo : ${a} et ${b} se trouvent les yeux fermés (bonus quand ils jouent ensemble).`); tweet(`Le duo ${a}-${b} chez ${C.name}, c'est télépathique 🧠`); }); }
+const duoList = () => Object.entries(C.duos || {}).filter(([k, d]) => d.bad || d.lvl >= 30).map(([k, d]) => ({names: k.split("|").map(id => P(id) ? P(id).nom : id), ...d})).filter(d => d.names.length === 2).sort((a, b) => (b.bad ? -1 : b.lvl) - (a.bad ? -1 : a.lvl));
+// météo du serveur (tirée à chaque match)
+const SERV = [{k: "ok", p: .68, nom: "🟢 Serveur stable", ping: [18, 32]}, {k: "ping", p: .17, nom: "🟠 Ping élevé", ping: [85, 140]}, {k: "crash", p: .1, nom: "🔴 Serveur instable", ping: [40, 70]}, {k: "top", p: .05, nom: "💎 Serveur parfait", ping: [6, 12]}];
+function rollServer(){ let x = Math.random(); for (const s of SERV) { x -= s.p; if (x <= 0) return {...s, ms: Math.round(rnd(...s.ping))}; } return {...SERV[0], ms: 25}; }
+// cote (probabilité de victoire estimée)
+function oddsFor(opp){ const d = teamOvr() + (opp.me ? 0 : mapModAvg(opp)) - tOvr(opp), p = Math.max(.06, Math.min(.94, 1 / (1 + Math.exp(-d / 4.5)))); const o = x => Math.max(1.03, Math.round(100 / (x * 1.07)) / 100); return {us: o(p), them: o(1 - p), p}; }
+const mapModAvg = opp => compoMod((C.league.pool || MAPS)[0]) * .5;
+// vote des fans
+function fanVote(){ const sq = C.squad.filter(s => P(s.id)); if (sq.length < 3) return null; const sc = sq.map(s => ({s, v: Math.max(1, s.k * 1 + s.mvp * 25 + s.form * 15 + (s.starter ? 40 : 0) + ovrOf(s) * 2 + Math.random() * 60)})), tot = sc.reduce((a, x) => a + x.v, 0);
+ sc.sort((a, b) => b.v - a.v); const pct = x => Math.round(100 * x.v / tot), w = sc[0], last = sc[sc.length - 1];
+ return {t: "🗳️ Vote des fans du mois", d: `Les fans ont voté pour leur joueur préféré de ${C.name} :<div class="list" style="margin-top:8px">${sc.map((x, i) => `<div><span>${i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "·"} ${P(x.s.id).nom}</span><b>${pct(x)} %</b></div>`).join("")}</div>`,
+  o: [["Féliciter le gagnant", () => { w.s.form = Math.min(3, w.s.form + 1); addMoral(2); if (Math.random() < .4) { last.s.form = Math.max(-3, last.s.form - 1); return `${P(w.s.id).nom} est aux anges (+forme). ${P(last.s.id).nom}, dernier du vote, est un peu vexé.`; } return `${P(w.s.id).nom} est aux anges (+forme) !`; }],
+      [`Remonter le moral de ${P(last.s.id).nom}`, () => { last.s.form = Math.min(3, last.s.form + 1); w.s.form = Math.min(3, w.s.form + 1); C.credits = Math.max(0, C.credits - 5); return `Petit resto avec ${P(last.s.id).nom} (−5 cr) : tout le monde est content.`; }]]}; }
+// contrats d'image
+function imageOffer(){ if (fans() < 400 || Math.random() > .12) return null; const s = C.squad.filter(x => P(x.id) && !x.ad && x.starter).sort((a, b) => ovrOf(b) - ovrOf(a))[Math.floor(Math.random() * 2)]; if (!s) return null;
+ const p = P(s.id), brand = pick(["🥤 Volt Drink", "🎧 SonicWave", "👟 StrideX", "🍕 Pizza Rush", "⌨️ KeyForge", "📱 Pixelphone"]), pm = Math.max(2, Math.round(2 + fans() / 1500 + ovrOf(s) / 40));
+ return {t: "🏷️ Contrat d'image", d: `${brand} veut ${p.nom} pour une campagne de pub : <b>+${pm} cr par match</b> pour le club pendant 6 matchs, mais tournages et réseaux = <b>−6 d'énergie par match</b> pour lui.`, o: [
+  ["✅ Accepter", () => { s.ad = {brand, pm, left: 6}; addFans(40); addMoral(2); tweet(`${p.nom} égérie de ${brand} 📸`, 700); return `${p.nom} signe avec ${brand}. +40 fans pour le club.`; }],
+  ["❌ Refuser (focus compétition)", () => { if (Math.random() < .4) { s.form = Math.max(-3, s.form - 1); return `${p.nom} est déçu de rater ce contrat (forme −1).`; } return `${p.nom} comprend : la compétition d'abord.`; }]]}; }
+function adsAfter(LI){ let g = 0; C.squad.forEach(s => { if (!s.ad) return; g += s.ad.pm; s.nrj = Math.max(5, nrj(s) - 6); s.ad.left--; if (s.ad.left <= 0) { C.league.news.push(`🏷️ Fin de la campagne ${s.ad.brand} pour ${P(s.id) ? P(s.id).nom : s.id}.`); delete s.ad; } }); if (g) { C.credits += g; LI["Contrats d'image"] = g; } }
+// prêts
+function loanOut(id){ const s = C.squad.find(x => x.id === id), p = P(id); if (!s || C.squad.length <= 5) return toast("Il te faut au moins 5 joueurs."); const t = pick(TIERS[Math.max(0, C.tier - 1)].teams)[0];
+ confirmBox(`Prêter ${p.nom} à ${t} jusqu'à la fin de la saison ? Il jouera tous les matchs là-bas et progressera vite.`, () => { C.squad = C.squad.filter(x => x !== s); C.loans = (C.loans || []).concat({s, team: t, m: 0}); autoLineup(); C.league.news.push(`🔄 ${p.nom} est prêté à ${t} jusqu'à la fin de la saison.`); save(); drawGame(); }); }
+function loanAcademy(id){ const p = P(id); if (!p) return; const t = pick(TIERS[0].teams)[0]; C.academy = C.academy.filter(x => x !== id); C.loans = (C.loans || []).concat({s: {id, form: 0, starter: false, k: 0, d: 0, a: 0, m: 0, mvp: 0, ct: 3, age: 17}, team: t, m: 0, acad: true}); C.league.news.push(`🔄 Le jeune ${p.nom} part en prêt à ${t} pour s'aguerrir.`); save(); drawGame(); }
+function loansAfter(){ (C.loans || []).forEach(l => { l.m++; const u = addXp(l.s, 28 + Math.round(Math.random() * 12)); if (u) C.league.news.push(u.replace("📈", "📈 (prêt)")); l.s.k += Math.round(rnd(10, 22)); l.s.d += Math.round(rnd(10, 20)); }); }
+function loansReturn(){ (C.loans || []).forEach(l => { const p = P(l.s.id); if (!p) return; if (C.squad.length < SQUAD_MAX) { l.s.starter = false; C.squad.push(l.s); C.league.news.push(`🔙 ${p.nom} revient de prêt (${l.m} matchs à ${l.team}) : note ${p.base + prog(l.s)} maintenant !`); } else { C.academy = (C.academy || []).concat(p.id); C.league.news.push(`🔙 ${p.nom} revient de prêt mais l'effectif est plein : il attend au centre de formation.`); } }); C.loans = [];
+ (C.borrowed || []).forEach(id => { C.squad = C.squad.filter(x => x.id !== id); C.league.news.push(`👋 Fin du prêt : ${P(id) ? P(id).nom : id} retourne dans son club.`); }); C.borrowed = []; autoLineup(); }
+function borrowOffers(){ const avg = starters().reduce((x, s) => x + ovrOf(s), 0) / Math.max(1, starters().length); C.bor = C.bor && C.bor.s === C.season && C.bor.d === C.league.day ? C.bor : {s: C.season, d: C.league.day, list: [0, 1, 2].map(i => { const n = pick(SYL) + pick(SYL) + "x".slice(0, i % 2), base = Math.round(avg - 2 + i * 2 + rnd(-1, 1)), role = pick(ROLES), id = n[0].toUpperCase() + n.slice(1) + i;
+  return {id, nom: id, team: "pret", tname: `Prêt de ${pick(TIERS[Math.min(2, C.tier + 1)].teams)[0]}`, col: "#ffc94d", num: null, base, aim: base + 1, util: base - 1, clutch: base, role, nouveau: false, mult: 1, fee: Math.round(12 + (base - 70) * 1.2)}; })};
+ return C.bor.list; }
 // ---------- circuit façon VCT : étapes de la saison ----------
 const CITIES = ["Bangkok", "Toronto", "Madrid", "Shanghai", "Tokyo", "Berlin", "Londres", "Séoul", "São Paulo", "Reykjavik", "Paris", "Los Angeles", "Istanbul", "Singapour", "Copenhague", "Mexico", "Sydney", "Rome"];
 const city = () => { C.lastCities = C.lastCities || []; const c = pick(CITIES.filter(x => !C.lastCities.includes(x))); C.lastCities = C.lastCities.concat(c).slice(-8); return c; };
@@ -995,7 +1044,7 @@ function planFor(tier){
  if (tier === 1) return [{k: "ligue", nom: "Split 1"}, {k: "po", nom: "Split 1 · Playoffs"}, {k: "ligue", nom: "Split 2"}, {k: "po", nom: "Split 2 · Playoffs"}, {k: "asc", nom: "VCT Ascension"}];
  return [{k: "ligue", nom: "Saison régulière", double: true}, {k: "po", nom: "Playoffs"}];
 }
-const PLANTXT = ["14 journées puis playoffs (top 4). Le top 2 ou le champion monte en VCL.", "Split 1 et Split 2 (ligue + playoffs). Gagne un split ou finis dans le top 2 du cumul pour aller à l'Ascension : le vainqueur monte en VCT. Le dernier du cumul descend.", "Kickoff, Masters, Stage 1, Masters, Stage 2 puis Champions. Les 2 finalistes du Kickoff et de chaque playoff vont au tournoi international suivant. Le dernier du cumul descend."];
+const PLANTXT = ["14 journées puis playoffs (top 4, double élimination). Le top 2 ou le champion monte en VCL.", "Split 1 et Split 2 (ligue + playoffs en double élimination). Gagne un split ou finis dans le top 2 du cumul pour aller à l'Ascension : le vainqueur monte en VCT. Le dernier du cumul descend.", "Kickoff, Masters, Stage 1, Masters, Stage 2 puis Champions. Tous les tournois sont en double élimination (upper et lower bracket, grande finale en BO5). Les 2 finalistes du Kickoff et de chaque playoff vont au tournoi international suivant. Le dernier du cumul descend."];
 function roundRobin(idx, double){ const n = idx.length, rounds = []; let arr = idx.slice();
  for (let r = 0; r < n - 1; r++) { const day = []; for (let k = 0; k < n / 2; k++) { const a = arr[k], b = arr[n - 1 - k]; day.push(r % 2 ? [b, a] : [a, b]); } rounds.push(day); arr = [arr[0], arr[n - 1], ...arr.slice(1, n - 1)]; }
  const pool = C.league.pool; return (double ? [...rounds, ...rounds.map(d => d.map(([a, b]) => [b, a]))] : rounds).map(d => d.map(([a, b]) => ({a, b, res: null, map: pick(pool)}))); }
@@ -1016,12 +1065,23 @@ function foreign(){ const L = C.league; if (!L.foreign) { L.foreign = {}; Object
 function ascTeams(){ const L = C.league; if (!L.ascT) { const LG = ["DACH", "Espagne", "Italie", "Nordiques", "Pologne", "Turquie", "Portugal"], A = ["Storm", "Phoenix", "Reaper", "Falcon", "Viper", "Comet", "Kraken"], S = ["Esports", "Gaming", "Club", "Five", "Squad", "Unit", "Crew"];
   L.ascT = LG.map((lg, k) => { const nom = `${A[k]} ${pick(S)} (Challengers ${lg})`, b = 86 + rnd(0, 5); return addFor(nom, b, [0, 1, 2, 3, 4].map(() => { const n = pick(SYL) + pick(SYL); return n[0].toUpperCase() + n.slice(1); }), lg); }); }
  return L.ascT.slice(); }
-function startBr(st, seeds){ const L = C.league, n = seeds.length, rn = n === 8 ? ["Quart de finale", "Demi-finale", "Finale"] : ["Demi-finale", "Finale"];
- L.br = {nom: st.nom, k: st.k, t: st.t, rn, series: [], cur: null, champion: null};
- for (let k = 0; k < n; k += 2) L.br.series.push({label: `${st.nom} · ${rn[0]} ${k / 2 + 1}`, a: seeds[k], b: seeds[k + 1], wa: 0, wb: 0, maps: [], map: pick(MAPS), r: 0});
+// tableau à double élimination (upper / lower bracket) : il faut perdre deux séries pour être éliminé
+const DE8 = [["Upper · Quart de finale 1", 0, 1], ["Upper · Quart de finale 2", 2, 3], ["Upper · Quart de finale 3", 4, 5], ["Upper · Quart de finale 4", 6, 7],
+ ["Upper · Demi-finale 1", "w0", "w1"], ["Upper · Demi-finale 2", "w2", "w3"], ["Lower · Round 1 (1)", "l0", "l1"], ["Lower · Round 1 (2)", "l2", "l3"],
+ ["Lower · Round 2 (1)", "w6", "l5"], ["Lower · Round 2 (2)", "w7", "l4"], ["Upper · Finale", "w4", "w5"], ["Lower · Demi-finale", "w8", "w9"], ["Lower · Finale", "w11", "l10"], ["Grande finale", "w10", "w12"]];
+const DE4 = [["Upper · Demi-finale 1", 0, 1], ["Upper · Demi-finale 2", 2, 3], ["Upper · Finale", "w0", "w1"], ["Lower · Round 1", "l0", "l1"], ["Lower · Finale", "w3", "l2"], ["Grande finale", "w2", "w4"]];
+function startBr(st, seeds){ const L = C.league, P2 = seeds.length === 8 ? DE8 : DE4;
+ L.br = {nom: st.nom, k: st.k, t: st.t, de: true, series: P2.map(([lab, A, B], i) => ({label: `${st.nom} · ${lab}`, a: typeof A === "number" ? seeds[A] : null, b: typeof B === "number" ? seeds[B] : null, srcA: typeof A === "string" ? A : null, srcB: typeof B === "string" ? B : null, wa: 0, wb: 0, maps: [], map: pick(MAPS), r: i, bo: lab === "Grande finale" ? 5 : 3})), cur: null, champion: null};
  L.phase = "br"; advanceBr(); }
 const NEED = s => s.bo === 5 ? 3 : 2;
-function advanceBr(){ const L = C.league, br = L.br;
+function advanceBr(){ const L = C.league, br = L.br; if (!br.de) return advanceBrOld();
+ const src = r => { const x = br.series[+r.slice(1)]; return x && x.done ? (r[0] === "w" ? x.winner : x.loser) : null; };
+ for (const s of br.series) { if (br.cur && br.cur !== s && br.cur.label === s.label) { Object.assign(s, br.cur); br.cur = s; } if (s.done) continue;
+  if (s.a == null && s.srcA) s.a = src(s.srcA); if (s.b == null && s.srcB) s.b = src(s.srcB); if (s.a == null || s.b == null) return;
+  if (s.wa >= NEED(s) || s.wb >= NEED(s)) { finishSeries(s); continue; } if (s.a === 0 || s.b === 0) { br.cur = s; return; }
+  while (s.wa < NEED(s) && s.wb < NEED(s)) { const o = sim(tOvr(T(s.a)), tOvr(T(s.b))); o.a > o.b ? s.wa++ : s.wb++; s.maps.push([o.a, o.b]); } finishSeries(s); }
+ br.cur = null; const gf = br.series[br.series.length - 1]; br.champion = gf.winner; br.finalist = gf.loser; endBr(); }
+function advanceBrOld(){ const L = C.league, br = L.br;
  for (const s of br.series) { if (br.cur && br.cur !== s && br.cur.label === s.label) { Object.assign(s, br.cur); br.cur = s; } if (s.done) continue; if (s.wa >= NEED(s) || s.wb >= NEED(s)) { finishSeries(s); continue; } if (s.a === 0 || s.b === 0) { br.cur = s; return; }
   while (s.wa < NEED(s) && s.wb < NEED(s)) { const o = sim(tOvr(T(s.a)), tOvr(T(s.b))); o.a > o.b ? s.wa++ : s.wb++; s.maps.push([o.a, o.b]); } finishSeries(s); }
  br.cur = null; const round = Math.max(...br.series.map(x => x.r)), last = br.series.filter(x => x.r === round);
@@ -1030,7 +1090,7 @@ function advanceBr(){ const L = C.league, br = L.br;
 function endBr(){ const L = C.league, br = L.br, won = br.champion === 0, fin = br.finalist === 0, mine = br.series.filter(x => x.a === 0 || x.b === 0);
  const R = {po: [40, 20, 8], br8: [25, 12, 5], intl: br.t === "champions" ? [80, 40, 20] : [60, 30, 15], asc: [50, 25, 10]}[br.k];
  L.brs = (L.brs || []).concat({nom: br.nom, k: br.k, t: br.t, series: br.series, champion: br.champion, finalist: br.finalist});
- if (mine.length) { const reached = Math.max(...mine.map(x => x.r)), res = won ? "🏆 vainqueur" : fin ? "🥈 finaliste" : br.rn[reached] === "Demi-finale" ? "demi-finaliste" : "quart de finaliste";
+ if (mine.length) { const lastS = mine[mine.length - 1], res = won ? "🏆 vainqueur" : fin ? "🥈 finaliste" : br.de ? `éliminé en ${lastS.label.replace(br.nom + " · ", "")}` : (br.rn[Math.max(...mine.map(x => x.r))] === "Demi-finale" ? "demi-finaliste" : "quart de finaliste");
   const g = won ? R[0] : fin ? R[1] : R[2]; C.credits += g; L.ach.push(`${br.nom} : ${res}`); L.news.push(`🏁 ${br.nom} : ${won ? `${C.name} l'emporte !` : `${T(br.champion).nom} l'emporte. ${C.name} : ${res}.`} (+${g} cr)`); }
  else L.news.push(`🏁 ${br.nom} : victoire de ${T(br.champion).nom}.`);
  if (won) { const kind = br.k === "intl" ? br.t : br.k, title = {champions: "CHAMPIONS DU MONDE", masters: "VAINQUEUR DES MASTERS", asc: "ASCENSION !", br8: "KICKOFF REMPORTÉ", po: "CHAMPIONS !"}[kind];
@@ -1089,7 +1149,7 @@ function endPanel2(){ const L = C.league, last = (C.trophies || []).filter(t => 
  <p class="sub">${L.ach.length ? L.ach.map(a => `<div>${a}</div>`).join("") : "Aucune phase finale atteinte cette saison."}<div style="margin-top:6px">Cumul de la saison : <b>${L.place}e</b>.</div>${L.obj ? `<div style="margin-top:6px">👔 Objectif « ${L.obj.txt} » : ${L.objOk ? '<b class="up">rempli ✅</b>' : '<b class="dn">raté ❌</b>'}</div>` : ""}${C.fired ? '<div class="dn" style="margin-top:6px"><b>Tu es viré : choisis un nouveau club en passant à la saison suivante.</b></div>' : ""}</p>
  <p class="small">${C.nextTier > C.tier ? `⬆️ Montée en <b>${TIERS[C.nextTier].nom}</b> !` : C.nextTier < C.tier ? `⬇️ Descente en <b>${TIERS[C.nextTier].nom}</b>.` : `Tu restes en <b>${tierOf().nom}</b>.`} Tes crédits et tes joueurs sont conservés.</p>
  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="bNext">Saison ${C.season + 1} →</button><button class="btn alt" id="bShare">Copier mon bilan</button></div><p class="small" id="shTxt"></p></div>`; }
-function vCal2(){ const L = C.league, brHTML = b => `<div class="panel" style="margin-bottom:14px;${b.k === "intl" ? `border-color:${b.t === "champions" ? "var(--gold)" : "#7b3cff"}` : ""}"><h3>${b.k === "intl" ? (b.t === "champions" ? "🌍 " : "🌐 ") : "🏆 "}${b.nom}${b.champion != null ? ` · vainqueur <b style="color:var(--gold)">${T(b.champion).nom}</b>` : ""}</h3><div class="list">${b.series.map(s => `<div${s.a === 0 || s.b === 0 ? ' style="color:var(--gold)"' : ""}><span>${s.label.replace(b.nom + " · ", "")} : ${TN(T(s.a), 18)} – ${TN(T(s.b), 18)}</span><span>${s.wa}-${s.wb}${s.done ? " ✔" : ""}</span></div>`).join("")}</div></div>`;
+function vCal2(){ const L = C.league, brHTML = b => `<div class="panel" style="margin-bottom:14px;${b.k === "intl" ? `border-color:${b.t === "champions" ? "var(--gold)" : "#7b3cff"}` : ""}"><h3>${b.k === "intl" ? (b.t === "champions" ? "🌍 " : "🌐 ") : "🏆 "}${b.nom}${b.champion != null ? ` · vainqueur <b style="color:var(--gold)">${T(b.champion).nom}</b>` : ""}</h3><div class="list">${b.series.map(s => `<div${s.a === 0 || s.b === 0 ? ' style="color:var(--gold)"' : /Lower/.test(s.label) ? ' style="opacity:.85"' : ""}><span>${s.label.replace(b.nom + " · ", "")} : ${s.a != null ? TN(T(s.a), 18) : '<span class="small">à déterminer</span>'} – ${s.b != null ? TN(T(s.b), 18) : '<span class="small">à déterminer</span>'}</span><span>${s.a != null && s.b != null ? `${s.wa}-${s.wb}${s.done ? " ✔" : ""}` : `<span class="small">BO${s.bo || 3}</span>`}</span></div>`).join("")}</div></div>`;
  const tl = L.plan.map((st, i) => `<div style="flex:1;min-width:110px;padding:10px;border-radius:12px;text-align:center;background:${i < L.si ? "rgba(61,220,132,.12)" : i === L.si ? "linear-gradient(135deg,rgba(227,32,58,.35),rgba(123,43,255,.35))" : "rgba(255,255,255,.04)"};border:1px solid ${i === L.si ? "var(--gold)" : st.k === "intl" ? (st.t === "champions" ? "rgba(255,201,77,.5)" : "rgba(123,60,255,.6)") : "rgba(255,255,255,.08)"}"><div style="font-size:22px">${st.k === "intl" ? (st.t === "champions" ? "🌍" : "🌐") : st.k === "ligue" ? "📅" : st.k === "asc" ? "🚀" : st.k === "br8" ? "⚡" : "🏆"}</div><b style="font-size:13px">${st.nom}</b><div class="small">${i < L.si ? "✔ terminé" : i === L.si ? "▶ en cours" : "à venir"}</div></div>`).join("");
  $("#gBody").innerHTML = `<h2>Calendrier · saison ${C.season}</h2><p class="sub">${PLANTXT[C.tier]}</p><div class="row" style="gap:8px;flex-wrap:wrap;margin:10px 0 18px">${tl}</div>
  ${L.cup ? `<div class="panel" style="margin-bottom:14px;border-color:#2f6bff"><h3>🏆 Coupe de France${L.cup.champion != null ? ` · vainqueur <b style="color:var(--gold)">${T(L.cup.champion).nom}</b>` : L.cup.out ? " · éliminé" : ` · prochain tour : ${CUPR[L.cup.ri]} (après ton ${CUPAT[L.cup.ri]}e match de la saison)`}</h3><div class="list">${L.cup.hist.filter(h => / – /.test(h)).slice(-15).reverse().map(h => `<div${h.includes(C.name) ? ' style="color:var(--gold)"' : ""}><span>${h}</span></div>`).join("") || `<div class="small">Les 8es de finale arrivent bientôt.</div>`}</div></div>` : ""}
@@ -1145,7 +1205,7 @@ function openVeto(nm){
 // ---------- entraînement (1 séance par match) ----------
 function vTrain(){
  const nm = nextMatch(), done = C.trained, pool = C.league.pool || MAPS;
- const T2 = [["aim", "🎯 Séance aim", "Les titulaires gagnent +1 de forme (max +3)."], ["map", "🗺️ Stratégie sur une map", "Ta maîtrise de la map choisie monte (★) : bonus au pick & ban et pendant le match."], ["team", "🤝 Team building", "Cohésion d'équipe +1 durable (max +3)."], ["scout", "🔍 Analyse de l'adversaire", nm ? `+2 contre ${nm.opp.nom} au prochain match.` : "Pas de prochain match."]];
+ const T2 = [["aim", "🎯 Séance aim", "Les titulaires gagnent +1 de forme (max +3)."], ["map", "🗺️ Stratégie sur une map", "Ta maîtrise de la map choisie monte (★) : bonus au pick & ban et pendant le match."], ["team", "🤝 Team building", "Cohésion +1 durable (max +3), moral +6 et les duos brouillés se réconcilient."], ["scout", "🔍 Analyse de l'adversaire", nm ? `+2 contre ${nm.opp.nom} au prochain match.` : "Pas de prochain match."]];
  $("#gBody").innerHTML = `<div class="panel"><h2>Entraînement</h2><p class="sub">Une séance avant chaque match. ${done ? "<b>Séance déjà faite : joue ton match pour en refaire une.</b>" : "Choisis ta séance :"}</p>
  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${T2.map(([k, n, d]) => `<div class="panel"><b style="font-size:17px">${n}</b><p class="small" style="margin:6px 0 10px">${d}</p>${k === "map" ? `<div class="opts">${pool.map(mp => `<button class="chip" data-tm="${mp}" ${done ? "disabled" : ""}>${mp} ${"★".repeat(Math.round(mastery(mp)))}</button>`).join("")}</div>` : `<button class="btn sm" data-tr="${k}" ${done || (k === "scout" && !nm) ? "disabled" : ""}>Lancer la séance</button>`}</div>`).join("")}</div>
  <p class="small" style="margin-top:12px">Cohésion : +${Math.min(3, C.cohesion || 0)} · Maîtrise : ${pool.map(mp => `${mp} ${"★".repeat(Math.round(mastery(mp))) || "–"}`).join(" · ")}</p></div>
@@ -1158,7 +1218,7 @@ function vTrain(){
  const fin = txt => { C.trained = true; C.league.news.push("🏋️ " + txt); save(); drawGame(); };
  $$("[data-tr]").forEach(b => b.onclick = () => { const k = b.dataset.tr;
   if (k === "aim") { starters().forEach(s => s.form = Math.min(3, s.form + 1)); fin("Séance aim : les titulaires sont en forme."); }
-  if (k === "team") { C.cohesion = Math.min(3, (C.cohesion || 0) + 1); fin("Team building : la cohésion progresse."); }
+  if (k === "team") { C.cohesion = Math.min(3, (C.cohesion || 0) + 1); addMoral(6); Object.values(C.duos || {}).forEach(d => d.bad = false); fin("Team building : la cohésion et le moral progressent, les embrouilles sont réglées."); }
   if (k === "scout" && nm) { C.scout = nm.opp.i; fin(`Analyse vidéo de ${nm.opp.nom} : on connaît leurs habitudes.`); } });
  $$("[data-tm]").forEach(b => b.onclick = () => { C.mastery = C.mastery || {}; C.mastery[b.dataset.tm] = Math.min(3, (C.mastery[b.dataset.tm] || 0) + 1); fin(`Stratégie sur ${b.dataset.tm} : nouvelles exécutions travaillées.`); });
 }
@@ -1176,10 +1236,11 @@ const SPEEDS = [["Lent", 6000, 2200], ["Normal", 4000, 1600], ["Rapide", 2000, 9
 let M = null;
 function startMatch(nm){
  const tact = TACT[pre.tact], line = starters().map(s => ({s, p: P(s.id), k: 0, d: 0, a: 0}));
- M = {mm: mapMod(nm.m.map, nm.opp) + compoMod(nm.m.map) - (isRival(nm.opp.nom) ? 1 : 0), df: dayForm() - dayForm(), nm, m: nm.m, opp: nm.opp, meA: nm.m.a === 0, tact, line, sa: 0, sb: 0, n: 0, speed: 1, paused: false, timeouts: 2, half: false, boost: 0, tmo: null, done: false, money: {us: 800, them: 800}, lossUs: 0, lossThem: 0, c: {buy: "auto", atk: "auto", def: "auto", stepMode: false}, last: null};
+ const SV = rollServer(), OD = oddsFor(nm.opp);
+ M = {sv: SV, od: OD, mm: mapMod(nm.m.map, nm.opp) + compoMod(nm.m.map) - (isRival(nm.opp.nom) ? 1 : 0), df: dayForm() - dayForm(), nm, m: nm.m, opp: nm.opp, meA: nm.m.a === 0, tact, line, sa: 0, sb: 0, n: 0, speed: 1, paused: false, timeouts: 2, half: false, boost: 0, tmo: null, done: false, money: {us: 800, them: 800}, lossUs: 0, lossThem: 0, c: {buy: "auto", atk: "auto", def: "auto", stepMode: false}, last: null};
  $("#mInfo").textContent = `${nm.label} · ${nm.m.map}`;
  $("#mA").innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${teamLogo({me: true}, 64)}<span>${C.name}</span></div>`; $("#mB").innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;gap:6px">${teamLogo(nm.opp, 64)}<span>${nm.opp.nom}</span></div>`; $("#mS").textContent = "0 - 0"; $("#mBar").innerHTML = ""; hudInit(); $("#mTO").classList.add("hide"); $("#mHist").innerHTML = "";
- moment("", `Avant-match · ${nm.m.map}`, `Tactique ${tact.nom}. Les joueurs se connectent…`);
+ moment("", `Avant-match · ${nm.m.map} · ${M.sv.nom} (${M.sv.ms} ms)`, `Tactique ${tact.nom}. Cote : ${C.name} ${M.od.us.toFixed(2)} · ${nm.opp.nom} ${M.od.them.toFixed(2)}. Les joueurs se connectent…`);
  drawLine(); drawCtrl(); show("vMatch"); mapInit(); drawCoach();
  M.tmo = setTimeout(step, 1800);
 }
@@ -1217,7 +1278,8 @@ function playRound(silent){
  if (done13(M.sa, M.sb)) return;
  const boost = M.boost > 0 ? 3 : 0; if (M.boost > 0) M.boost--;
  const su = roundSetup(); M.last = su;
- const w = Math.random() < pRound(teamOvr() + boost + M.df + su.mod + M.mm, tOvr(M.opp), M.tact); w ? M.sa++ : M.sb++; M.n++; (M.rlog = M.rlog || []).push({w, atk: usAttack(M.n), ub: su.ub, tb: su.tb}); economy(w);
+ const svm = M.sv && M.sv.k === "ping" ? rnd(-4, 4) : M.sv && M.sv.k === "top" ? .5 : 0, clutchM = (M.sa >= 10 || M.sb >= 10) ? (moral() - 50) / 25 : 0;
+ const w = Math.random() < pRound(teamOvr() + boost + M.df + su.mod + M.mm + svm + clutchM, tOvr(M.opp), M.tact); w ? M.sa++ : M.sb++; M.n++; (M.rlog = M.rlog || []).push({w, atk: usAttack(M.n), ub: su.ub, tb: su.tb}); economy(w);
  const L = M.line, wsum = L.reduce((x, l) => x + l.p.aim + l.s.form * 2, 0);
  const pickW = () => { let x = Math.random() * wsum; for (const l of L) { x -= l.p.aim + l.s.form * 2; if (x <= 0) return l; } return L[0]; };
  const kills = w ? Math.round(rnd(3, 5)) : Math.round(rnd(0, 3)), deaths = w ? Math.round(rnd(0, 3)) : Math.round(rnd(3, 5)), cnt = {};
@@ -1233,6 +1295,7 @@ function playRound(silent){
  else if (w) txt = pick([`⚔️ ${top ? top[0] : pick(L).p.nom} ouvre le round`, "💣 Spike posé et défendu", "🛡️ Retake réussi", `🎯 ${top ? top[0] + " enchaîne " + top[1] + " kills" : "Bonne coordination"}`, "✅ Exécution propre sur le site"]);
  else { const e = pick(M.opp.roster || [{nom: M.opp.nom}]).nom; txt = pick([`💀 ${e} sort ${pick(L).p.nom} au first blood`, `❌ ${M.opp.nom} prend le site`, "⏱️ Défuse raté de peu", "😬 Eco perdu", `🔥 ${e} fait un multi-kill`, `🧠 Clutch adverse de ${e}`]); }
  if (boost && w) txt = "📢 " + txt.replace(/^\S+ /, "") + " (après le temps mort)";
+ if (M.sv && M.sv.k === "crash" && !M.crashed && M.n >= 4 && Math.random() < .2) { M.crashed = true; txt = "⚠️ Crash serveur ! Pause technique, tout le monde se reconnecte… " + txt; cls = "h"; M.sv.ms = Math.round(rnd(60, 110)); }
  const sa = M.sa, sb = M.sb, n = M.n; let tag = "";
  // le résultat ne s'affiche qu'à la fin de l'animation du round
  const reveal = () => { if (M) M.pending = null; $("#mS").textContent = `${sa} - ${sb}`; hudScore(sa, sb, n, w); if (!silent) { const e = $(w ? "#hSa" : "#hSb"); e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop"); if (w) { const mp = $(".mapwrap") || e.parentElement; mp.classList.remove("flashW"); void mp.offsetWidth; mp.classList.add("flashW"); } } $("#mBar").insertAdjacentHTML("beforeend", `<i class="${w ? "w" : "l"}"></i>`);
@@ -1273,6 +1336,9 @@ function afterMatch(){
  C.credits = C.credits - sal + spg + s2 + mg + tk - upk; if (PRIXF[C.merchP || "normal"].fans) addFans(PRIXF[C.merchP || "normal"].fans); if (tk && PRIXF[C.ticketP || "normal"].fans) addFans(PRIXF[C.ticketP || "normal"].fans);
  if (hasGear("kine")) C.squad.forEach(s => s.nrj = Math.min(100, nrj(s) + 5));
  const big = L.phase === "br" && L.br && L.br.cur && (/Finale/.test(L.br.cur.label) || L.br.k === "intl"), riv = isRival(opp.nom);
+ addMoral(win ? 3 + Math.min(3, C.streak > 0 ? C.streak : 0) : -3 - Math.min(2, C.streak < 0 ? -C.streak : 0)); if (moral() < 45) addMoral(2); C.streak = win ? Math.max(1, (C.streak || 0) + 1) : Math.min(-1, (C.streak || 0) - 1); if (riv && win) addMoral(4);
+ if (M.od) { if (win && M.od.us >= 2.2) { addFans(60); addMoral(4); tweet(`EXPLOIT ! ${C.name} bat ${opp.nom} alors que la cote était à ${M.od.us.toFixed(2)} 😱`, 1800); L.news.push(`🎰 Exploit : victoire à une cote de ${M.od.us.toFixed(2)} !`); } else if (!win && M.od.us <= 1.45) { addFans(-25); addMoral(-3); tweet(`${C.name} favori à ${M.od.us.toFixed(2)} et perd contre ${opp.nom}… 🤡`, 700); } }
+ duosAfter(); adsAfter(LI); loansAfter();
  if (C.hype) { if (!win) { addFans(-40); tweet(`Il voulait le titre et il perd ${a}-${b} 😭 ${C.name}`, 600); C.hype = 0; } else C.hype--; }
  if (!win) addHeat(opp.nom, L.phase === "br" ? 2 : 1); else if (riv) { C.credits += 8; celebrate({ico: "🔥", title: "RIVAL BATTU", sub: `${C.name} ${a}-${b} ${opp.nom} · +8 crédits`, blue: false}); }
  socialAfter(win, a, b, opp, big);
@@ -1305,13 +1371,13 @@ function afterMatch(){
   L.news.push(`${win ? "✅" : "❌"} ${s.label}, map ${s.maps.length} : ${C.name} ${a}-${b} ${opp.nom}`);
   s.map = pick(MAPS); advancePlayoffs();
  }
- C.credits = Math.max(0, C.credits); ledgerAdd(LI, cr0);
+ if (C.credits < 0) { addMoral(-12); L.news.push("💸 Caisse vide : les salaires sont payés en retard, le moral chute !"); tweet(`Il paraît que ${C.name} a du mal à payer ses joueurs… 😬`, 500); } C.credits = Math.max(0, C.credits); ledgerAdd(LI, cr0);
  if (L.cup && !L.cup.out && L.cup.champion == null && L.cup.ri < 4 && (L.mc || 0) >= CUPAT[L.cup.ri] && !M.m.cup) L.cup.due = true;
  const curS = (L.phase === "br" && L.br && L.br.cur) || (L.phase === "playoffs" && L.po && L.po.cur) || (L.phase === "worlds" && L.wo && L.wo.cur) || null;
  const midSeries = M.m.wa != null && !!curS && curS.label === M.m.label; // pas d'interview ni d'événement entre deux maps d'un BO
  const iv = !midSeries && (big || riv || Math.random() < .55) ? interviewEv(win, a, b, opp, big) : null, sev = !midSeries && L.phase !== "fin" ? seasonEvents() : null;
  autoLineup(); cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; go();
- if (iv) qEv(iv); if (sev) qEv(sev); if (!iv && !sev && !midSeries && L.phase !== "fin") { const off = mercatoLife(); if (off) qEv(off); else rollEvent(); }
+ if (iv) qEv(iv); if (sev) qEv(sev); if (!midSeries && L.mc % 5 === 0 && L.phase !== "fin") qEv(fanVote()); const ad = !midSeries && L.phase !== "fin" ? imageOffer() : null; if (ad) qEv(ad); if (!iv && !sev && !midSeries && L.phase !== "fin") { const off = mercatoLife(); if (off) qEv(off); else rollEvent(); }
  if (EVQ || EVQS.length) setTimeout(showEv, CQ.length || $("#cele") ? 4500 : 400);
 }
 // ---------- Worlds : les 2 finalistes des playoffs VCT EMEA affrontent les meilleures équipes des autres régions ----------
@@ -1380,7 +1446,7 @@ function advancePlayoffs(){
  if (up) celebrate({ico: "⬆️", title: "MONTÉE !", sub: `${C.name} jouera en ${TIERS[C.tier + 1].ico} ${TIERS[C.tier + 1].nom} la saison prochaine`, big: true, blue: true});
  if (C.tier === 2 && (won || po.finalist)) startWorlds([fin.winner, fin.loser]);
 }
-function newSeason(){ C.season++; if (C.fired) { newLeague(); agingSeason(); save(); drawGame(); return firedChoose(); } if (C.nextTier != null) { C.tier = C.nextTier; C.nextTier = null; } newLeague(); agingSeason();
+function newSeason(){ C.season++; if (C.fired) { newLeague(); loansReturn(); agingSeason(); save(); drawGame(); return firedChoose(); } if (C.nextTier != null) { C.tier = C.nextTier; C.nextTier = null; } newLeague(); loansReturn(); agingSeason();
  C.academy = (C.academy || []).slice(-2); for (let i = 0; i < 1 + gLv("academie"); i++) { const y = youth(); C.academy.push(y.id); C.league.news.push(`🌱 Nouveau jeune au centre de formation : ${y.nom} (potentiel ${y.pot}).`); }
  C.squad.forEach(s => { s.ct = ctOf(s) - 1; s.inj = 0; }); C.league.news.push("🤝 Nouvelle saison : pense à signer tes sponsors (onglet Finances) et à sortir un nouveau maillot (onglet Club).");
  save(); TAB = "accueil"; drawGame(); askRenew(); if (EVQS.length || EVQ) setTimeout(showEv, 600); }
