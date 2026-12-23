@@ -26,14 +26,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradi
 .tpan{display:flex;flex-direction:column;gap:6px}
 .tpan h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin:0 0 2px;display:flex;align-items:center;gap:6px}
 .tpan.us h4{color:#3ddc84}.tpan.them h4{color:#ff4d63;flex-direction:row-reverse}
-.pc{position:relative;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:linear-gradient(90deg,rgba(61,220,132,.16),rgba(255,255,255,.03));border:1px solid rgba(61,220,132,.25);transition:all .25s;overflow:hidden}
-.them .pc{flex-direction:row-reverse;text-align:right;background:linear-gradient(270deg,rgba(255,77,99,.16),rgba(255,255,255,.03));border-color:rgba(255,77,99,.25)}
-.pc .av{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:13px;background:rgba(61,220,132,.25);flex:none}.them .pc .av{background:rgba(255,77,99,.25)}
-.pc .nm{flex:1;min-width:0}.pc b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc small{font-size:10.5px;color:var(--mut)}
-.pc .kk{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}.pc .kk small{display:block;font-size:9px;font-weight:600}
-.pc .hp{position:absolute;left:0;bottom:0;height:3px;background:#3ddc84;transition:width .3s}.them .pc .hp{background:#ff4d63;left:auto;right:0}
-.pc.dead{opacity:.38;filter:grayscale(1)}.pc.dead .av::after{content:"💀";position:absolute;font-size:16px}.pc.dead .hp{width:0!important}
-.pc.flash{box-shadow:0 0 0 2px #ffc94d,0 0 18px rgba(255,201,77,.6)}
+.ac{position:relative;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:linear-gradient(90deg,rgba(61,220,132,.16),rgba(255,255,255,.03));border:1px solid rgba(61,220,132,.25);transition:all .25s;overflow:hidden}
+.them .ac{flex-direction:row-reverse;text-align:right;background:linear-gradient(270deg,rgba(255,77,99,.16),rgba(255,255,255,.03));border-color:rgba(255,77,99,.25)}
+.ac .av{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:900;font-size:13px;background:rgba(61,220,132,.25);flex:none}.them .ac .av{background:rgba(255,77,99,.25)}
+.ac .nm{flex:1;min-width:0}.ac b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ac small{font-size:10.5px;color:var(--mut)}
+.ac .kk{font-weight:900;font-size:15px;font-variant-numeric:tabular-nums}.ac .kk small{display:block;font-size:9px;font-weight:600}
+.ac .hp{position:absolute;left:0;bottom:0;height:3px;background:#3ddc84;transition:width .3s}.them .ac .hp{background:#ff4d63;left:auto;right:0}
+.ac.dead{opacity:.38;filter:grayscale(1)}.ac.dead .av::after{content:"💀";position:absolute;font-size:16px}.ac.dead .hp{width:0!important}
+.ac.flash{box-shadow:0 0 0 2px #ffc94d,0 0 18px rgba(255,201,77,.6)}
 .kban{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);pointer-events:none;z-index:4;text-align:center;animation:kb 1.6s ease forwards}
 .kban .med{display:flex;gap:4px;justify-content:center;margin-bottom:6px}.kban .med i{width:16px;height:16px;transform:rotate(45deg);background:#3a3f55;border:2px solid #ffc94d}.kban .med i.on{background:#ffc94d;box-shadow:0 0 12px #ffc94d}
 .kban .ln{display:flex;align-items:center;gap:10px;padding:8px 16px;border-radius:10px;background:rgba(8,10,18,.88);border:1px solid rgba(255,201,77,.55);font-weight:900;font-size:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
@@ -709,7 +709,7 @@ function arenaUpdate(p){ if (!M || !$("#pUs")) return; const R = ANIM && ANIM.R;
  const st = (us, k) => { if (!R) return {dead: false, kills: 0, w: ""}; const a = su(R, us).find(x => x.k === k); const dead = a && a.die != null && a.die <= p, kills = R.kills.filter(e => e.k === a && e.t <= p).length; return {dead, kills, w: a ? a.wpn : "", hp: dead ? 0 : Math.max(25, 100 - R.kills.filter(e => e.t <= p && e.v.us === us).length * 8)}; };
  const key = R ? R.kills.filter(e => e.t <= p).length + "|" + (M.n || 0) : "x" + (M.n || 0); if (M.arKey === key) return; const fresh = R ? R.kills.filter(e => e.t <= p && p - e.t < .02) : [];
  if (R && M.arKey && M.arKey.split("|")[1] === key.split("|")[1]) fresh.forEach(e => { if (e.k.us) killBanner(e, R, p); }); M.arKey = key;
- const card = (us, k) => { const pp = us ? nmU(k) : nmT(k), s2 = st(us, k), fl = fresh.some(e => e.k.us === us && e.k.k === k); return `<div class="pc ${s2.dead ? "dead" : ""} ${fl ? "flash" : ""}"><div class="av">${esc(String(pp.nom || "?").slice(0, 2).toUpperCase())}</div><div class="nm"><b>${esc(pp.nom || "?")}</b><small>${esc(pp.role || pp.poste || "")}${s2.w ? " · " + esc(s2.w) : ""}</small></div><div class="kk">${s2.kills}<small>KILLS</small></div><div class="hp" style="width:${s2.hp ?? 100}%"></div></div>`; };
+ const card = (us, k) => { const pp = us ? nmU(k) : nmT(k), s2 = st(us, k), fl = fresh.some(e => e.k.us === us && e.k.k === k); return `<div class="ac ${s2.dead ? "dead" : ""} ${fl ? "flash" : ""}"><div class="av">${esc(String(pp.nom || "?").slice(0, 2).toUpperCase())}</div><div class="nm"><b>${esc(pp.nom || "?")}</b><small>${esc(pp.role || pp.poste || "")}${s2.w ? " · " + esc(s2.w) : ""}</small></div><div class="kk">${s2.kills}<small>KILLS</small></div><div class="hp" style="width:${s2.hp ?? 100}%"></div></div>`; };
  $("#pUs").innerHTML = `<h4>🟢 ${esc(C.name || "Ton équipe")}</h4>` + [0, 1, 2, 3, 4].map(k => card(true, k)).join("");
  $("#pThem").innerHTML = `<h4>🔴 ${esc(M.opp.nom)}</h4>` + [0, 1, 2, 3, 4].map(k => card(false, k)).join(""); }
 function killBanner(e, R, p){ const wrap = $(".mapwrap"); if (!wrap) return; const n = R.kills.filter(x => x.k === e.k && x.t <= p).length, nm = M.line[e.k.k] ? M.line[e.k.k].p.nom : "?", vn = M.ol && M.ol[e.v.k] ? M.ol[e.v.k].nom : "?";
