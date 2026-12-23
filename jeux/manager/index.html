@@ -1162,6 +1162,12 @@ function seasonEvents(){ const L = C.league, mc = L.mc || 0; L.sev = L.sev || {}
  return null; }
 // ---------- âge, retraites, Hall of Fame ----------
 const ageOf = s => s.age || (s.age = (P(s.id) && P(s.id).young ? 17 : 19) + Math.floor(Math.random() * 8));
+// rééquilibrage de fin de saison : tout le monde perd un peu de niveau pour éviter que les notes s'envolent
+function rebalanceSeason(){ const mine = new Set(C.squad.map(s => s.id));
+ C.squad.forEach(s => { s.prog = prog(s) - 2; s.xp = Math.floor((s.xp || 0) / 2); s.form = 0; if (s.att) Object.values(s.att).forEach(a => { if (a.lv > 0) a.lv--; a.xp = 0; }); });
+ C.wprog = C.wprog || {}; POOL.forEach(p => { if (mine.has(p.id)) return; C.wprog[p.id] = Math.max(-14, (C.wprog[p.id] || 0) - 2); }); applyWprog();
+ if (C.world) C.world.tiers.forEach(l => l.forEach(t => { if (!t.frate) return; const ps = POOL.filter(p => p.team === t.frate && !mine.has(p.id)).sort((a, b) => b.base - a.base).slice(0, 5); if (ps.length) t.base = ps.reduce((x, p) => x + p.base, 0) / ps.length; }));
+ C.league.news.push("📉 Rééquilibrage de début de saison : tous les joueurs perdent 2 points de note et 1 niveau dans chaque attribut. À toi de les refaire monter !"); }
 function agingSeason(){ const out = [];
  C.squad.forEach(s => { s.age = ageOf(s) + 1; if (s.age >= 29) s.prog = prog(s) - (s.age >= 31 ? 2 : 1);
   const r = s.age >= 33 ? .8 : s.age === 32 ? .5 : s.age === 31 ? .3 : s.age === 30 ? .15 : 0; if (Math.random() < r && C.squad.length - out.length > 5) out.push(s); });
@@ -1858,7 +1864,7 @@ function advancePlayoffs(){
  if (up) celebrate({ico: "⬆️", title: "MONTÉE !", sub: `${C.name} jouera en ${TIERS[C.tier + 1].ico} ${TIERS[C.tier + 1].nom} la saison prochaine`, big: true, blue: true});
  if (C.tier === 2 && (won || po.finalist)) startWorlds([fin.winner, fin.loser]);
 }
-function newSeason(){ C.season++; if (C.fired) { evolveWorld(); newLeague(); loansReturn(); agingSeason(); save(); drawGame(); return firedChoose(); } if (C.nextTier != null) { C.tier = C.nextTier; C.nextTier = null; } evolveWorld(); newLeague(); loansReturn(); agingSeason();
+function newSeason(){ C.season++; if (C.fired) { evolveWorld(); newLeague(); loansReturn(); agingSeason(); rebalanceSeason(); save(); drawGame(); return firedChoose(); } if (C.nextTier != null) { C.tier = C.nextTier; C.nextTier = null; } evolveWorld(); newLeague(); loansReturn(); agingSeason(); rebalanceSeason();
  C.academy = (C.academy || []).slice(-2); for (let i = 0; i < 1 + gLv("academie"); i++) { const y = youth(); C.academy.push(y.id); C.league.news.push(`🌱 Nouveau jeune au centre de formation : ${y.nom} (potentiel ${y.pot}).`); }
  C.squad.forEach(s => { s.ct = ctOf(s) - 1; s.inj = 0; }); C.league.pre = {w: 0, done: false}; C.slots = maxSlots(); C.league.news.push("🤝 Nouvelle saison : pense à signer tes sponsors (onglet Finances) et à sortir un nouveau maillot (onglet Club).");
  save(); TAB = "accueil"; drawGame(); askRenew(); if (EVQS.length || EVQ) setTimeout(showEv, 600); }
