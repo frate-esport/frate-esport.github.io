@@ -807,6 +807,12 @@ html.in-app .app-card .btn{display:none}
 /* Joueur en pause */
 .pl.pl-off{opacity:.55;filter:grayscale(.7);cursor:default}
 .pl.pl-off .role{color:#ffb020}
+.jeuxnav{background:linear-gradient(90deg,#e3203a,#7b2bff)!important;color:#fff!important;border-radius:999px;padding:6px 12px!important;font-weight:800}.jeuxnav b{font-size:10px;background:#ffc94d;color:#000;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}
+.jeuxband{margin:28px auto;max-width:1150px;padding:0 16px}.jb-in{position:relative;overflow:hidden;border-radius:22px;padding:28px;background:linear-gradient(120deg,rgba(227,32,58,.28),rgba(123,43,255,.28)),#12131a;border:1px solid rgba(255,255,255,.12);display:grid;grid-template-columns:1.1fr 1.4fr;gap:22px;align-items:center;box-shadow:0 0 50px rgba(123,43,255,.18)}
+.jb-in:before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent,rgba(255,201,77,.12),transparent 30%);animation:jbspin 9s linear infinite;pointer-events:none}@keyframes jbspin{to{transform:rotate(360deg)}}
+.jb-txt,.jb-cards{position:relative}.jb-tag{font-size:12px;font-weight:900;letter-spacing:.08em;color:#ffc94d}.jb-txt h2{font-size:clamp(26px,4vw,40px);margin:6px 0}.jb-txt em{font-style:normal;background:linear-gradient(90deg,#ff4d63,#b04bff);-webkit-background-clip:text;background-clip:text;color:transparent}.jb-txt p{opacity:.85}
+.jb-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.jb-cards a{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);color:#fff;text-decoration:none;transition:.2s}.jb-cards a:hover{transform:translateY(-4px);border-color:#ffc94d;box-shadow:0 8px 24px rgba(255,201,77,.2)}.jb-cards span{font-size:34px}.jb-cards small{opacity:.7}
+@media(max-width:800px){.jb-in{grid-template-columns:1fr}.jb-cards{grid-template-columns:1fr}}
 </style>
 
 <canvas class="site-flag" aria-hidden="true"></canvas>
@@ -837,6 +843,7 @@ html.in-app .app-card .btn{display:none}
 <div class="dd"><button>Matchs ▾</button>
 <div class="sub"><a href="#/prochain-match">⏱ Prochain match</a><a href="#/calendrier">📅 Calendrier &amp; résultats</a><a href="#/premier">📈 Suivi Premier</a><a href="#/stream">🔴 Stream</a><a href="#/clips">🎬 Clips</a><a href="#/classement">🏅 Classement joueurs</a><a href="#/stats">📊 Stats</a></div></div>
 <a href="#/actualites">Actus</a>
+<a class="jeuxnav" href="https://frate-esport.github.io/jeux/">🎮 Jeux <b>NEW</b></a>
 <div class="dd"><button>Nous rejoindre ▾</button>
 <div class="sub right"><a href="#/recrutement">🎮 Recrutement</a><a href="#/contact">✉️ Contact</a><a href="#/appli">📱 L’appli Fraté</a></div></div>
 <a class="dcnav" data-discord href="#">Discord</a><a class="shop" href="#/boutique">Boutique</a>
@@ -857,6 +864,8 @@ html.in-app .app-card .btn{display:none}
 <div class="hero-soc" id="heroSoc"></div>
 </div></div>
 <div class="ticker" aria-label="Palmarès et prochains matchs"><div id="ticker"></div></div>
+<section class="jeuxband"><div class="jb-in"><div class="jb-txt"><span class="jb-tag">🎮 NOUVEAU</span><h2>Les <em>Jeux Fraté</em> sont là !</h2><p>Entraîne ton aim, cours avec l'épée et gère ton propre club jusqu'aux Worlds. Gratuit, dans le navigateur, sur PC et téléphone.</p></div>
+<div class="jb-cards"><a href="https://frate-esport.github.io/jeux/manager/"><span>🏆</span><b>Fraté Manager</b><small>Beta · mercato, pick &amp; ban, VCT</small></a><a href="https://frate-esport.github.io/jeu/"><span>🎯</span><b>Fraté Aim</b><small>4 modes · de Fer à Radiant</small></a><a href="https://frate-esport.github.io/jeux/runner/"><span>⚔️</span><b>Épée Runner</b><small>Bats ton record</small></a></div></div></section>
 
 <section class="annonce">
 <a class="band ann" href="#/actu/fusion-memis"><div><span class="ann-tag">🔴🔵 Annonce officielle</span><h3>La Fraté × MEMIS : on fusionne ! 🤝</h3><p>Deux structures, une vision, un projet commun. Découvre ce qui change pour toi.</p></div><span class="btn">Lire l’annonce →</span></a>
