@@ -253,12 +253,12 @@ const OLDG = {souris: ["souris", 3], ecrans: ["ecran", 3], pc: ["pc", 3], casque
 const gLv = id => { if (C.gear && !C.gearLv) { C.gearLv = {}; C.gear.forEach(g => { if (OLDG[g.id]) C.gearLv[OLDG[g.id][0]] = OLDG[g.id][1]; if (g.id === "bootcamp") C.bootcamp = g.saison; }); }
  if (id === "bootcamp") return C.bootcamp === C.season ? 1 : 0; return (C.gearLv || {})[id] || 0; };
 const hasGear = id => gLv(id) > 0;
-const gearBonus = () => GEAR.reduce((x, g) => { const l = gLv(g.id); return x + (l ? g.lv[l - 1][2] : 0); }, 0);
+const gearBonus = () => GEAR.reduce((x, g) => { const l = gLv(g.id); return x + (l ? g.lv[l - 1][2] : 0); }, 0) * .6;
 const teamOvr = () => { const st = starters(); if (!st.length) return 0; return st.reduce((s, x) => s + ovrOf(x), 0) / st.length + chem(st) + gearBonus() + Math.min(3, C.cohesion || 0) + (C.base ? BASES[C.base].bonus : 0); };
 // maîtrise des maps (entraînement + victoires) et maps préférées des adversaires
 const mastery = m => Math.min(3, ((C.mastery || {})[m] || 0));
 const favOf = t => { const h = hash(t.nom), pool = C.league.pool || MAPS; return {fav: pool[h % pool.length], weak: pool[(h >>> 4) % pool.length]}; };
-const mapMod = (map, opp) => { const f = opp.me ? {} : favOf(opp); return mastery(map) * .9 - (f.fav === map ? 2 : 0) + (f.weak === map ? 2 : 0) + (C.scout === opp.i ? 2 : 0); };
+const mapMod = (map, opp) => { const f = opp.me ? {} : favOf(opp); return mastery(map) * .6 - (f.fav === map ? 2 : 0) + (f.weak === map ? 2 : 0) + (C.scout === opp.i ? 2 : 0); };
 
 // ---------- ligue ----------
 // Circuit Fraté : 3 divisions (inspiré des circuits pro, version amateur). Top 2 de la ligue = montée, dernier = descente.
@@ -285,7 +285,9 @@ function newLeague(){
  C.league = {pool, teams, days, day: 0, phase: "ligue", po: null, news: [`🏁 Saison ${C.season} en ${tierOf().ico} ${tierOf().nom} ! 14 journées, playoffs pour le top 4. ${C.tier < 2 ? "Le top 2 monte en division supérieure." : "Tu es au sommet du circuit !"}${C.tier > 0 ? " Le dernier descend." : ""}`]};
 }
 const T = i => C.league.teams[i];
-const tOvr = t => t.me ? teamOvr() : t.base;
+const DIFF = {normal: {nom: "Normal", b: 1}, difficile: {nom: "Difficile", b: 5}, legende: {nom: "Légende", b: 9}};
+const diffB = () => DIFF[C.diff || "difficile"].b;
+const tOvr = t => t.me ? teamOvr() : t.base + diffB() + (t.worlds ? diffB() * .25 : 0);
 const sorted = () => C.league.teams.filter(t => !t.worlds).sort((a, b) => b.pts - a.pts || (b.rp - b.rc) - (a.rp - a.rc) || b.rp - a.rp);
 const done13 = (a, b) => (a >= 13 || b >= 13) && Math.abs(a - b) >= 2; // premier à 13 ; à partir de 12-12, prolongations : 2 rounds d'écart
 const pRound = (oA, oB, ta) => 1 / (1 + Math.exp(-((oA + ta.a - oB) + rnd(-6, 6) * ta.v) / 13));
@@ -377,6 +379,7 @@ function vAccueil(){
   left = `<div class="panel"><span class="small">${nm.label} · saison ${C.season}</span>${isRival(opp.nom) ? `<div style="margin:8px 0;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,#e3203a,#ff7a1a);font-weight:900">🔥 MATCH DE RIVALITÉ · fans x2, +8 crédits si tu gagnes, ${opp.nom} sera ultra motivé</div>` : ""}<h2 style="margin:6px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${teamLogo(me, 44)} ${me.nom} <span style="color:var(--mut)">vs</span> ${teamLogo(opp, 44)} ${opp.nom}</h2>
   <p class="sub">Map : <b>${nm.m.mapList ? nm.m.mapList[nm.m.maps.length] : nm.m.wa != null ? "pick & ban de la série" : "pick & ban avant le match"}</b> · Ta note : <b>${Math.round(teamOvr())}</b> · ${opp.nom} : <b>${Math.round(tOvr(opp))}</b><br>Forme de ${opp.nom} : ${formHTML(opp.form)}</p>
   <b>Tactique de départ</b><div class="opts">${Object.entries(TACT).map(([k, t]) => `<button class="chip ${pre.tact === k ? "on" : ""}" data-tc="${k}">${t.nom}</button>`).join("")}</div><p class="small">${TACT[pre.tact].d} Tu pourras la changer à la mi-temps ou pendant un temps mort.</p>
+  <p class="small" style="margin-top:10px">Difficulté : ${Object.entries(DIFF).map(([k, d]) => `<button class="chip ${(C.diff || "difficile") === k ? "on" : ""}" data-df="${k}" style="padding:3px 10px">${d.nom}</button>`).join(" ")}</p>
   <p class="small" style="margin-top:10px">Titulaires : ${st.map(s => `<b style="color:${P(s.id).col}">${s.id}</b> (${ovrOf(s)})`).join(" · ")}</p>
   ${ok ? "" : `<p class="dn" style="margin-top:8px">Il te faut exactement 5 titulaires (onglet Effectif).</p>`}
   <div class="row" style="margin-top:14px"><button class="btn" id="bPlay" ${ok ? "" : "disabled"}>Jouer le match ▶</button><button class="btn alt" data-goto="effectif">Effectif</button><button class="btn alt" data-goto="mercato">Mercato</button></div></div>`; }
@@ -385,6 +388,7 @@ function vAccueil(){
   <div class="panel" style="margin-top:16px"><h3>📱 Réseaux · ${fmtK(fans())} fans <span class="small">(merch +${merchGain()} cr/match)</span></h3><div class="news">${(C.feed || []).slice(-5).reverse().map(f => `<div><b style="color:#6f9bff">@${f.u}</b> ${f.t} <span class="small">♥ ${fmtK(f.l)}</span></div>`).join("") || `<div class="small">Joue ton premier match pour faire parler de toi !</div>`}</div></div>
   <div class="panel" style="margin-top:16px"><h3>Top 5</h3><div class="list">${sorted().slice(0, 5).map((t, i) => `<div><span>${i + 1}. ${t.me ? `<b style="color:var(--gold)">${TN(t, 18)}</b>` : TN(t, 18)}</span><b>${t.pts} pts</b></div>`).join("")}</div></div></div></div>`;
  $$("[data-tc]").forEach(b => b.onclick = () => { pre.tact = b.dataset.tc; drawGame(); });
+ $$("[data-df]").forEach(b => b.onclick = () => { C.diff = b.dataset.df; save(); drawGame(); });
  $$("[data-goto]").forEach(b => b.onclick = () => { TAB = b.dataset.goto; drawGame(); });
  if ($("#bPlay")) $("#bPlay").onclick = () => openVeto(nm);
  if ($("#bNext")) $("#bNext").onclick = newSeason;
@@ -716,7 +720,8 @@ function rollEvent(){
 }
 let EVQ = null;
 function showEv(){ if (!EVQ) return; const ev = EVQ; EVQ = null;
- { modal(`<h3>${ev.t}</h3><p style="margin:8px 0 14px">${ev.d}</p><div class="row" style="flex-wrap:wrap">${ev.o.map((o, i) => `<button class="btn ${i ? "alt" : ""}" data-ev="${i}">${o[0]}</button>`).join("")}</div>`);
+ { modal(`<h3>${ev.t}</h3><p style="margin:8px 0 14px">${ev.d}</p><div class="row" style="flex-wrap:wrap">${ev.o.map((o, i) => `<button class="btn ${i ? "alt" : ""}" data-ev="${i}">${o[0]}</button>`).join("")}</div>${ev.free ? `<p class="small" style="margin:14px 0 6px">✍️ Ou réponds avec tes propres mots :</p><textarea id="evTxt" rows="2" maxlength="180" style="width:100%" placeholder="Ex : Respect à eux, mais on était plus forts ce soir. Gros match de Zolax !"></textarea><button class="btn sm" id="evFree" style="margin-top:6px">Envoyer ma réponse</button>` : ""}`);
+  if ($("#evFree")) $("#evFree").onclick = () => { const v = $("#evTxt").value.trim(); if (!v) return; const r = ev.free(v); C.league.news.push(`🎤 ${r}`); save(); modal(`<h3>${ev.t}</h3><p style="margin:8px 0 14px">${r}</p><div class="row"><button class="btn" id="evOk">OK</button></div>`); $("#evOk").onclick = () => { closeModal(); drawGame(); }; };
   $$("[data-ev]").forEach(b => b.onclick = () => { const r = ev.o[+b.dataset.ev][1](); C.league.news.push(`${ev.t.split(" ")[0]} ${r}`); save(); modal(`<h3>${ev.t}</h3><p style="margin:8px 0 14px">${r}</p><div class="row"><button class="btn" id="evOk">OK</button></div>`); $("#evOk").onclick = () => { closeModal(); drawGame(); }; }); }
 }
 // ---------- défi entre potes (code d'équipe) ----------
@@ -777,9 +782,17 @@ function interviewEv(win, a, b, opp, big){ const mvp = M.mvp, flop = M.line.slic
  const q = win ? (riv ? `Vous venez de battre votre rival ${opp.nom} ${a}-${b}. Un message pour eux ?` : big ? `Victoire ${a}-${b} dans un match décisif ! Votre secret ?` : `Belle victoire ${a}-${b} contre ${opp.nom}. Votre réaction ?`)
   : (riv ? `Défaite ${a}-${b} contre votre rival ${opp.nom}. Ça pique ?` : `Défaite ${a}-${b}. ${flop.p.nom} a eu du mal ce soir, vous le soutenez ?`);
  const fin = r => { tweet(r.tw, r.l); return r.txt; };
- return {t: "🎤 Interview d'après-match", d: `<i>« ${q} »</i>`, o: [
-  ["🙏 Rester humble", () => { starters().forEach(s => { if (Math.random() < .4) s.form = Math.min(3, s.form + 1); }); addFans(10); return fin({tw: `Interview très classe de ${C.name}, respect 👏`, txt: "Le vestiaire apprécie. Petit boost de forme pour certains joueurs.", l: 150}); }],
-  [riv || win ? "😏 Chambrer l'adversaire" : "😤 Accuser l'arbitrage et la chance", () => { addFans(riv ? 70 : 40); addHeat(opp.nom, 2); C.cohesion = Math.max(-2, (C.cohesion || 0) - (Math.random() < .3 ? 1 : 0)); return fin({tw: `${C.name} qui allume ${opp.nom} en interview 😭🔥 ça va être chaud le prochain match`, txt: `Buzz garanti : beaucoup de nouveaux fans, mais ${opp.nom} va s'en souvenir…`, l: 900}); }],
+ const effH = () => { starters().forEach(s => { if (Math.random() < .4) s.form = Math.min(3, s.form + 1); }); addFans(10); }, effT = () => { addFans(riv ? 70 : 40); addHeat(opp.nom, 2); C.cohesion = Math.max(-2, (C.cohesion || 0) - (Math.random() < .3 ? 1 : 0)); }, effS = s => { s.form = Math.min(3, s.form + 1); C.cohesion = Math.min(3, (C.cohesion || 0) + (Math.random() < .3 ? 1 : 0)); addFans(15); };
+ const free = txt => { const t = txt.toLowerCase(), esc = txt.replace(/</g, "&lt;").slice(0, 180), cnt = l => l.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0);
+  const tr = cnt(["nul", "facile", " ez", "ez ", "écras", "ecras", "peur", "déchir", "dechir", "humili", "pleur", "clown", "rentrer chez", "dodo", "trop faible", "aucun niveau", "on les a mangé", "mangé", "détruit", "detruit", "noob", "bots"]), hu = cnt(["respect", "bravo", "merci", "travail", "humble", "félicit", "felicit", "gg", "fier", "progress", "équipe", "equipe", "ensemble", "bien joué", "bien joue", "costaud", "solide", "continuer", "on lâche rien", "on lache rien"]);
+  const who = C.squad.map(x => P(x.id)).find(p => p && t.includes(p.nom.toLowerCase()));
+  if (tr > hu) { effT(); tweet(`« ${esc} » 😭🔥 ${C.name} allume ${opp.nom} en interview, ça va être chaud`, 1200); return `Ta réponse fait le buzz ! Beaucoup de nouveaux fans… mais ${opp.nom} ne va pas l'oublier.`; }
+  if (who) { const sq = C.squad.find(x => x.id === who.id); effS(sq); tweet(`« ${esc} » ❤️ le soutien de ${C.name} pour ${who.nom}`, 400); return `${who.nom} a entendu ton message : il reprend confiance (+forme).`; }
+  if (hu) { effH(); tweet(`« ${esc} » 👏 interview très classe de ${C.name}`, 250); return "Réponse appréciée par le vestiaire et les fans. Petit boost de forme."; }
+  addFans(5); tweet(`« ${esc} » — le manager de ${C.name} en interview`, 80); return "Réponse neutre : pas de vagues."; };
+ return {t: "🎤 Interview d'après-match", d: `<i>« ${q} »</i>`, free, o: [
+  ["🙏 Rester humble", () => { effH(); return fin({tw: `Interview très classe de ${C.name}, respect 👏`, txt: "Le vestiaire apprécie. Petit boost de forme pour certains joueurs.", l: 150}); }],
+  [riv || win ? "😏 Chambrer l'adversaire" : "😤 Accuser l'arbitrage et la chance", () => { effT(); return fin({tw: `${C.name} qui allume ${opp.nom} en interview 😭🔥 ça va être chaud le prochain match`, txt: `Buzz garanti : beaucoup de nouveaux fans, mais ${opp.nom} va s'en souvenir…`, l: 900}); }],
   [`💪 Mettre en avant ${win ? mvp.p.nom : flop.p.nom}`, () => { const s = (win ? mvp : flop).s; s.form = Math.min(3, s.form + (win ? 1 : 2)); C.cohesion = Math.min(3, (C.cohesion || 0) + (Math.random() < .3 ? 1 : 0)); addFans(15); return fin({tw: `Le soutien de ${C.name} pour ${(win ? mvp : flop).p.nom} ❤️ ça c'est une équipe`, txt: `${(win ? mvp : flop).p.nom} reprend confiance (+forme).`, l: 300}); }]]}; }
 // ---------- mercato vivant : négociation ----------
 function negotiate(p, base, onDeal){ let ask = base, round = 0, offer = Math.round(base * .85); const ban = (C.negoBan || {})[p.id];
@@ -821,12 +834,33 @@ const sp2Offer = (slot, mult) => Math.max(1, Math.round((1 + fans() / 2500 + C.t
 // maillot
 const MOTIFS = {uni: "Uni", rayures: "Rayures", degrade: "Dégradé", chevrons: "Chevrons", lys: "Fleurs de lys"};
 const kitOf = () => C.kit || {c1: "#e3203a", c2: "#1f6bff", motif: "degrade"};
-function kitSVG(k, txt, sz = 200){ const id = "kit" + Math.floor(Math.random() * 1e6), sh = "M60 20 L84 10 Q100 22 116 10 L140 20 L172 44 L156 74 L140 64 L140 186 L60 186 L60 64 L44 74 L28 44 Z";
- const mot = k.motif === "rayures" ? [0, 1, 2, 3, 4].map(i => `<rect x="${66 + i * 16}" y="0" width="8" height="200" fill="${k.c2}"/>`).join("") : k.motif === "degrade" ? `<rect x="0" y="0" width="200" height="200" fill="url(#${id}d)"/>` : k.motif === "chevrons" ? [0, 1, 2].map(i => `<path d="M60 ${70 + i * 26} L100 ${92 + i * 26} L140 ${70 + i * 26} L140 ${82 + i * 26} L100 ${104 + i * 26} L60 ${82 + i * 26} Z" fill="${k.c2}"/>`).join("") : k.motif === "lys" ? [[78, 80], [122, 80], [100, 120], [78, 160], [122, 160]].map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.55)" d="M0 -20 C6 -12 6 -4 0 4 C-6 -4 -6 -12 0 -20 Z M-3 4 C-14 -6 -22 2 -14 10 C-10 6 -6 6 -3 8 Z M3 4 C14 -6 22 2 14 10 C10 6 6 6 3 8 Z M-10 10 L10 10 L10 14 L-10 14 Z" fill="${k.c2}" opacity=".8"/>`).join("") : "";
- return `<svg viewBox="0 0 200 200" width="${sz}" height="${sz}"><defs><linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k.c1}" stop-opacity="0"/><stop offset="1" stop-color="${k.c2}"/></linearGradient><clipPath id="${id}c"><path d="${sh}"/></clipPath><linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
- <path d="${sh}" fill="${k.c1}"/><g clip-path="url(#${id}c)">${mot}<rect width="200" height="200" fill="url(#${id}s)"/></g><path d="${sh}" fill="none" stroke="#000" stroke-opacity=".4" stroke-width="2"/><path d="M84 10 Q100 30 116 10" fill="none" stroke="${k.c2}" stroke-width="4"/>
- <foreignObject x="86" y="48" width="28" height="28"><div xmlns="http://www.w3.org/1999/xhtml">${teamLogo({me: true}, 26)}</div></foreignObject>
- ${txt ? `<rect x="66" y="96" width="68" height="20" rx="3" fill="#fff" opacity=".92"/><text x="100" y="110.5" text-anchor="middle" font-size="${txt.length > 10 ? 8 : 10}" font-weight="900" font-family="Inter,Arial" fill="#111">${txt.toUpperCase()}</text>` : ""}</svg>`; }
+function kitSVG(k, txt, sz = 200){ const id = "kit" + Math.floor(Math.random() * 1e7); const hx = k.c1.replace("#", ""), lum = (parseInt(hx.slice(0, 2), 16) * .3 + parseInt(hx.slice(2, 4), 16) * .59 + parseInt(hx.slice(4, 6), 16) * .11) / 255, ink = lum > .62 ? "#111318" : "#ffffff";
+ const body = "M70 26 Q84 22 88 18 Q100 30 112 18 Q116 22 130 26 L152 34 Q164 40 170 52 L182 84 Q174 92 160 94 L150 74 L148 190 Q100 198 52 190 L50 74 L40 94 Q26 92 18 84 L30 52 Q36 40 48 34 Z";
+ const sleeveL = "M48 34 Q36 40 30 52 L18 84 Q26 92 40 94 L50 74 Z", sleeveR = "M152 34 Q164 40 170 52 L182 84 Q174 92 160 94 L150 74 Z";
+ const mot = k.motif === "rayures" ? [0, 1, 2, 3, 4, 5].map(i => `<rect x="${56 + i * 16}" y="0" width="8" height="200" fill="${k.c2}"/>`).join("")
+  : k.motif === "degrade" ? `<rect x="0" y="0" width="200" height="200" fill="url(#${id}d)"/>`
+  : k.motif === "chevrons" ? [0, 1, 2].map(i => `<path d="M50 ${78 + i * 28} L100 ${104 + i * 28} L150 ${78 + i * 28} L150 ${90 + i * 28} L100 ${116 + i * 28} L50 ${90 + i * 28} Z" fill="${k.c2}" opacity=".9"/>`).join("")
+  : k.motif === "lys" ? [[74, 84], [126, 84], [100, 120], [74, 156], [126, 156], [100, 186]].map(([x, y]) => `<path transform="translate(${x} ${y}) scale(.6)" d="M0 -20 C6 -12 6 -4 0 4 C-6 -4 -6 -12 0 -20 Z M-3 4 C-14 -6 -22 2 -14 10 C-10 6 -6 6 -3 8 Z M3 4 C14 -6 22 2 14 10 C10 6 6 6 3 8 Z M-10 10 L10 10 L10 14 L-10 14 Z" fill="${k.c2}" opacity=".55"/>`).join("") : "";
+ return `<svg viewBox="0 0 200 210" width="${sz}" height="${sz * 1.05}" style="filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))"><defs>
+ <linearGradient id="${id}d" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="${k.c1}" stop-opacity="0"/><stop offset="1" stop-color="${k.c2}"/></linearGradient>
+ <clipPath id="${id}c"><path d="${body}"/></clipPath>
+ <linearGradient id="${id}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".22" stop-color="#000" stop-opacity=".08"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset=".78" stop-color="#000" stop-opacity=".08"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+ <linearGradient id="${id}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>
+ <pattern id="${id}m" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".55" fill="#000" opacity=".22"/></pattern></defs>
+ <path d="${body}" fill="${k.c1}"/>
+ <g clip-path="url(#${id}c)">${mot}
+  <path d="${sleeveL}" fill="${k.c2}" opacity=".85"/><path d="${sleeveR}" fill="${k.c2}" opacity=".85"/>
+  <path d="M18 84 Q26 92 40 94 L42 88 Q28 86 21 78 Z" fill="${k.c1}"/><path d="M182 84 Q174 92 160 94 L158 88 Q172 86 179 78 Z" fill="${k.c1}"/>
+  <rect x="50" y="70" width="7" height="130" fill="${k.c2}" opacity=".9"/><rect x="143" y="70" width="7" height="130" fill="${k.c2}" opacity=".9"/>
+  <rect width="200" height="210" fill="url(#${id}m)"/><rect width="200" height="210" fill="url(#${id}sh)"/><rect width="200" height="210" fill="url(#${id}v)"/>
+  <path d="M70 60 Q76 120 66 190" stroke="#000" stroke-opacity=".12" stroke-width="5" fill="none"/><path d="M132 64 Q124 130 136 190" stroke="#000" stroke-opacity=".1" stroke-width="5" fill="none"/><path d="M96 130 Q104 160 98 194" stroke="#fff" stroke-opacity=".08" stroke-width="6" fill="none"/>
+  <path d="M50 74 L50 190" stroke="#000" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 2"/><path d="M150 74 L150 190" stroke="#000" stroke-opacity=".35" stroke-width="1" stroke-dasharray="2 2"/>
+ </g>
+ <path d="M88 18 Q100 30 112 18 Q108 36 100 44 Q92 36 88 18 Z" fill="#0b0c12"/><path d="M86 17 Q100 34 114 17" fill="none" stroke="${k.c2}" stroke-width="5" stroke-linecap="round"/><path d="M88 19 Q100 40 100 44 Q100 40 112 19" fill="none" stroke="${k.c2}" stroke-width="2.5" opacity=".9"/>
+ <path d="${body}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1.5"/>
+ <foreignObject x="112" y="50" width="22" height="22"><div xmlns="http://www.w3.org/1999/xhtml">${teamLogo({me: true}, 20)}</div></foreignObject>
+ <text x="78" y="64" text-anchor="middle" font-size="7" font-weight="900" font-family="Inter,Arial" fill="${ink}" opacity=".85">FRATÉ</text>
+ ${txt ? `<text x="100" y="${txt.length > 10 ? 110 : 112}" text-anchor="middle" font-size="${txt.length > 10 ? 11 : 15}" font-weight="900" font-family="Inter,Arial" fill="${ink}" stroke="${ink === "#ffffff" ? "#000" : "#fff"}" stroke-opacity=".35" stroke-width=".6" letter-spacing=".04em">${txt.toUpperCase()}</text>` : ""}</svg>`; }
 // grand livre : une ligne par match
 function ledgerAdd(items, cr0){ const sum = Object.values(items).reduce((a, b) => a + b, 0), rest = C.credits - cr0 - sum; if (rest) items["Primes et bonus"] = rest;
  const other = C.lastCr != null ? cr0 - C.lastCr - (C.preMatchDelta || 0) : 0; if (other) items["Mercato, matériel, événements"] = other;
@@ -1171,7 +1205,7 @@ function afterMatch(){
   s.map = pick(MAPS); advancePlayoffs();
  }
  C.credits = Math.max(0, C.credits); ledgerAdd(LI, cr0);
- const iv = (big || riv || Math.random() < .3) ? interviewEv(win, a, b, opp, big) : null;
+ const iv = (big || riv || Math.random() < .55) ? interviewEv(win, a, b, opp, big) : null;
  autoLineup(); cancelAnimationFrame(mapRaf); ANIM = null; M = null; save(); TAB = "accueil"; go();
  if (iv) { EVQ = iv; setTimeout(showEv, CQ.length || $("#cele") ? 4500 : 400); } else if (L.phase !== "fin") { const off = mercatoLife(); if (off) { EVQ = off; setTimeout(showEv, CQ.length || $("#cele") ? 4500 : 400); } else rollEvent(); }
 }
