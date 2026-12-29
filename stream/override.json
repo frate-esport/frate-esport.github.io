@@ -5,7 +5,8 @@
   "ta": "PRIME",
   "tb": "VOLT",
   "bo": "1",
-  "mode": "pracc"
+  "mode": "pracc",
+  "maps": "Pearl"
  },
  "fraté prime|vextalia": {
   "a": "Fraté Prime",
@@ -49,7 +50,8 @@
   "ta": "PRIME",
   "tb": "VOLT",
   "bo": "1",
-  "mode": "pracc"
+  "mode": "pracc",
+  "maps": "Pearl"
  },
  "fraté prime|voltadium": {
   "a": "Fraté Prime",
@@ -57,6 +59,7 @@
   "ta": "PRIME",
   "tb": "VOLT",
   "bo": "1",
-  "mode": "pracc"
+  "mode": "pracc",
+  "maps": "Pearl"
  }
 }
