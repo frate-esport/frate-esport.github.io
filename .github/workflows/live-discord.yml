@@ -1,0 +1,58 @@
+name: Annonce Discord quand Fraté passe en live
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live-discord
+  cancel-in-progress: false
+jobs:
+  annonce:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier le live et annoncer
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          set -e
+          CHAINE=frateesport
+          UP=$(curl -fsS "https://decapi.me/twitch/uptime/$CHAINE" || echo "erreur")
+          ETAT_AVANT=$(cat stream/live-etat.txt 2>/dev/null || echo "offline")
+          if echo "$UP" | grep -qi "offline\|erreur\|error"; then ETAT=offline; else ETAT=live; fi
+          echo "Twitch : $UP -> $ETAT (avant : $ETAT_AVANT)"
+          if [ "$ETAT" = "live" ] && [ "$ETAT_AVANT" != "live" ]; then
+            if [ -z "$WEBHOOK" ]; then echo "Secret DISCORD_WEBHOOK manquant"; exit 1; fi
+            TITRE=$(curl -fsS "https://decapi.me/twitch/title/$CHAINE" || echo "Fraté Esport en live")
+            JEU=$(curl -fsS "https://decapi.me/twitch/game/$CHAINE" || echo "VALORANT")
+            python3 - "$TITRE" "$JEU" > payload.json <<'PY'
+          import json, sys, time
+          titre, jeu = sys.argv[1], sys.argv[2]
+          url = "https://www.twitch.tv/frateesport"
+          print(json.dumps({
+            "username": "Fraté Esport",
+            "content": "🔴 **Y'a match !! Ramène-toi** 🔥 " + url,
+            "embeds": [{
+              "title": titre[:250],
+              "url": url,
+              "description": "La Fraté est en live sur Twitch, viens nous soutenir ! 💪",
+              "color": 0xC8102E,
+              "fields": [{"name": "Jeu", "value": jeu[:100] or "VALORANT", "inline": True}],
+              "image": {"url": "https://static-cdn.jtvnw.net/previews-ttv/live_user_frateesport-1280x720.jpg?t=%d" % int(time.time())},
+              "footer": {"text": "Fraté Esport · twitch.tv/frateesport"}
+            }]
+          }))
+          PY
+            curl -fsS -H "Content-Type: application/json" -d @payload.json "$WEBHOOK"
+            echo "Annonce envoyée"
+          fi
+          if [ "$ETAT" != "$ETAT_AVANT" ]; then
+            echo "$ETAT" > stream/live-etat.txt
+            git config user.name "Fraté Bot"
+            git config user.email "noreply@github.com"
+            git add stream/live-etat.txt
+            git commit -m "Live Twitch : $ETAT [skip ci]" || true
+            git push || true
+          fi
