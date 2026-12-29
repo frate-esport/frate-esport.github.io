@@ -589,6 +589,35 @@ html,body{background:transparent;font-family:"Fira Sans",sans-serif;color:#fff;o
 .rx-tag{animation:rmg .5s 2.2s cubic-bezier(.2,.9,.3,1) both,nztb .5s 2.7s infinite!important}
 @keyframes nztb{0%{transform:scale(1.07)}40%,100%{transform:none}}
 .rx-bot{animation:rmh .5s 2.3s cubic-bezier(.2,.9,.3,1) both!important}
+
+/* ===== SÉLECTION DES AGENTS ===== */
+.ag-top{position:absolute;top:48px;left:0;right:0;text-align:center}
+.ag-top .k{display:inline-block;background:var(--b);padding:6px 16px;border-radius:6px;font:800 20px "Fira Sans";letter-spacing:.14em;text-transform:uppercase}
+.ag-top h1{font-family:Anton,Impact;font-size:84px;letter-spacing:.03em;text-transform:uppercase;margin-top:10px;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.ag-top .m{font:800 26px "Fira Sans";color:#cfe0ff;letter-spacing:.2em;text-transform:uppercase;margin-top:4px}
+.ag-team{position:absolute;top:290px;width:760px}
+.ag-team.l{left:70px}.ag-team.r{right:70px}
+.ag-head{display:flex;align-items:center;gap:18px;margin-bottom:18px}
+.ag-team.r .ag-head{flex-direction:row-reverse;text-align:right}
+.ag-head img{height:92px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+.ag-head b{font-family:Anton,Impact;font-size:52px;text-transform:uppercase;letter-spacing:.02em}
+.ag-team.l .ag-head b{color:#ff5a66}.ag-team.r .ag-head b{color:var(--bl)}
+.ag-card{position:relative;display:flex;align-items:center;gap:20px;height:116px;margin-bottom:12px;padding:0 24px;border-radius:16px;background:linear-gradient(90deg,rgba(10,24,56,.92),rgba(6,16,42,.8));border-left:8px solid var(--r);overflow:hidden;opacity:0;transform:translateX(-60px);animation:agIn .6s cubic-bezier(.2,.9,.25,1) forwards}
+.ag-team.r .ag-card{flex-direction:row-reverse;text-align:right;border-left:0;border-right:8px solid var(--b);background:linear-gradient(270deg,rgba(10,24,56,.92),rgba(6,16,42,.8));transform:translateX(60px)}
+.ag-card .ic{flex:0 0 74px;height:74px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.ag-card .ic svg{width:46px;height:46px}
+.ag-card .tx{flex:1;min-width:0}
+.ag-card .pl{font:800 22px "Fira Sans";color:#9fb3e6;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-card .ag{font-family:Anton,Impact;font-size:50px;line-height:1.05;text-transform:uppercase;white-space:nowrap}
+.ag-card .rl{font:800 16px "Fira Sans";letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.ag-card.wait .ag{color:rgba(255,255,255,.35);font-size:38px;background:linear-gradient(90deg,rgba(255,255,255,.25) 30%,#fff 50%,rgba(255,255,255,.25) 70%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:agShim 2.2s linear infinite}
+.ag-card.lock::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);background-size:300% 100%;animation:agShim 3s linear infinite}
+.ag-mid{position:absolute;left:50%;top:560px;transform:translate(-50%,-50%);text-align:center}
+.ag-mid .vs{font-family:Anton,Impact;font-size:150px;line-height:1;background:linear-gradient(180deg,#fff,#9fb3e6);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(255,255,255,.25))}
+.ag-mid .t{font-family:Anton,Impact;font-size:64px;margin-top:20px;color:#ffc94d}
+.ag-foot{position:absolute;bottom:36px;left:0;right:0;text-align:center;font:700 16px "Fira Sans";color:#7f8bb3;letter-spacing:.06em}
+@keyframes agIn{to{opacity:1;transform:none}}
+@keyframes agShim{from{background-position:100% 0}to{background-position:-100% 0}}
 /* ===== PAGE D'ACCUEIL ===== */
 .home{background:var(--n2);min-height:100%;overflow:auto;padding:40px;font-size:18px}
 .home h1{font-family:Anton;font-size:48px}.home code{background:#1a2a55;padding:3px 8px;border-radius:6px;font-size:16px}
@@ -596,9 +625,9 @@ html,body{background:transparent;font-family:"Fira Sans",sans-serif;color:#fff;o
 </style></head><body><script>// mise à jour automatique : recharge la page quand une nouvelle version est en ligne
 (()=>{let V0=new URLSearchParams(location.search).get('_v');const chk=()=>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():null).then(t=>{t=(t||'').trim();if(!t)return;if(!V0){V0=t;return}if(t!==V0){const u=new URL(location.href);u.searchParams.set('_v',t);location.replace(u.toString())}}).catch(()=>{});chk();setInterval(chk,30000)})();</script><div id="root"></div><script>
 const Q=new URLSearchParams(location.search),V=Q.get('v');
-try{const x=new XMLHttpRequest();x.open('GET','override.json?t='+Date.now(),false);x.send();if(x.status===200){const o=JSON.parse(x.responseText),k=((Q.get('a')||'Fraté')+'|'+(Q.get('b')||'')).normalize('NFC').toLowerCase(),r=o[k];if(r&&['hud','vs','match'].includes(Q.get('v')))for(const n in r)Q.set(n,r[n])}}catch(e){}
+try{const x=new XMLHttpRequest();x.open('GET','override.json?t='+Date.now(),false);x.send();if(x.status===200){const o=JSON.parse(x.responseText),k=((Q.get('a')||'Fraté')+'|'+(Q.get('b')||'')).normalize('NFC').toLowerCase(),r=o[k];if(r&&['hud','vs','match','agents'].includes(Q.get('v')))for(const n in r)Q.set(n,r[n])}}catch(e){}
 // inversion des côtés (override "swap":"1" ou ?swap=1) : l'équipe B passe à gauche
-if(Q.get('swap')==='1'&&['hud','vs','match'].includes(Q.get('v'))){const sw=(x,y)=>{const vx=Q.get(x),vy=Q.get(y);if(vy!==null)Q.set(x,vy);else Q.delete(x);if(vx!==null)Q.set(y,vx);else Q.delete(y)};if(!Q.get('a'))Q.set('a','Fraté');if(!Q.get('b'))Q.set('b','Adversaire');sw('a','b');sw('ta','tb');sw('sa','sb');sw('logoa','logob');}
+if(Q.get('swap')==='1'&&['hud','vs','match','agents'].includes(Q.get('v'))){const sw=(x,y)=>{const vx=Q.get(x),vy=Q.get(y);if(vy!==null)Q.set(x,vy);else Q.delete(x);if(vx!==null)Q.set(y,vx);else Q.delete(y)};if(!Q.get('a'))Q.set('a','Fraté');if(!Q.get('b'))Q.set('b','Adversaire');sw('a','b');sw('ta','tb');sw('sa','sb');sw('logoa','logob');}
 const L='../logo.png';
 const pills=`<div class="foot"><div class="pill"><b style="background:#5865f2"></b>discord.gg/U6AJGPHXWe</div><div class="pill"><b style="background:var(--r)"></b>@frate_esport</div><div class="pill"><b style="background:var(--b)"></b>frate-esport.github.io</div></div>`;
 const screen=(w1,w2,sub,extra='',foot=pills)=>`<div class="screen"><div class="glow r"></div><div class="glow b"></div><div class="grid"></div><div class="parts"></div><div class="slash"></div><div class="corner c1"></div><div class="corner c2"></div>
@@ -609,6 +638,13 @@ const KITS=[['rose','Polo Rose','Fraté Prime','#ff5fa8','prime'],['third','Polo
 const kitsRow=()=>`<div class="krow">${KITS.map((k,i)=>`<div class="kc" style="--kg:${k[3]};--d:${i*.18}s"><div class="kflip" style="--fd:${i*1.6}s"><img class="kf" src="kit-${k[0]}.webp"><div class="kb"><span class="bk fl-${k[0]}" data-kit="${k[0]}" data-team="${k[4]}" data-fd="${i*1.6}"><img src="dos-${k[0]}-vide.webp"><span class="fl-name"></span><span class="fl-num"></span></span></div></div><div class="kped"></div><div class="kname ant">${k[1]}</div><div class="ksub">${k[2]}</div><div class="kprix ant" data-prix="40"></div></div>`).join('')}</div>`;
 const bgHTML='<div class="glow r"></div><div class="glow b"></div><div class="grid"></div><div class="parts"></div>';
 const T={
+ agents:`<div class="screen"><div class="glow r"></div><div class="glow b"></div><div class="grid"></div><div class="parts"></div><div class="slash" style="opacity:.35"></div>
+<div class="ag-top"><span class="k" id="agMode">Pracc</span><h1>Sélection des agents</h1><div class="m" id="agMap"></div></div>
+<div class="ag-team l"><div class="ag-head"><img id="agLA"><b id="agNA"></b></div><div id="agCA"></div></div>
+<div class="ag-team r"><div class="ag-head"><img id="agLB"><b id="agNB"></b></div><div id="agCB"></div></div>
+<div class="ag-mid"><div class="vs">VS</div><div class="t" id="agT"></div></div>
+<div class="ag-foot">VALORANT est une marque de Riot Games, Inc. · Fraté Esport</div></div>`,
+ 
  debut:screen('Le live','commence','Installe-toi<span class="dots"><b>.</b><b>.</b><b>.</b></span>',(min?'<div class="cd" id="cd">--:--</div>':'')+'<div class="info" id="info"></div>').replace('<div class="screen">','<div class="screen deb">'),
  pause:screen('Petite','pause','On revient très vite<span class="dots"><b>.</b><b>.</b><b>.</b></span>'),
  fin:screen('Merci',"d'être passé",'Rejoins la Fraté sur Discord'),
@@ -707,13 +743,33 @@ if(!T[V]){document.body.style.overflow='auto';R.innerHTML=`<div class="home"><h1
 <li><a href="?v=debut&min=5">Début avec compte à rebours</a> · 1920×1080 · <code>min=5</code> = durée en minutes</li>
 <li><a href="?v=debut">Début sans compte à rebours</a> · 1920×1080</li>
 <li><a href="?v=pause">Pause</a> · 1920×1080</li><li><a href="?v=fin">Fin</a> · 1920×1080</li><li><a href="?v=vs&mode=tournoi&b=Adversaire&map=Ascent&bo=3">Avant match (VS)</a> · 1920×1080 · <code>mode=tournoi|pracc&b=…&map=…&bo=…&nom=…</code></li><li><a href="?v=match&mode=tournoi&b=Adversaire&map=Ascent&bo=3">Bandeau match</a> · 1920×1080 · score : clic = +1, clic droit = −1, double-clic sur la map = remise à zéro</li><li><a href="?v=hud&mode=tournoi&b=Adversaire&map=Ascent&bo=3">HUD match (autour du HUD Valorant)</a> · 1920×1080 · <code>ecart=345</code> écart des noms, <code>y=0</code> décalage vertical</li><li><a href="?v=pause">Carrousel de pause</a> · 1920×1080 · <code>duree=14</code> secondes par slide</li><li><a href="?v=maillots">Maillots (pause)</a> · 1920×1080 · <code>pause=0</code> sans le bandeau pause</li><li><a href="?v=inter">Inter scène</a> · 1920×1080</li><li><a href="?v=ecran">Écran Fraté</a> · 1920×1080</li>
-<li><a href="?v=jeu">Bandeau en jeu</a> · 1920×1080</li><li><a href="?v=cam">Cadre webcam</a> · 680×460</li><li><a href="?v=alerte">Alerte</a> · 900×260</li></ul></div>`;}
+<li><a href="?v=jeu">Bandeau en jeu</a> · 1920×1080</li><li><a href="?v=cam">Cadre webcam</a> · 680×460</li><li><a href="?v=alerte">Alerte</a> · 900×260</li><li><a href="?v=agents">Sélection des agents</a> · 1920×1080</li></ul></div>`;}
 else{
 R.innerHTML=T[V];
 // adapte l'écran à la taille de la source
 const sc=R.querySelector('.screen');
 if(sc){const fit=()=>{sc.style.transform=`scale(${Math.min(innerWidth/1920,innerHeight/1080)})`};fit();addEventListener('resize',fit);
  const P=sc.querySelector('.parts');for(let k=0;k<40;k++){const i=document.createElement('i');i.style.left=Math.random()*100+'%';i.style.background=k%2?'var(--r)':'var(--bl)';i.style.animationDuration=(7+Math.random()*8)+'s';i.style.animationDelay=(-Math.random()*15)+'s';const s=4+Math.random()*8;i.style.width=i.style.height=s+'px';P.appendChild(i);}}
+
+if(V==='agents'){
+ const ROLE={duel:['Duelliste','#ff4655','M13 2 4 14h7l-1 8 9-12h-7z'],init:['Initiateur','#2bd9ff','M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 110-8 4 4 0 010 8z'],ctrl:['Contrôleur','#a970ff','M7 18a5 5 0 01-.6-10A6 6 0 0118 7a4.5 4.5 0 01-.5 11z'],senti:['Sentinelle','#3be88a','M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z']};
+ const AG={jett:'duel',phoenix:'duel',reyna:'duel',raze:'duel',yoru:'duel',neon:'duel',iso:'duel',waylay:'duel',sova:'init',breach:'init',skye:'init','kay/o':'init',kayo:'init',fade:'init',gekko:'init',tejo:'init',brimstone:'ctrl',viper:'ctrl',omen:'ctrl',astra:'ctrl',harbor:'ctrl',clove:'ctrl',sage:'senti',cypher:'senti',killjoy:'senti',chamber:'senti',deadlock:'senti',vyse:'senti',veto:'senti'};
+ const nrm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const logoOf=n=>{n=nrm(n);return n.includes('eclipse')?'logo-eclipse.png':n.includes('prime')?'logo-prime.png':n.includes('inferno')?'logo-inferno.png':n.includes('lunaris')?'logo-lunaris.png':n.includes('123')?'logo-123mix.png':n.includes('wsx')?'logo-wsx.png':n.includes('vextalia')?'logo-vextalia.png':n.includes('voltadium')?'logo-voltadium.png':n.includes('frate')?L:L};
+ const A=Q.get('a')||'Fraté',B=Q.get('b')||'Adversaire';
+ let roster=[];try{const x=new XMLHttpRequest();x.open('GET','club.json?t='+Date.now(),false);x.send();const cj=JSON.parse(x.responseText);const tm=(cj.teams||[]).find(t=>nrm(A).includes(nrm(t.id)));if(tm)roster=tm.joueurs.map(j=>j[0]);}catch(e){}
+ const list=(k,def)=>{const v=Q.get(k);return v?v.split(',').map(x=>x.trim()):def};
+ const PA=list('pa',roster.slice(0,5)),PB=list('pb',[]),AA=list('aa',[]),AB=list('ab',[]);
+ document.getElementById('agNA').textContent=A;document.getElementById('agNB').textContent=B;
+ document.getElementById('agLA').src=logoOf(A);document.getElementById('agLB').src=logoOf(B);
+ document.getElementById('agMode').textContent=(Q.get('mode')||'Pracc');
+ document.getElementById('agMap').textContent=(Q.get('maps')||Q.get('map')||'').split(',')[0]?('Map · '+(Q.get('maps')||Q.get('map')).split(',')[0]):'';
+ const card=(pl,ag,i)=>{const r=ROLE[AG[nrm(ag)]];const d=(.15+i*.12)+'s';if(!ag)return `<div class="ag-card wait" style="animation-delay:${d}"><div class="ic"><svg viewBox="0 0 24 24" fill="rgba(255,255,255,.35)"><circle cx="12" cy="12" r="4"/></svg></div><div class="tx"><div class="pl">${pl||'Joueur '+(i+1)}</div><div class="ag">En sélection…</div></div></div>`;
+  return `<div class="ag-card lock" style="animation-delay:${d}"><div class="ic" style="background:${r?r[1]+'22':'rgba(255,255,255,.06)'}"><svg viewBox="0 0 24 24" fill="${r?r[1]:'#fff'}"><path d="${r?r[2]:'M12 2a10 10 0 100 20 10 10 0 000-20z'}"/></svg></div><div class="tx"><div class="pl">${pl||'Joueur '+(i+1)}</div><div class="ag">${ag}</div><div class="rl" style="color:${r?r[1]:'#fff'}">${r?r[0]:''}</div></div></div>`;};
+ document.getElementById('agCA').innerHTML=[0,1,2,3,4].map(i=>card(PA[i],AA[i],i)).join('');
+ document.getElementById('agCB').innerHTML=[0,1,2,3,4].map(i=>card(PB[i],AB[i],i)).join('');
+ const tt=+(Q.get('timer')||0),te=document.getElementById('agT');if(tt){let e=Date.now()+tt*1000;const tick=()=>{const r=Math.max(0,Math.ceil((e-Date.now())/1000));te.textContent=r?(Math.floor(r/60)+':'+String(r%60).padStart(2,'0')):'GO !';};tick();setInterval(tick,250);}
+}
 if(V==='jeu'){const B=R.querySelector('.bar');B.style.position='fixed';const msg=['💬 <em>!discord</em> Rejoins la Fraté · discord.gg/U6AJGPHXWe','💜 <em>!abo</em> Abonne-toi gratuitement avec Prime Gaming','💎 <em>!bits</em> Soutiens l\'équipe avec des Bits','📸 <em>Insta & TikTok</em> @frate_esport · @frateesport','🌐 <em>Site & appli</em> frate-esport.github.io'];
  const tk=document.getElementById('tick');const els=msg.map(m=>{const d=document.createElement('div');d.innerHTML=m;tk.appendChild(d);return d});let n=0;
  const go=()=>{els.forEach(e=>e.classList.remove('out'));const p=els[(n+els.length-1)%els.length];p.classList.remove('on');p.classList.add('out');els[n%els.length].classList.add('on');n++};go();setInterval(go,6000);}
