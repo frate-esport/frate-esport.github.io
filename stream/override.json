@@ -7,5 +7,41 @@
   "bo": "1",
   "maps": "Abyss",
   "mode": "pracc"
+ },
+ "fraté prime|vextalia": {
+  "a": "Fraté Prime",
+  "b": "Vextalia",
+  "tb": "VXT",
+  "bo": "1",
+  "maps": "Haven",
+  "mode": "pracc",
+  "ta": "PRIME"
+ },
+ "fraté inferno|vextalia": {
+  "a": "Fraté Inferno",
+  "b": "Vextalia",
+  "tb": "VXT",
+  "bo": "1",
+  "maps": "Haven",
+  "mode": "pracc",
+  "ta": "INF"
+ },
+ "fraté eclipse|vextalia": {
+  "a": "Fraté Eclipse",
+  "b": "Vextalia",
+  "tb": "VXT",
+  "bo": "1",
+  "maps": "Haven",
+  "mode": "pracc",
+  "ta": "ECL"
+ },
+ "fraté|vextalia": {
+  "a": "Fraté",
+  "b": "Vextalia",
+  "tb": "VXT",
+  "bo": "1",
+  "maps": "Haven",
+  "mode": "pracc",
+  "ta": "FRA"
  }
 }
