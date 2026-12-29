@@ -1,11 +1,10 @@
 {
  "fraté eclipse|123 mix": {
   "a": "Fraté",
-  "b": "Vextalia",
+  "b": "Voltadium",
   "ta": "FRA",
-  "tb": "VXT",
+  "tb": "VOLT",
   "bo": "1",
-  "maps": "Haven",
   "mode": "pracc"
  },
  "fraté prime|vextalia": {
@@ -43,5 +42,13 @@
   "maps": "Haven",
   "mode": "pracc",
   "ta": "FRA"
+ },
+ "fraté|voltadium": {
+  "a": "Fraté",
+  "b": "Voltadium",
+  "ta": "FRA",
+  "tb": "VOLT",
+  "bo": "1",
+  "mode": "pracc"
  }
 }
