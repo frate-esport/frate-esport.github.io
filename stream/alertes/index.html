@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Fraté · Alertes Twitch</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:wght@700;800&display=swap');
+.fa{--c1:#e3202f;--c2:#1f6fe5;--n:#0a1838;position:relative;width:900px;height:300px;margin:0 auto;font-family:"Fira Sans",sans-serif;color:#fff;overflow:visible;animation:faOut .6s 5.6s cubic-bezier(.6,0,.8,.4) forwards}
+.fa *{box-sizing:border-box}
+.fa.sub{--c1:#a970ff;--c2:#ffc94d}.fa.bits{--c1:#9b5cff;--c2:#2bd9ff}.fa.raid{--c1:#ff6a2a;--c2:#e3202f}.fa.don{--c1:#22c55e;--c2:#ffc94d}
+.fa-card{position:absolute;left:120px;right:0;top:60px;height:180px;border-radius:22px;background:linear-gradient(110deg,rgba(10,24,56,.96),rgba(6,16,42,.96));box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.06) inset;clip-path:inset(0 100% 0 0 round 22px);animation:faWipe .7s .35s cubic-bezier(.2,.9,.25,1) forwards;overflow:hidden}
+.fa-card::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--c1),var(--c2));opacity:.22}
+.fa-card::after{content:"";position:absolute;top:-40%;bottom:-40%;width:120px;left:-200px;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:faShine 1.4s 1.2s ease-in-out}
+.fa-edge{position:absolute;left:120px;right:0;bottom:60px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c1),var(--c2));transform:scaleX(0);transform-origin:left;animation:faBar .8s .5s cubic-bezier(.2,.9,.25,1) forwards;box-shadow:0 0 24px var(--c1)}
+.fa-logo{position:absolute;left:0;top:20px;width:260px;height:260px;display:grid;place-items:center;animation:faLogo .8s cubic-bezier(.3,1.6,.5,1) both}
+.fa-logo::before{content:"";position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle,var(--c1),transparent 68%);filter:blur(10px);opacity:.8;animation:faPulse 1.2s ease-in-out infinite alternate}
+.fa-logo img{position:relative;width:200px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.6))}
+.fa-tx{position:absolute;left:300px;right:40px;top:78px;height:150px;display:flex;flex-direction:column;justify-content:center}
+.fa-k{font-family:Anton,Impact,sans-serif;font-size:30px;letter-spacing:.12em;text-transform:uppercase;color:var(--c2);opacity:0;transform:translateY(14px);animation:faUp .5s .75s ease-out forwards;text-shadow:0 0 18px rgba(0,0,0,.5)}
+.fa-n{font-family:Anton,Impact,sans-serif;font-size:66px;line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,#fff 40%,#cfe0ff);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateX(-30px);animation:faIn .55s .9s cubic-bezier(.2,.9,.25,1) forwards;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.fa-s{font-weight:800;font-size:22px;color:#d8e2ff;opacity:0;animation:faUp .5s 1.15s ease-out forwards;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa-p i{position:absolute;left:130px;top:150px;width:10px;height:10px;transform:rotate(45deg);background:var(--c1);opacity:0;animation:faBurst 1.3s var(--d) cubic-bezier(.1,.8,.3,1) forwards}
+.fa-p i:nth-child(2n){background:var(--c2)}.fa-p i:nth-child(3n){background:#fff;width:6px;height:6px}
+@keyframes faLogo{0%{transform:scale(0) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes faWipe{to{clip-path:inset(0 0 0 0 round 22px)}}
+@keyframes faBar{to{transform:scaleX(1)}}
+@keyframes faUp{to{opacity:1;transform:none}}
+@keyframes faIn{to{opacity:1;transform:none}}
+@keyframes faShine{to{left:120%}}
+@keyframes faPulse{to{transform:scale(1.12);opacity:1}}
+@keyframes faBurst{0%{opacity:1;transform:translate(0,0) rotate(45deg) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(400deg) scale(.3)}}
+@keyframes faOut{to{opacity:0;transform:translateY(-30px) scale(.96)}}
+
+body{margin:0;background:#0b0d16;color:#fff;font-family:"Fira Sans",system-ui,sans-serif}
+body.obs{background:transparent} body.obs .ui{display:none}
+.stage{height:340px;display:flex;align-items:center;justify-content:center;background:repeating-conic-gradient(#151827 0 25%,#1b1f33 0 50%) 0 0/40px 40px;border-bottom:1px solid #2a2e48}
+body.obs .stage{background:none;border:0}
+.ui{max-width:980px;margin:0 auto;padding:20px} .row{display:flex;gap:8px;flex-wrap:wrap}
+button{background:#1f2440;color:#fff;border:1px solid #33395c;border-radius:10px;padding:9px 14px;font-weight:800;cursor:pointer} button.on{background:#e3202f;border-color:#e3202f}
+textarea{width:100%;height:120px;background:#0f1222;color:#cfe0ff;border:1px solid #2a2e48;border-radius:10px;font:12px monospace;padding:8px}
+h2{font-family:Anton,Impact;letter-spacing:.04em;margin:18px 0 8px} .sub2{color:#9aa3c7;font-size:14px}
+</style></head><body>
+<div class="stage" id="st"></div>
+<div class="ui"><h2>Alertes Fraté · aperçu</h2><div class="row" id="tb"></div>
+<p class="sub2">Clique sur une alerte pour la rejouer. Code à coller dans Streamlabs : Alert Box → type d'alerte → « HTML/CSS personnalisé ».</p>
+<h2>CSS (le même pour toutes)</h2><textarea readonly>@import url(&#x27;https://fonts.googleapis.com/css2?family=Anton&amp;family=Fira+Sans:wght@700;800&amp;display=swap&#x27;);
+.fa{--c1:#e3202f;--c2:#1f6fe5;--n:#0a1838;position:relative;width:900px;height:300px;margin:0 auto;font-family:&quot;Fira Sans&quot;,sans-serif;color:#fff;overflow:visible;animation:faOut .6s 5.6s cubic-bezier(.6,0,.8,.4) forwards}
+.fa *{box-sizing:border-box}
+.fa.sub{--c1:#a970ff;--c2:#ffc94d}.fa.bits{--c1:#9b5cff;--c2:#2bd9ff}.fa.raid{--c1:#ff6a2a;--c2:#e3202f}.fa.don{--c1:#22c55e;--c2:#ffc94d}
+.fa-card{position:absolute;left:120px;right:0;top:60px;height:180px;border-radius:22px;background:linear-gradient(110deg,rgba(10,24,56,.96),rgba(6,16,42,.96));box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 3px rgba(255,255,255,.06) inset;clip-path:inset(0 100% 0 0 round 22px);animation:faWipe .7s .35s cubic-bezier(.2,.9,.25,1) forwards;overflow:hidden}
+.fa-card::before{content:&quot;&quot;;position:absolute;inset:0;background:linear-gradient(90deg,var(--c1),var(--c2));opacity:.22}
+.fa-card::after{content:&quot;&quot;;position:absolute;top:-40%;bottom:-40%;width:120px;left:-200px;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:faShine 1.4s 1.2s ease-in-out}
+.fa-edge{position:absolute;left:120px;right:0;bottom:60px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c1),var(--c2));transform:scaleX(0);transform-origin:left;animation:faBar .8s .5s cubic-bezier(.2,.9,.25,1) forwards;box-shadow:0 0 24px var(--c1)}
+.fa-logo{position:absolute;left:0;top:20px;width:260px;height:260px;display:grid;place-items:center;animation:faLogo .8s cubic-bezier(.3,1.6,.5,1) both}
+.fa-logo::before{content:&quot;&quot;;position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle,var(--c1),transparent 68%);filter:blur(10px);opacity:.8;animation:faPulse 1.2s ease-in-out infinite alternate}
+.fa-logo img{position:relative;width:200px;filter:drop-shadow(0 8px 20px rgba(0,0,0,.6))}
+.fa-tx{position:absolute;left:300px;right:40px;top:78px;height:150px;display:flex;flex-direction:column;justify-content:center}
+.fa-k{font-family:Anton,Impact,sans-serif;font-size:30px;letter-spacing:.12em;text-transform:uppercase;color:var(--c2);opacity:0;transform:translateY(14px);animation:faUp .5s .75s ease-out forwards;text-shadow:0 0 18px rgba(0,0,0,.5)}
+.fa-n{font-family:Anton,Impact,sans-serif;font-size:66px;line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,#fff 40%,#cfe0ff);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;transform:translateX(-30px);animation:faIn .55s .9s cubic-bezier(.2,.9,.25,1) forwards;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.fa-s{font-weight:800;font-size:22px;color:#d8e2ff;opacity:0;animation:faUp .5s 1.15s ease-out forwards;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fa-p i{position:absolute;left:130px;top:150px;width:10px;height:10px;transform:rotate(45deg);background:var(--c1);opacity:0;animation:faBurst 1.3s var(--d) cubic-bezier(.1,.8,.3,1) forwards}
+.fa-p i:nth-child(2n){background:var(--c2)}.fa-p i:nth-child(3n){background:#fff;width:6px;height:6px}
+@keyframes faLogo{0%{transform:scale(0) rotate(-200deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes faWipe{to{clip-path:inset(0 0 0 0 round 22px)}}
+@keyframes faBar{to{transform:scaleX(1)}}
+@keyframes faUp{to{opacity:1;transform:none}}
+@keyframes faIn{to{opacity:1;transform:none}}
+@keyframes faShine{to{left:120%}}
+@keyframes faPulse{to{transform:scale(1.12);opacity:1}}
+@keyframes faBurst{0%{opacity:1;transform:translate(0,0) rotate(45deg) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(400deg) scale(.3)}}
+@keyframes faOut{to{opacity:0;transform:translateY(-30px) scale(.96)}}
+</textarea>
+<h2>JS (le même pour toutes)</h2><textarea readonly>(function(){var w=document.querySelectorAll(&#x27;.fa-p&#x27;);w.forEach(function(p){if(p.children.length)return;for(var k=0;k&lt;26;k++){var i=document.createElement(&#x27;i&#x27;),a=Math.random()*Math.PI*2,d=120+Math.random()*260;i.style.setProperty(&#x27;--x&#x27;,Math.cos(a)*d+&#x27;px&#x27;);i.style.setProperty(&#x27;--y&#x27;,Math.sin(a)*d*.7+&#x27;px&#x27;);i.style.setProperty(&#x27;--d&#x27;,(.15+Math.random()*.35)+&#x27;s&#x27;);p.appendChild(i);}});})();
+</textarea>
+<h2>HTML · Nouveau follow</h2><textarea readonly>&lt;div class=&quot;fa follow&quot;&gt;&lt;div class=&quot;fa-p&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-card&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-edge&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-logo&quot;&gt;&lt;img src=&quot;https://frate-esport.github.io/logo.png&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-tx&quot;&gt;&lt;div class=&quot;fa-k&quot;&gt;Nouveau follow&lt;/div&gt;&lt;div class=&quot;fa-n&quot;&gt;{name}&lt;/div&gt;&lt;div class=&quot;fa-s&quot;&gt;Bienvenue dans la Fraté ! 🔴🔵&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</textarea><h2>HTML · Nouvel abonné 💎</h2><textarea readonly>&lt;div class=&quot;fa sub&quot;&gt;&lt;div class=&quot;fa-p&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-card&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-edge&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-logo&quot;&gt;&lt;img src=&quot;https://frate-esport.github.io/logo.png&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-tx&quot;&gt;&lt;div class=&quot;fa-k&quot;&gt;Nouvel abonné 💎&lt;/div&gt;&lt;div class=&quot;fa-n&quot;&gt;{name}&lt;/div&gt;&lt;div class=&quot;fa-s&quot;&gt;Merci pour le sub, tu fais partie de la famille !&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</textarea><h2>HTML · {amount} bits ⚡</h2><textarea readonly>&lt;div class=&quot;fa bits&quot;&gt;&lt;div class=&quot;fa-p&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-card&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-edge&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-logo&quot;&gt;&lt;img src=&quot;https://frate-esport.github.io/logo.png&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-tx&quot;&gt;&lt;div class=&quot;fa-k&quot;&gt;{amount} bits ⚡&lt;/div&gt;&lt;div class=&quot;fa-n&quot;&gt;{name}&lt;/div&gt;&lt;div class=&quot;fa-s&quot;&gt;Merci pour le soutien !&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</textarea><h2>HTML · Raid en approche 🚨</h2><textarea readonly>&lt;div class=&quot;fa raid&quot;&gt;&lt;div class=&quot;fa-p&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-card&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-edge&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-logo&quot;&gt;&lt;img src=&quot;https://frate-esport.github.io/logo.png&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-tx&quot;&gt;&lt;div class=&quot;fa-k&quot;&gt;Raid en approche 🚨&lt;/div&gt;&lt;div class=&quot;fa-n&quot;&gt;{name}&lt;/div&gt;&lt;div class=&quot;fa-s&quot;&gt;débarque avec {amount} viewers !&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</textarea><h2>HTML · Don de {amount} 💸</h2><textarea readonly>&lt;div class=&quot;fa don&quot;&gt;&lt;div class=&quot;fa-p&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-card&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-edge&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-logo&quot;&gt;&lt;img src=&quot;https://frate-esport.github.io/logo.png&quot;&gt;&lt;/div&gt;&lt;div class=&quot;fa-tx&quot;&gt;&lt;div class=&quot;fa-k&quot;&gt;Don de {amount} 💸&lt;/div&gt;&lt;div class=&quot;fa-n&quot;&gt;{name}&lt;/div&gt;&lt;div class=&quot;fa-s&quot;&gt;Merci énormément pour le soutien !&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</textarea>
+</div>
+<script>
+const C={"follow": "<div class=\"fa follow\"><div class=\"fa-p\"></div><div class=\"fa-card\"></div><div class=\"fa-edge\"></div><div class=\"fa-logo\"><img src=\"https://frate-esport.github.io/logo.png\"></div><div class=\"fa-tx\"><div class=\"fa-k\">Nouveau follow</div><div class=\"fa-n\">{name}</div><div class=\"fa-s\">Bienvenue dans la Fraté ! 🔴🔵</div></div></div>", "sub": "<div class=\"fa sub\"><div class=\"fa-p\"></div><div class=\"fa-card\"></div><div class=\"fa-edge\"></div><div class=\"fa-logo\"><img src=\"https://frate-esport.github.io/logo.png\"></div><div class=\"fa-tx\"><div class=\"fa-k\">Nouvel abonné 💎</div><div class=\"fa-n\">{name}</div><div class=\"fa-s\">Merci pour le sub, tu fais partie de la famille !</div></div></div>", "bits": "<div class=\"fa bits\"><div class=\"fa-p\"></div><div class=\"fa-card\"></div><div class=\"fa-edge\"></div><div class=\"fa-logo\"><img src=\"https://frate-esport.github.io/logo.png\"></div><div class=\"fa-tx\"><div class=\"fa-k\">{amount} bits ⚡</div><div class=\"fa-n\">{name}</div><div class=\"fa-s\">Merci pour le soutien !</div></div></div>", "raid": "<div class=\"fa raid\"><div class=\"fa-p\"></div><div class=\"fa-card\"></div><div class=\"fa-edge\"></div><div class=\"fa-logo\"><img src=\"https://frate-esport.github.io/logo.png\"></div><div class=\"fa-tx\"><div class=\"fa-k\">Raid en approche 🚨</div><div class=\"fa-n\">{name}</div><div class=\"fa-s\">débarque avec {amount} viewers !</div></div></div>", "don": "<div class=\"fa don\"><div class=\"fa-p\"></div><div class=\"fa-card\"></div><div class=\"fa-edge\"></div><div class=\"fa-logo\"><img src=\"https://frate-esport.github.io/logo.png\"></div><div class=\"fa-tx\"><div class=\"fa-k\">Don de {amount} 💸</div><div class=\"fa-n\">{name}</div><div class=\"fa-s\">Merci énormément pour le soutien !</div></div></div>"},N={"follow": "Tibz", "sub": "Axqua", "bits": "K1muraAa", "raid": "Vextalia", "don": "Zolax"},A={"follow": "", "sub": "", "bits": "500", "raid": "42", "don": "10 €"},L={"follow": "Nouveau follow", "sub": "Nouvel abonné 💎", "bits": "{amount} bits ⚡", "raid": "Raid en approche 🚨", "don": "Don de {amount} 💸"};
+const Q=new URLSearchParams(location.search); if(Q.has('obs'))document.body.classList.add('obs');
+const st=document.getElementById('st'),tb=document.getElementById('tb');
+function play(t){const nm=Q.get('name')||N[t];st.innerHTML=C[t].replace(/\{name\}/g,nm).replace(/\{amount\}/g,Q.get('amount')||A[t]);(function(){(function(){var w=document.querySelectorAll('.fa-p');w.forEach(function(p){if(p.children.length)return;for(var k=0;k<26;k++){var i=document.createElement('i'),a=Math.random()*Math.PI*2,d=120+Math.random()*260;i.style.setProperty('--x',Math.cos(a)*d+'px');i.style.setProperty('--y',Math.sin(a)*d*.7+'px');i.style.setProperty('--d',(.15+Math.random()*.35)+'s');p.appendChild(i);}});})();
+})();[...tb.children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));}
+Object.keys(C).forEach(t=>{const b=document.createElement('button');b.textContent=L[t].replace(/\{amount\}/g,A[t]);b.dataset.t=t;b.onclick=()=>play(t);tb.appendChild(b);});
+let cur=Q.get('type')||'follow';play(cur);const ks=Object.keys(C);if(!Q.has('type'))setInterval(()=>{cur=ks[(ks.indexOf(cur)+1)%ks.length];play(cur);},7000);
+</script></body></html>
