@@ -1,8 +1,8 @@
 {
  "fraté eclipse|123 mix": {
-  "a": "Fraté",
+  "a": "Fraté Prime",
   "b": "Voltadium",
-  "ta": "FRA",
+  "ta": "PRIME",
   "tb": "VOLT",
   "bo": "1",
   "mode": "pracc"
@@ -44,9 +44,17 @@
   "ta": "FRA"
  },
  "fraté|voltadium": {
-  "a": "Fraté",
+  "a": "Fraté Prime",
   "b": "Voltadium",
-  "ta": "FRA",
+  "ta": "PRIME",
+  "tb": "VOLT",
+  "bo": "1",
+  "mode": "pracc"
+ },
+ "fraté prime|voltadium": {
+  "a": "Fraté Prime",
+  "b": "Voltadium",
+  "ta": "PRIME",
   "tb": "VOLT",
   "bo": "1",
   "mode": "pracc"
